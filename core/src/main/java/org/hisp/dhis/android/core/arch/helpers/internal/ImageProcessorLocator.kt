@@ -30,9 +30,7 @@ package org.hisp.dhis.android.core.arch.helpers.internal
 
 import okio.FileSystem
 import okio.Path
-import okio.Path.Companion.toOkioPath
 import org.hisp.dhis.android.core.D2Manager
-import java.io.File
 
 /**
  * Gives the deprecated static image helpers (`FileResizerHelper`, `FileCompressionHelper`) access to an
@@ -42,8 +40,6 @@ import java.io.File
  */
 internal object ImageProcessorLocator {
 
-    private val TAG = ImageProcessorLocator::class.java.simpleName
-
     val processor: ImageProcessor by lazy { AndroidImageProcessor(FileSystem.SYSTEM) }
 
     /**
@@ -51,17 +47,10 @@ internal object ImageProcessorLocator {
      * instantiated, since they are volatile files, and the directory of [source] otherwise.
      */
     @Suppress("TooGenericExceptionCaught")
-    fun outputDirectory(source: File): Path {
+    fun outputDirectory(source: Path): Path {
         if (!D2Manager.isD2Instantiated()) {
-            val parent = requireNotNull(source.absoluteFile.parentFile) { "${source.name} has no parent directory" }
-            return parent.toOkioPath()
+            return requireNotNull(source.parent) { "${source.name} has no parent directory" }
         }
-        val directories = D2Manager.getD2().d2DIComponent.fileResourceDirectories
-        return try {
-            directories.fileCacheResourceDirectory()
-        } catch (e: RuntimeException) {
-            D2Logger.w(TAG, "Could not resolve the account cache directory", e)
-            directories.rootFileCacheResourceDirectory()
-        }
+        return D2Manager.getD2().d2DIComponent.fileResourceDirectories.fileCacheResourceDirectoryOrRoot()
     }
 }

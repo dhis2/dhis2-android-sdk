@@ -66,6 +66,12 @@ enum class State {
     /** Data is sent by sms and there is a successful response from the server.  */
     SYNCED_VIA_SMS,
 
+    /** Event outside the event limits of the program settings. It only has the stage, org unit, dates and status,
+     * without data values, notes or relationships. It cannot be modified or uploaded; downloading it by uid
+     * completes it.
+     */
+    PARTIAL,
+
     ;
 
     companion object {

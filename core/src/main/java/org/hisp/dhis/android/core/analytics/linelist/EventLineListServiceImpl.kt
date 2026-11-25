@@ -33,6 +33,7 @@ import org.hisp.dhis.android.core.analytics.aggregated.internal.AnalyticsOrganis
 import org.hisp.dhis.android.core.arch.repositories.scope.RepositoryScope
 import org.hisp.dhis.android.core.common.DateFilterPeriodHelper
 import org.hisp.dhis.android.core.common.OrganisationUnitFilter
+import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.dataelement.DataElementCollectionRepository
 import org.hisp.dhis.android.core.event.Event
 import org.hisp.dhis.android.core.event.EventCollectionRepository
@@ -165,7 +166,7 @@ internal class EventLineListServiceImpl(
             repoBuilder = repoBuilder.byOrganisationUnitUid().`in`(it)
         }
 
-        return if (params.eventDates.isNullOrEmpty()) {
+        val events = if (params.eventDates.isNullOrEmpty()) {
             repoBuilder.suspendGet()
         } else {
             params.eventDates.flatMap { filter ->
@@ -179,6 +180,7 @@ internal class EventLineListServiceImpl(
                 innerBuilder.suspendGet()
             }
         }
+        return events.filter { it.syncState() != State.PARTIAL }
     }
 
     private suspend fun getMetadataMap(

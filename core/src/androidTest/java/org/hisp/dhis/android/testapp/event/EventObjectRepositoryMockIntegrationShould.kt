@@ -34,11 +34,15 @@ import org.hisp.dhis.android.core.category.CategoryOptionCombo
 import org.hisp.dhis.android.core.category.internal.CategoryOptionComboStore
 import org.hisp.dhis.android.core.common.FeatureType
 import org.hisp.dhis.android.core.common.Geometry
+import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.event.EventCreateProjection
 import org.hisp.dhis.android.core.event.EventObjectRepository
 import org.hisp.dhis.android.core.event.EventStatus
+import org.hisp.dhis.android.core.event.internal.EventStore
 import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.maintenance.D2ErrorCode
+import org.hisp.dhis.android.core.note.Note
+import org.hisp.dhis.android.core.note.NoteCreateProjection
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnit
 import org.hisp.dhis.android.core.organisationunit.internal.OrganisationUnitStore
 import org.hisp.dhis.android.core.utils.integration.mock.BaseMockIntegrationTestFullDispatcher
@@ -249,6 +253,31 @@ class EventObjectRepositoryMockIntegrationShould : BaseMockIntegrationTestFullDi
     }
 
     @Throws(D2Error::class)
+    @Test
+    fun not_update_a_partial_event_its_data_values_or_its_notes() = runTest {
+        val repository = objectRepository()
+        val eventUid = repository.blockingGet()!!.uid()
+        val eventStore = koin.get<EventStore>()
+        eventStore.setSyncState(eventUid, State.PARTIAL)
+        val note = NoteCreateProjection.create(Note.NoteType.EVENT_NOTE, eventUid, "note")
+
+        try {
+            val updates = listOf(
+                { repository.setEventDate(Date()) },
+                { repository.blockingDelete() },
+                { d2.trackedEntityModule().trackedEntityDataValues().value(eventUid, "dataElement").blockingSet("5") },
+                { d2.noteModule().notes().blockingAdd(note) },
+            )
+            updates.forEach { update ->
+                val error = Assert.assertThrows(D2Error::class.java) { update() }
+                assertThat(error.errorCode()).isEqualTo(D2ErrorCode.PARTIAL_EVENTS_CANT_BE_UPDATED)
+            }
+        } finally {
+            eventStore.setSyncState(eventUid, State.TO_POST)
+            repository.blockingDelete()
+        }
+    }
+
     private fun objectRepository(): EventObjectRepository {
         val eventUid = d2.eventModule().events().blockingAdd(
             EventCreateProjection.create(

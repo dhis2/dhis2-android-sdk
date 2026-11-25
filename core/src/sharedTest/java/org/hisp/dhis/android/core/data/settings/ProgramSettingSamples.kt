@@ -56,5 +56,7 @@ object ProgramSettingSamples {
             .eventDateDBTrimming(DownloadPeriod.LAST_12_MONTHS)
             .enrollmentDateDownload(DownloadPeriod.LAST_3_MONTHS)
             .enrollmentDateDBTrimming(DownloadPeriod.LAST_12_MONTHS)
+            .repeatableEventsDownload(5)
+            .repeatableEventDateDownload(DownloadPeriod.LAST_3_MONTHS)
             .build()
 }

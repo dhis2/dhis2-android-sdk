@@ -56,6 +56,8 @@ data class ProgramSetting(
     val enrollmentDateDownload: DownloadPeriod?,
     val enrollmentDateDBTrimming: DownloadPeriod?,
     val imageSettings: Map<String, Map<String, UploadQuality>>?,
+    val repeatableEventsDownload: Int? = null,
+    val repeatableEventDateDownload: DownloadPeriod? = null,
 ) : CoreObject {
     fun uid(): String? = uid
     fun name(): String? = name
@@ -76,6 +78,8 @@ data class ProgramSetting(
     fun enrollmentDateDownload(): DownloadPeriod? = enrollmentDateDownload
     fun enrollmentDateDBTrimming(): DownloadPeriod? = enrollmentDateDBTrimming
     fun imageSettings(): Map<String, Map<String, UploadQuality>>? = imageSettings
+    fun repeatableEventsDownload(): Int? = repeatableEventsDownload
+    fun repeatableEventDateDownload(): DownloadPeriod? = repeatableEventDateDownload
 
     fun toBuilder(): Builder = ProgramSettingBuilder.from(this)
 

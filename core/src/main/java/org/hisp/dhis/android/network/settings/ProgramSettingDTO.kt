@@ -58,6 +58,8 @@ internal data class ProgramSettingDTO(
     val enrollmentDateDownload: String?,
     val enrollmentDateDBTrimming: String?,
     val imageSettings: Map<String, Map<String, String>>?,
+    val repeatableEventsDownload: Int?,
+    val repeatableEventDateDownload: String?,
 ) {
     fun toDomain(): ProgramSetting {
         return ProgramSetting.builder()
@@ -80,6 +82,8 @@ internal data class ProgramSettingDTO(
             .enrollmentDateDownload(enrollmentDateDownload?.let { DownloadPeriod.valueOf(it) })
             .enrollmentDateDBTrimming(enrollmentDateDBTrimming?.let { DownloadPeriod.valueOf(it) })
             .imageSettings(imageSettings?.toUploadQualityMap())
+            .repeatableEventsDownload(repeatableEventsDownload)
+            .repeatableEventDateDownload(repeatableEventDateDownload?.let { DownloadPeriod.valueOf(it) })
             .build()
     }
 }

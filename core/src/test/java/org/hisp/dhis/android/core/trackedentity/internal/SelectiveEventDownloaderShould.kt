@@ -37,14 +37,19 @@ import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.enrollment.Enrollment
 import org.hisp.dhis.android.core.enrollment.internal.EnrollmentStore
 import org.hisp.dhis.android.core.event.Event
+import org.hisp.dhis.android.core.event.EventStatus
 import org.hisp.dhis.android.core.event.internal.EventHandler
 import org.hisp.dhis.android.core.event.internal.EventStore
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnitMode
+import org.hisp.dhis.android.core.program.ProgramStage
+import org.hisp.dhis.android.core.program.internal.ProgramStageStore
 import org.hisp.dhis.android.core.relationship.internal.RelationshipItemRelatives
+import org.hisp.dhis.android.core.settings.DownloadPeriod
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstance
 import org.hisp.dhis.android.core.tracker.TrackerPostParentCallHelper
 import org.hisp.dhis.android.core.tracker.exporter.EventsPage
 import org.hisp.dhis.android.core.tracker.exporter.TrackerAPIQuery
+import org.hisp.dhis.android.core.tracker.exporter.TrackerEventLimits
 import org.hisp.dhis.android.core.tracker.exporter.TrackerEventsMode
 import org.hisp.dhis.android.core.tracker.exporter.TrackerExporterNetworkHandler
 import org.junit.Before
@@ -69,6 +74,7 @@ class SelectiveEventDownloaderShould {
     private val parentCallHelper: TrackerPostParentCallHelper = mock()
     private val enrollmentStore: EnrollmentStore = mock()
     private val eventStore: EventStore = mock()
+    private val programStageStore: ProgramStageStore = mock()
     private val databaseAdapter: DatabaseAdapter = mock()
     private val networkHandler: TrackerExporterNetworkHandler = mock()
     private val persistenceCallFactory: TrackedEntityInstancePersistenceCallFactory = mock()
@@ -77,16 +83,22 @@ class SelectiveEventDownloaderShould {
 
     private val oldDate = Date(1_000)
     private val newDate = Date(2_000)
+    private val now = System.currentTimeMillis()
 
     private lateinit var downloader: SelectiveEventDownloader
 
     @Before
     fun setUp() = runTest {
         whenever(parentCallHelper.useNewTrackerExporter()).doReturn(true)
+        whenever(eventStore.selectStringColumnsWhereClause(any(), any())).doReturn(emptyList())
+        whenever(programStageStore.selectWhere(any<String>())).doReturn(
+            listOf(stage(REPEATABLE, repeatable = true), stage(NON_REPEATABLE, repeatable = false)),
+        )
         downloader = SelectiveEventDownloader(
             parentCallHelper,
             enrollmentStore,
             eventStore,
+            programStageStore,
             databaseAdapter,
             networkHandler,
             CoroutineAPICallExecutorMock(),
@@ -97,19 +109,107 @@ class SelectiveEventDownloaderShould {
 
     @Test
     fun download_events_with_the_tracked_entities_without_program_or_with_the_legacy_exporter() = runTest {
-        assertThat(downloader.eventsMode(null)).isEqualTo(TrackerEventsMode.FULL)
+        assertThat(downloader.eventsMode(null, null)).isEqualTo(TrackerEventsMode.FULL)
 
         whenever(parentCallHelper.useNewTrackerExporter()).doReturn(false)
-        assertThat(downloader.eventsMode(PROGRAM)).isEqualTo(TrackerEventsMode.FULL)
+        assertThat(downloader.eventsMode(PROGRAM, null)).isEqualTo(TrackerEventsMode.FULL)
+        assertThat(downloader.eventsMode(PROGRAM, LIMITS)).isEqualTo(TrackerEventsMode.FULL)
     }
 
     @Test
     fun download_events_apart_without_local_enrollments_of_the_program_and_index_otherwise() = runTest {
         whenever(enrollmentStore.countWhere(any())).doReturn(0)
-        assertThat(downloader.eventsMode(PROGRAM)).isEqualTo(TrackerEventsMode.NONE)
+        assertThat(downloader.eventsMode(PROGRAM, null)).isEqualTo(TrackerEventsMode.NONE)
 
         whenever(enrollmentStore.countWhere(any())).doReturn(3)
-        assertThat(downloader.eventsMode(PROGRAM)).isEqualTo(TrackerEventsMode.INDEX)
+        assertThat(downloader.eventsMode(PROGRAM, null)).isEqualTo(TrackerEventsMode.INDEX)
+    }
+
+    @Test
+    fun download_the_index_with_event_limits_even_without_local_enrollments() = runTest {
+        whenever(enrollmentStore.countWhere(any())).doReturn(0)
+        assertThat(downloader.eventsMode(PROGRAM, LIMITS)).isEqualTo(TrackerEventsMode.INDEX)
+    }
+
+    @Test
+    fun download_the_most_recent_events_of_repeatable_stages_and_keep_the_rest_as_partial() = runTest {
+        givenLocalEvents()
+        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        val enrollment = enrollment(
+            "e1",
+            limited("oldest", daysAgo = 3),
+            limited("tiedB", daysAgo = 1),
+            limited("newest", daysAgo = 0),
+            limited("tiedA", daysAgo = 1),
+            limited("scheduled", daysAgo = 5, status = EventStatus.SCHEDULE),
+            limited("nonRepeatable", daysAgo = 9, stage = NON_REPEATABLE),
+            limited("invalid", daysAgo = null),
+        )
+
+        downloader.persist(listOf(tei(enrollment)), params(), relatives, query(TrackerEventsMode.INDEX, LIMITS))
+
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("newest", "tiedA", "scheduled", "nonRepeatable"))
+        val partial = upsertedEvents()
+        assertThat(partial.map { it.uid() }).containsExactly("oldest", "tiedB")
+        assertThat(partial.map { it.syncState() }.toSet()).containsExactly(State.PARTIAL)
+        assertThat(partial.map { it.aggregatedSyncState() }.toSet()).containsExactly(State.PARTIAL)
+        assertThat(partial.map { it.program() }.toSet()).containsExactly(PROGRAM)
+        assertThat(partial.map { it.enrollment() }.toSet()).containsExactly("e1")
+    }
+
+    @Test
+    fun download_only_the_events_of_repeatable_stages_within_the_period() = runTest {
+        givenLocalEvents()
+        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        val enrollment = enrollment("e1", limited("recent", daysAgo = 10), limited("old", daysAgo = 60))
+        val limits = TrackerEventLimits(perProgramStage = null, period = DownloadPeriod.LAST_MONTH)
+
+        downloader.persist(listOf(tei(enrollment)), params(), relatives, query(TrackerEventsMode.INDEX, limits))
+
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("recent"))
+        assertThat(upsertedEvents().map { it.uid() }).containsExactly("old")
+    }
+
+    @Test
+    fun degrade_synced_events_outside_the_limits_and_complete_partial_events_within_them() = runTest {
+        givenLocalEvents(
+            limited("synced", daysAgo = 4, syncState = State.SYNCED),
+            limited("localChanges", daysAgo = 5, syncState = State.TO_UPDATE),
+            limited("partialUnchanged", daysAgo = 6, syncState = State.PARTIAL),
+            limited("partialBack", daysAgo = 0, syncState = State.PARTIAL),
+            limited("partialDeleted", daysAgo = 7, syncState = State.PARTIAL),
+        )
+        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        val enrollment = enrollment(
+            "e1",
+            limited("partialBack", daysAgo = 0),
+            limited("newest", daysAgo = 1),
+            limited("synced", daysAgo = 4),
+            limited("localChanges", daysAgo = 5),
+            limited("partialUnchanged", daysAgo = 6),
+        )
+
+        downloader.persist(listOf(tei(enrollment)), params(), relatives, query(TrackerEventsMode.INDEX, LIMITS))
+
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("partialBack", "newest"))
+        val whereClause = argumentCaptor<String>()
+        verify(databaseAdapter).delete(eq("Event"), whereClause.capture())
+        assertThat(whereClause.firstValue).contains("'synced'")
+        assertThat(whereClause.firstValue).contains("'partialDeleted'")
+        assertThat(whereClause.firstValue).doesNotContain("'localChanges'")
+        assertThat(whereClause.firstValue).doesNotContain("'partialUnchanged'")
+        assertThat(upsertedEvents().map { it.uid() }).containsExactly("synced")
+    }
+
+    @Test
+    fun refresh_the_org_units_of_the_events() = runTest {
+        givenLocalEvents()
+        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(eventStore.selectStringColumnsWhereClause(any(), any())).doReturn(listOf("ou1", "ou1", "ou2"))
+
+        downloader.persist(listOf(tei(enrollment("e1"))), params(), relatives, query(TrackerEventsMode.INDEX))
+
+        verify(persistenceCallFactory).refreshOrganisationUnitsIfMissing(setOf("ou1", "ou2"))
     }
 
     @Test
@@ -258,6 +358,12 @@ class SelectiveEventDownloaderShould {
         whenever(eventStore.selectWhere(any<String>())).doReturn(events.toList())
     }
 
+    private suspend fun upsertedEvents(): Collection<Event> {
+        val captor = argumentCaptor<Collection<Event>>()
+        verify(eventStore).updateOrInsert(captor.capture())
+        return captor.firstValue
+    }
+
     private suspend fun handledEvents(times: Int = 1): List<Collection<Event>> {
         val captor = argumentCaptor<Collection<Event>>()
         verify(eventHandler, times(times)).handleMany(captor.capture(), any(), any())
@@ -284,6 +390,30 @@ class SelectiveEventDownloaderShould {
             .build()
     }
 
+    /**
+     * Event of the index with event limits, dated [daysAgo] days ago (no date if null).
+     */
+    private fun limited(
+        uid: String,
+        daysAgo: Int?,
+        stage: String = REPEATABLE,
+        status: EventStatus = EventStatus.COMPLETED,
+        syncState: State? = null,
+    ): Event {
+        val date = daysAgo?.let { Date(now - it * DAY_MILLIS) }
+        return event(uid, syncState, lastUpdated = oldDate).toBuilder()
+            .programStage(stage)
+            .organisationUnit("ou")
+            .status(status)
+            .eventDate(date.takeIf { status != EventStatus.SCHEDULE })
+            .dueDate(date)
+            .build()
+    }
+
+    private fun stage(uid: String, repeatable: Boolean): ProgramStage {
+        return ProgramStage.builder().uid(uid).repeatable(repeatable).build()
+    }
+
     private fun enrollment(uid: String, vararg events: Event): Enrollment {
         return Enrollment.builder()
             .uid(uid)
@@ -304,7 +434,7 @@ class SelectiveEventDownloaderShould {
         return IdentifiableDataHandlerParams(hasAllAttributes = true, overwrite = overwrite, asRelationship = false)
     }
 
-    private fun query(eventsMode: TrackerEventsMode): TrackerAPIQuery {
+    private fun query(eventsMode: TrackerEventsMode, eventLimits: TrackerEventLimits? = null): TrackerAPIQuery {
         return TrackerAPIQuery(
             commonParams = TrackerQueryCommonParams(
                 uids = emptyList(),
@@ -315,6 +445,7 @@ class SelectiveEventDownloaderShould {
                 ouMode = OrganisationUnitMode.DESCENDANTS,
                 orgUnitsBeforeDivision = emptyList(),
                 limit = 50,
+                eventLimits = eventLimits?.let { mapOf(PROGRAM to it) }.orEmpty(),
             ),
             eventsMode = eventsMode,
         )
@@ -323,5 +454,9 @@ class SelectiveEventDownloaderShould {
     companion object {
         private const val PROGRAM = "program"
         private const val PAGE_SIZE = 1000
+        private const val REPEATABLE = "repeatable"
+        private const val NON_REPEATABLE = "nonRepeatable"
+        private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+        private val LIMITS = TrackerEventLimits(perProgramStage = 2, period = null)
     }
 }

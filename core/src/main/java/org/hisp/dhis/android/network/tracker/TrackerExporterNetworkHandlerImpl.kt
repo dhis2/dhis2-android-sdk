@@ -65,7 +65,10 @@ internal class TrackerExporterNetworkHandlerImpl(
 
         val select = when (query.eventsMode) {
             TrackerEventsMode.FULL -> emptyMap()
-            TrackerEventsMode.INDEX -> NewTrackedEntityDTO.EVENT_INDEX
+            TrackerEventsMode.INDEX -> when (query.eventLimits) {
+                null -> NewTrackedEntityDTO.EVENT_INDEX
+                else -> NewTrackedEntityDTO.EVENT_LIMITS_INDEX
+            }
             TrackerEventsMode.NONE -> NewTrackedEntityDTO.WITHOUT_EVENTS
         }
 

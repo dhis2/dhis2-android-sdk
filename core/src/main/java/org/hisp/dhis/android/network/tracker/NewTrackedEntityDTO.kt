@@ -97,6 +97,11 @@ internal data class NewTrackedEntityDTO(
         val EVENT_INDEX = mapOf("enrollments.events" to NewEventDTO.INDEX)
 
         /**
+         * Nested events reduced to the index used by the selective event download with event limits.
+         */
+        val EVENT_LIMITS_INDEX = mapOf("enrollments.events" to NewEventDTO.LIMITS_INDEX)
+
+        /**
          * Enrollments without their events, which are downloaded apart by enrollment.
          */
         val WITHOUT_EVENTS = mapOf(

@@ -109,7 +109,7 @@ class TrackerDownloadCallShould {
         whenever(queryFactory.getQueries(any())).doReturn(emptyList())
         whenever(systemInfoModuleDownloader.downloadAndReturn()).doReturn(systemInfo)
         whenever(systemInfo.serverDate).doReturn(Date())
-        whenever(selectiveEventDownloader.eventsMode(anyOrNull())).doReturn(TrackerEventsMode.FULL)
+        whenever(selectiveEventDownloader.eventsMode(anyOrNull(), anyOrNull())).doReturn(TrackerEventsMode.FULL)
 
         call = TrackedEntityInstanceDownloadCall(
             userOrganisationUnitLinkStore,

@@ -104,6 +104,11 @@ internal data class NewEventDTO(
          * Properties of the event index: enough to diff it against the local database.
          */
         val INDEX = setOf("event", "updatedAt", "deleted")
+
+        /**
+         * Properties of the event index with event limits: it also selects the events and stores the partial ones.
+         */
+        val LIMITS_INDEX = INDEX + setOf("programStage", "orgUnit", "occurredAt", "scheduledAt", "status")
     }
 }
 

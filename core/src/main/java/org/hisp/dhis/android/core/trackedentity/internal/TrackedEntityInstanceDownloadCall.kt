@@ -276,7 +276,7 @@ internal class TrackedEntityInstanceDownloadCall(
                 lastUpdatedStr = lastUpdatedManager.getLastUpdatedStr(bundle),
                 orgUnit = orgunit?.uid,
                 uids = teiUids.distinct(),
-                eventsMode = selectiveEventDownloader.eventsMode(program),
+                eventsMode = selectiveEventDownloader.eventsMode(program, bundle.commonParams.eventLimits[program]),
             )
         }
     }

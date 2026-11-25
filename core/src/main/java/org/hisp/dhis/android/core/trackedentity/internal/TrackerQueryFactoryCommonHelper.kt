@@ -38,6 +38,7 @@ import org.hisp.dhis.android.core.settings.LimitScope
 import org.hisp.dhis.android.core.settings.ProgramSetting
 import org.hisp.dhis.android.core.settings.ProgramSettings
 import org.hisp.dhis.android.core.tracker.exporter.DownloadOrgunit
+import org.hisp.dhis.android.core.tracker.exporter.TrackerEventLimits
 import org.hisp.dhis.android.core.user.internal.UserOrganisationUnitLinkStore
 import org.hisp.dhis.android.persistence.common.querybuilders.WhereClauseBuilder
 import org.hisp.dhis.android.persistence.organisationunit.OrganisationUnitProgramLinkTableInfo
@@ -247,6 +248,20 @@ internal class TrackerQueryFactoryCommonHelper(
             val startDate = DateUtils.addMonths(Date(), -period.months!!)
             DateUtils.DATE_FORMAT.format(startDate)
         }
+    }
+
+    /**
+     * Event limits of the programs that have them: those of the program setting, or the global ones it lacks.
+     */
+    fun getEventLimits(programSettings: ProgramSettings?, programs: List<String>): Map<String, TrackerEventLimits> {
+        val global = programSettings?.globalSettings()
+        return programs.associateWith { program ->
+            val specific = programSettings?.specificSettings()?.get(program)
+            TrackerEventLimits(
+                perProgramStage = specific?.repeatableEventsDownload() ?: global?.repeatableEventsDownload(),
+                period = specific?.repeatableEventDateDownload() ?: global?.repeatableEventDateDownload(),
+            )
+        }.filterValues { it.isActive }
     }
 
     @Suppress("LongParameterList")

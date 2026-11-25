@@ -32,4 +32,5 @@ import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstance
 internal interface TrackedEntityInstanceUidHelper {
     suspend fun hasMissingOrganisationUnitUids(trackedEntityInstances: Collection<TrackedEntityInstance>): Boolean
     suspend fun getMissingOrganisationUnitUids(trackedEntityInstances: Collection<TrackedEntityInstance>): Set<String>
+    suspend fun hasMissingOrganisationUnits(organisationUnitUids: Set<String>): Boolean
 }

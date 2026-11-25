@@ -47,6 +47,12 @@ internal class TrackedEntityInstancePersistenceCallFactory(
         persistTEIsInternal(trackedEntityInstances, params, relatives)
     }
 
+    suspend fun refreshOrganisationUnitsIfMissing(organisationUnitUids: Set<String>) {
+        if (uidsHelper.hasMissingOrganisationUnits(organisationUnitUids)) {
+            organisationUnitDownloader.refreshOrganisationUnits()
+        }
+    }
+
     suspend fun persistRelationships(trackedEntityInstances: List<TrackedEntityInstance>) {
         val params = IdentifiableDataHandlerParams(
             hasAllAttributes = false,

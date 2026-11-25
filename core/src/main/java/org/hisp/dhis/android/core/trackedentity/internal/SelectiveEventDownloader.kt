@@ -36,30 +36,36 @@ import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.enrollment.Enrollment
 import org.hisp.dhis.android.core.enrollment.internal.EnrollmentStore
 import org.hisp.dhis.android.core.event.Event
+import org.hisp.dhis.android.core.event.EventStatus
 import org.hisp.dhis.android.core.event.internal.EventHandler
 import org.hisp.dhis.android.core.event.internal.EventStore
+import org.hisp.dhis.android.core.program.internal.ProgramStageStore
 import org.hisp.dhis.android.core.relationship.internal.RelationshipItemRelatives
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstance
 import org.hisp.dhis.android.core.tracker.TrackerPostParentCallHelper
 import org.hisp.dhis.android.core.tracker.exporter.EventsPage
 import org.hisp.dhis.android.core.tracker.exporter.TrackerAPIQuery
+import org.hisp.dhis.android.core.tracker.exporter.TrackerEventLimits
 import org.hisp.dhis.android.core.tracker.exporter.TrackerEventsMode
 import org.hisp.dhis.android.core.tracker.exporter.TrackerExporterNetworkHandler
 import org.hisp.dhis.android.persistence.common.querybuilders.WhereClauseBuilder
 import org.hisp.dhis.android.persistence.enrollment.EnrollmentTableInfo
 import org.hisp.dhis.android.persistence.event.EventTableInfo
+import org.hisp.dhis.android.persistence.program.ProgramStageTableInfo
 import org.koin.core.annotation.Singleton
+import java.util.Date
 
 /**
  * Downloads the events of the tracked entities apart from them, so that a page of tracked entities with many events
  * does not have to fit in memory and, in the incremental downloads, only new or modified events are downloaded.
  */
 @Singleton
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "TooManyFunctions")
 internal class SelectiveEventDownloader(
     private val parentCallHelper: TrackerPostParentCallHelper,
     private val enrollmentStore: EnrollmentStore,
     private val eventStore: EventStore,
+    private val programStageStore: ProgramStageStore,
     private val databaseAdapter: DatabaseAdapter,
     private val networkHandler: TrackerExporterNetworkHandler,
     private val coroutineAPICallExecutor: CoroutineAPICallExecutor,
@@ -67,9 +73,10 @@ internal class SelectiveEventDownloader(
     private val eventHandler: EventHandler,
 ) {
 
-    suspend fun eventsMode(program: String?): TrackerEventsMode {
+    suspend fun eventsMode(program: String?, eventLimits: TrackerEventLimits?): TrackerEventsMode {
         return when {
             program == null || !parentCallHelper.useNewTrackerExporter() -> TrackerEventsMode.FULL
+            eventLimits != null -> TrackerEventsMode.INDEX
             enrollmentStore.countWhere(
                 WhereClauseBuilder().appendKeyStringValue(EnrollmentTableInfo.Columns.PROGRAM, program).build(),
             ) == 0 -> TrackerEventsMode.NONE
@@ -100,8 +107,9 @@ internal class SelectiveEventDownloader(
         if (query.eventsMode == TrackerEventsMode.NONE) {
             downloadAllEvents(program, enrollments.map { it.uid() }, eventParams, relatives)
         } else {
-            downloadChangedEvents(program, enrollments, eventParams, relatives)
+            downloadChangedEvents(program, enrollments, eventParams, relatives, query.eventLimits)
         }
+        refreshMissingOrganisationUnits(enrollments.map { it.uid() })
     }
 
     /**
@@ -159,30 +167,52 @@ internal class SelectiveEventDownloader(
 
     /**
      * Compares the event index of the [enrollments] with the local events: downloads the new or modified ones and
-     * deletes the synced ones that are not in the index.
+     * deletes the synced ones that are not in the index. With [eventLimits], the events outside them are kept as
+     * [State.PARTIAL] instead, also the synced ones, which lose their data.
      */
     private suspend fun downloadChangedEvents(
         program: String,
         enrollments: List<Enrollment>,
         params: IdentifiableDataHandlerParams,
         relatives: RelationshipItemRelatives,
+        eventLimits: TrackerEventLimits?,
     ) {
         val localEvents = localEvents(enrollments.map { it.uid() })
+        val repeatableStages = eventLimits?.let { repeatableStages(program) }.orEmpty()
+        val occurredAfter = eventLimits?.occurredAfter()
         val toDownload = mutableListOf<String>()
         val toDelete = mutableListOf<String>()
+        val toPartial = mutableListOf<Event>()
 
         enrollments.forEach { enrollment ->
-            val serverEvents = enrollment.events().orEmpty().filter { it.deleted() != true }.associateBy { it.uid() }
+            // Without limits the index lacks the fields of the validity rule; the event handler applies it later
+            val serverEvents = enrollment.events().orEmpty()
+                .filter { it.deleted() != true && (eventLimits == null || EventHandler.isValid(it)) }
+                .associateBy { it.uid() }
             val local = localEvents[enrollment.uid()].orEmpty()
             val localByUid = local.associateBy { it.uid() }
+            val complete = eventLimits?.let { completeEvents(serverEvents.values, it, repeatableStages, occurredAfter) }
+                ?: serverEvents.keys
 
-            toDownload += serverEvents.values.filter { needsDownload(localByUid[it.uid()], it, params.overwrite) }
+            val (completeEvents, partialEvents) = serverEvents.values.partition { complete.contains(it.uid()) }
+
+            toDownload += completeEvents.filter { needsDownload(localByUid[it.uid()], it, params.overwrite) }
                 .map { it.uid() }
-            toDelete += local.filter { SYNCED_STATES.contains(it.syncState()) && !serverEvents.containsKey(it.uid()) }
+            partialEvents.filter { storesPartial(localByUid[it.uid()], it) }.forEach { server ->
+                // Replacing the local row deletes the data of a synced event
+                if (localByUid[server.uid()] != null) toDelete += server.uid()
+                toPartial += partialEvent(server, program, enrollment.uid())
+            }
+            toDelete += local
+                .filter { DELETABLE_STATES.contains(it.syncState()) && !serverEvents.containsKey(it.uid()) }
                 .map { it.uid() }
         }
 
+        // Deleting before storing the partial events also deletes the data values, notes and relationships
         deleteSyncedEvents(toDelete)
+        if (toPartial.isNotEmpty()) {
+            eventStore.updateOrInsert(toPartial)
+        }
 
         toDownload.chunked(EVENTS_PER_REQUEST).forEach { uids ->
             val events = coroutineAPICallExecutor.wrap(storeError = true) {
@@ -194,10 +224,65 @@ internal class SelectiveEventDownloader(
         }
     }
 
+    /**
+     * Uids of the [events] of an enrollment that are downloaded with their data: all but the events of repeatable
+     * stages outside the [eventLimits]. Scheduled and overdue events are always downloaded.
+     */
+    private fun completeEvents(
+        events: Collection<Event>,
+        eventLimits: TrackerEventLimits,
+        repeatableStages: Set<String>,
+        occurredAfter: Date?,
+    ): Set<String> {
+        val (limited, unlimited) = events.partition {
+            repeatableStages.contains(it.programStage()) && !UNLIMITED_STATUSES.contains(it.status())
+        }
+        val complete = unlimited.mapTo(mutableSetOf()) { it.uid() }
+
+        limited.groupBy { it.programStage() }.values.forEach { stageEvents ->
+            val selected = stageEvents
+                .filter { event -> occurredAfter == null || eventDate(event)?.before(occurredAfter) == false }
+                .sortedWith(compareByDescending<Event> { eventDate(it) }.thenBy { it.uid() })
+            (eventLimits.perProgramStage?.let { selected.take(it) } ?: selected).mapTo(complete) { it.uid() }
+        }
+        return complete
+    }
+
+    private fun eventDate(event: Event): Date? = event.eventDate() ?: event.dueDate()
+
+    private suspend fun repeatableStages(program: String): Set<String> {
+        val whereClause = WhereClauseBuilder()
+            .appendKeyStringValue(ProgramStageTableInfo.Columns.PROGRAM, program)
+            .build()
+        return programStageStore.selectWhere(whereClause).filter { it.repeatable() == true }.map { it.uid() }.toSet()
+    }
+
+    /**
+     * Whether an event outside the limits is stored as partial: it is new, a partial one that changed, or a synced
+     * one. Events with local changes or downloaded as relationship items are kept as they are.
+     */
+    private fun storesPartial(local: Event?, server: Event): Boolean {
+        return when {
+            local == null -> true
+            local.syncState() == State.PARTIAL -> local.lastUpdated() != server.lastUpdated()
+            else -> SYNCED_STATES.contains(local.syncState())
+        }
+    }
+
+    private fun partialEvent(server: Event, program: String, enrollment: String): Event {
+        return server.toBuilder()
+            .enrollment(enrollment)
+            .program(program)
+            .deleted(false)
+            .syncState(State.PARTIAL)
+            .aggregatedSyncState(State.PARTIAL)
+            .build()
+    }
+
     private fun needsDownload(local: Event?, server: Event, overwrite: Boolean): Boolean {
         return when {
-            // Events downloaded as relationship items lack their data values
-            local == null || local.syncState() == State.RELATIONSHIP -> true
+            // Events downloaded as relationship items or partial events lack their data values
+            local == null || local.syncState() == State.RELATIONSHIP || local.syncState() == State.PARTIAL -> true
             SYNCED_STATES.contains(local.syncState()) -> local.lastUpdated() != server.lastUpdated()
             else -> overwrite
         }
@@ -215,10 +300,23 @@ internal class SelectiveEventDownloader(
         uids.chunked(UIDS_PER_STATEMENT).forEach { chunk ->
             val whereClause = WhereClauseBuilder()
                 .appendInKeyStringValues(IdentifiableColumns.UID, chunk)
-                .appendInKeyEnumValues(DataColumns.SYNC_STATE, SYNCED_STATES)
+                .appendInKeyEnumValues(DataColumns.SYNC_STATE, DELETABLE_STATES)
                 .build()
             databaseAdapter.delete(EventTableInfo.TABLE_INFO.name(), whereClause)
         }
+    }
+
+    /**
+     * The org units of the events, like those of the tracked entities and enrollments, must be in the database.
+     */
+    private suspend fun refreshMissingOrganisationUnits(enrollmentUids: List<String>) {
+        val organisationUnits = enrollmentUids.chunked(UIDS_PER_STATEMENT).flatMap { chunk ->
+            eventStore.selectStringColumnsWhereClause(
+                EventTableInfo.Columns.ORGANISATION_UNIT,
+                WhereClauseBuilder().appendInKeyStringValues(EventTableInfo.Columns.ENROLLMENT, chunk).build(),
+            )
+        }.toSet()
+        persistenceCallFactory.refreshOrganisationUnitsIfMissing(organisationUnits)
     }
 
     private fun withoutEvents(tei: TrackedEntityInstance): TrackedEntityInstance {
@@ -229,6 +327,8 @@ internal class SelectiveEventDownloader(
 
     companion object {
         private val SYNCED_STATES = listOf(State.SYNCED, State.SYNCED_VIA_SMS)
+        private val DELETABLE_STATES = SYNCED_STATES + State.PARTIAL
+        private val UNLIMITED_STATUSES = setOf(EventStatus.SCHEDULE, EventStatus.OVERDUE)
 
         // 500 uids (~6 KB URL) work, 1000 return HTTP 414
         private const val EVENTS_PER_REQUEST = 300

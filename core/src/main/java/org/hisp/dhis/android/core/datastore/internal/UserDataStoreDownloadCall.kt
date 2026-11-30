@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2004-2026, University of Oslo
+ *  Copyright (c) 2004-2023, University of Oslo
  *  All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -39,7 +39,10 @@ internal class UserDataStoreDownloadCall(
     networkHandler: UserDataStoreNetworkHandler,
     store: UserDataStoreEntryStore,
     versionManager: DHISVersionManager,
-) : DataStoreDownloadCall(coroutineAPICallExecutor, networkHandler, DataStoreHandler(store), versionManager) {
-
-    override val pagedValuesMinVersion: DHISVersion = DHISVersion.V2_41
-}
+) : BaseDataStoreDownloadCall(
+    coroutineAPICallExecutor,
+    networkHandler,
+    store,
+    versionManager,
+    pagedValuesMinVersion = DHISVersion.V2_41,
+)

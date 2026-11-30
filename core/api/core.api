@@ -28984,15 +28984,11 @@ public final class org/koin/plugin/hints/Koin_hints_org_hisp_dhis_android_core_d
 }
 
 public final class org/koin/plugin/hints/Koin_hints_org_hisp_dhis_android_core_datastore_DataStoreDIModuleKt {
-	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/DataStoreCollectionRepository;Lorg/hisp/dhis/android/core/arch/repositories/collection/ReadOnlyWithUploadCollectionRepository;)V
-	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/DataStoreDownloader;Lorg/hisp/dhis/android/core/arch/repositories/collection/BaseRepository;)V
 	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/LocalDataStoreCollectionRepository;)V
-	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/internal/DataStoreDownloadCall;)V
-	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/internal/DataStoreHandler;Lorg/hisp/dhis/android/core/arch/handlers/internal/LinkHandler;Lorg/hisp/dhis/android/core/arch/handlers/internal/HandlerBaseImpl;)V
-	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/internal/DataStoreImportHandler;)V
+	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/internal/DataStoreDownloadCall;Lorg/hisp/dhis/android/core/datastore/internal/DataStoreDownloadCall;)V
 	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/internal/DataStoreModuleImpl;Lorg/hisp/dhis/android/core/datastore/DataStoreModule;)V
 	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/internal/DataStoreModuleWiper;Lorg/hisp/dhis/android/core/wipe/internal/ModuleWiper;)V
-	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/internal/DataStorePostCall;)V
+	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/internal/DataStorePostCall;Lorg/hisp/dhis/android/core/datastore/internal/DataStorePostCall;)V
 	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/internal/UserDataStoreDownloadCall;Lorg/hisp/dhis/android/core/datastore/internal/UserDataStoreDownloadCall;)V
 	public static final synthetic fun componentscan_org_hisp_dhis_android_core_datastore_DataStoreDIModule_single (Lorg/hisp/dhis/android/core/datastore/internal/UserDataStorePostCall;Lorg/hisp/dhis/android/core/datastore/internal/UserDataStorePostCall;)V
 }

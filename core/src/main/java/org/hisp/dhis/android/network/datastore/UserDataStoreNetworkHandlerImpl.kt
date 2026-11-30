@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2004-2026, University of Oslo
+ *  Copyright (c) 2004-2023, University of Oslo
  *  All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -36,6 +36,5 @@ import org.koin.core.annotation.Singleton
 internal class UserDataStoreNetworkHandlerImpl(
     httpClient: HttpServiceClient,
     coroutineAPICallExecutor: CoroutineAPICallExecutor,
-) : DataStoreNetworkHandlerImpl(httpClient, coroutineAPICallExecutor), UserDataStoreNetworkHandler {
-    override val apiPath: String = DataStoreService.USER_DATA_STORE
-}
+) : UserDataStoreNetworkHandler,
+    BaseDataStoreNetworkHandlerImpl(httpClient, coroutineAPICallExecutor, DataStoreService.USER_DATA_STORE)

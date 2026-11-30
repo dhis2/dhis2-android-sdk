@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2004-2026, University of Oslo
+ *  Copyright (c) 2004-2023, University of Oslo
  *  All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -28,4 +28,4 @@
 
 package org.hisp.dhis.android.core.datastore.internal
 
-internal interface UserDataStoreNetworkHandler : DataStoreNetworkHandler
+internal interface UserDataStoreNetworkHandler : BaseDataStoreNetworkHandler

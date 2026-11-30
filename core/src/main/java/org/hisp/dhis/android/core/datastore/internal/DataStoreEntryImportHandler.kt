@@ -31,11 +31,9 @@ import io.ktor.http.HttpStatusCode
 import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.datastore.DataStoreEntry
 import org.hisp.dhis.android.core.imports.internal.HttpMessageResponse
-import org.koin.core.annotation.Singleton
 
-@Singleton
-internal class DataStoreImportHandler(
-    private val store: DataStoreEntryStore,
+internal class DataStoreEntryImportHandler(
+    private val store: BaseDataStoreEntryStore,
 ) {
 
     suspend fun handleDelete(entry: DataStoreEntry, response: HttpMessageResponse) {

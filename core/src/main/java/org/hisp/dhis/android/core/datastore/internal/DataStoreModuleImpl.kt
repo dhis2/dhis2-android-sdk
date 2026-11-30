@@ -27,31 +27,23 @@
  */
 package org.hisp.dhis.android.core.datastore.internal
 
-import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
-import org.hisp.dhis.android.core.arch.repositories.scope.RepositoryScope
 import org.hisp.dhis.android.core.datastore.DataStoreCollectionRepository
+import org.hisp.dhis.android.core.datastore.DataStoreDIModule.Companion.DATA_STORE
+import org.hisp.dhis.android.core.datastore.DataStoreDIModule.Companion.USER_DATA_STORE
 import org.hisp.dhis.android.core.datastore.DataStoreDownloader
 import org.hisp.dhis.android.core.datastore.DataStoreModule
 import org.hisp.dhis.android.core.datastore.LocalDataStoreCollectionRepository
+import org.koin.core.annotation.Named
 import org.koin.core.annotation.Singleton
 
 @Singleton
 internal class DataStoreModuleImpl(
     private val localDataStore: LocalDataStoreCollectionRepository,
-    private val dataStoreEntryCollectionRepository: DataStoreCollectionRepository,
-    private val dataStoreDownloader: DataStoreDownloader,
-    userDataStoreStore: UserDataStoreEntryStore,
-    userDataStorePostCall: UserDataStorePostCall,
-    userDataStoreDownloadCall: UserDataStoreDownloadCall,
-    databaseAdapter: DatabaseAdapter,
+    @Named(DATA_STORE) private val dataStoreEntryCollectionRepository: DataStoreCollectionRepository,
+    @Named(DATA_STORE) private val dataStoreDownloader: DataStoreDownloader,
+    @Named(USER_DATA_STORE) private val userDataStoreCollectionRepository: DataStoreCollectionRepository,
+    @Named(USER_DATA_STORE) private val userDataStoreDownloader: DataStoreDownloader,
 ) : DataStoreModule {
-    private val userDataStoreCollectionRepository = DataStoreCollectionRepository(
-        userDataStoreStore,
-        userDataStorePostCall,
-        RepositoryScope.empty(),
-        databaseAdapter,
-    )
-    private val userDataStoreDownloader = DataStoreDownloader(userDataStoreDownloadCall, DataStoreDownloadParams())
 
     override fun localDataStore(): LocalDataStoreCollectionRepository {
         return localDataStore

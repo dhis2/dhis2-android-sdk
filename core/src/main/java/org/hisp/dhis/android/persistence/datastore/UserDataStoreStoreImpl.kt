@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2004-2026, University of Oslo
+ *  Copyright (c) 2004-2023, University of Oslo
  *  All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -29,40 +29,16 @@
 package org.hisp.dhis.android.persistence.datastore
 
 import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
-import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.datastore.DataStoreEntry
 import org.hisp.dhis.android.core.datastore.internal.UserDataStoreEntryStore
 import org.hisp.dhis.android.persistence.common.querybuilders.SQLStatementBuilderImpl
-import org.hisp.dhis.android.persistence.common.stores.ObjectWithoutUidStoreImpl
 import org.koin.core.annotation.Singleton
 
-@Singleton
+@Singleton(binds = [UserDataStoreEntryStore::class])
 internal class UserDataStoreStoreImpl(
-    private val databaseAdapter: DatabaseAdapter,
-) : UserDataStoreEntryStore, ObjectWithoutUidStoreImpl<DataStoreEntry, UserDataStoreDB>(
+    databaseAdapter: DatabaseAdapter,
+) : UserDataStoreEntryStore, BaseDataStoreStoreImpl<UserDataStoreDB, UserDataStoreDao>(
     { databaseAdapter.getCurrentDatabase().userDataStoreDao() },
     DataStoreEntry::toUserDataStoreDB,
     SQLStatementBuilderImpl(UserDataStoreTableInfo.TABLE_INFO),
-) {
-    override suspend fun setState(entry: DataStoreEntry, state: State) {
-        val dao = daoProvider() as UserDataStoreDao
-        dao.setSyncState(state.name, entry.namespace(), entry.key())
-    }
-
-    override suspend fun setStateIfUploading(entry: DataStoreEntry, state: State) {
-        val dao = daoProvider() as UserDataStoreDao
-        dao.setStateIfUploading(state.name, entry.namespace(), entry.key())
-    }
-
-    override suspend fun cleanOrphan(namespace: String, slaves: Collection<DataStoreEntry>?) {
-        val dao = daoProvider() as UserDataStoreDao
-        val syncStatesToDelete = listOf(State.SYNCED.name, State.SYNCED_VIA_SMS.name)
-
-        if (slaves.isNullOrEmpty()) {
-            dao.deleteByNamespaceAndSyncStates(namespace, syncStatesToDelete)
-        } else {
-            val keysToKeep = slaves.map { it.key() }
-            dao.deleteByNamespaceSyncStatesAndNotInKeys(namespace, syncStatesToDelete, keysToKeep)
-        }
-    }
-}
+)

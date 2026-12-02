@@ -27,33 +27,10 @@
  */
 package org.hisp.dhis.android.core.datastore.internal
 
-import io.ktor.http.HttpStatusCode
-import org.hisp.dhis.android.core.common.State
-import org.hisp.dhis.android.core.datastore.DataStoreEntry
-import org.hisp.dhis.android.core.imports.internal.HttpMessageResponse
 import org.koin.core.annotation.Singleton
 
-@Singleton
-internal class DataStoreImportHandler(
-    private val store: DataStoreEntryStore,
-) {
-
-    suspend fun handleDelete(entry: DataStoreEntry, response: HttpMessageResponse) {
-        if (response.httpStatusCode == HttpStatusCode.OK.value ||
-            response.httpStatusCode == HttpStatusCode.NotFound.value
-        ) {
-            store.deleteWhere(entry)
-        } else {
-            store.setStateIfUploading(entry, State.ERROR)
-        }
-    }
-
-    suspend fun handleUpdateOrCreate(entry: DataStoreEntry, response: HttpMessageResponse) {
-        val syncState = if (response.status == HttpStatusCode.OK.description) {
-            State.SYNCED
-        } else {
-            State.ERROR
-        }
-        store.setStateIfUploading(entry, syncState)
-    }
-}
+@Singleton(binds = [UserDataStorePostCall::class])
+internal class UserDataStorePostCall(
+    networkHandler: UserDataStoreNetworkHandler,
+    store: UserDataStoreEntryStore,
+) : BaseDataStorePostCall(networkHandler, store)

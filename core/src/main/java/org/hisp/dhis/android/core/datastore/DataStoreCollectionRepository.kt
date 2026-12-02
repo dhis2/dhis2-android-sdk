@@ -44,15 +44,13 @@ import org.hisp.dhis.android.core.arch.repositories.scope.RepositoryScope
 import org.hisp.dhis.android.core.common.DataColumns
 import org.hisp.dhis.android.core.common.DeletableDataColumns
 import org.hisp.dhis.android.core.common.State
-import org.hisp.dhis.android.core.datastore.internal.DataStoreEntryStore
-import org.hisp.dhis.android.core.datastore.internal.DataStorePostCall
+import org.hisp.dhis.android.core.datastore.internal.BaseDataStoreEntryStore
+import org.hisp.dhis.android.core.datastore.internal.BaseDataStorePostCall
 import org.hisp.dhis.android.persistence.datastore.DataStoreTableInfo
-import org.koin.core.annotation.Singleton
 
-@Singleton
 class DataStoreCollectionRepository internal constructor(
-    private val store: DataStoreEntryStore,
-    private val call: DataStorePostCall,
+    private val store: BaseDataStoreEntryStore,
+    private val call: BaseDataStorePostCall,
     scope: RepositoryScope,
     private val databaseAdapter: DatabaseAdapter,
 ) : ReadOnlyCollectionRepositoryImpl<DataStoreEntry, DataStoreCollectionRepository>(

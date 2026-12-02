@@ -27,9 +27,18 @@
  */
 package org.hisp.dhis.android.core.datastore
 
+import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
+import org.hisp.dhis.android.core.arch.repositories.scope.RepositoryScope
+import org.hisp.dhis.android.core.datastore.internal.DataStoreDownloadCall
 import org.hisp.dhis.android.core.datastore.internal.DataStoreDownloadParams
+import org.hisp.dhis.android.core.datastore.internal.DataStoreEntryStore
+import org.hisp.dhis.android.core.datastore.internal.DataStorePostCall
+import org.hisp.dhis.android.core.datastore.internal.UserDataStoreDownloadCall
+import org.hisp.dhis.android.core.datastore.internal.UserDataStoreEntryStore
+import org.hisp.dhis.android.core.datastore.internal.UserDataStorePostCall
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Module
+import org.koin.core.annotation.Named
 import org.koin.core.annotation.Singleton
 
 @Module
@@ -39,5 +48,48 @@ internal class DataStoreDIModule {
     @Singleton
     fun downloaderParams(): DataStoreDownloadParams {
         return DataStoreDownloadParams()
+    }
+
+    @Singleton
+    @Named(DATA_STORE)
+    fun dataStoreCollectionRepository(
+        store: DataStoreEntryStore,
+        call: DataStorePostCall,
+        databaseAdapter: DatabaseAdapter,
+    ): DataStoreCollectionRepository {
+        return DataStoreCollectionRepository(store, call, RepositoryScope.empty(), databaseAdapter)
+    }
+
+    @Singleton
+    @Named(DATA_STORE)
+    fun dataStoreDownloader(
+        call: DataStoreDownloadCall,
+        params: DataStoreDownloadParams,
+    ): DataStoreDownloader {
+        return DataStoreDownloader(call, params)
+    }
+
+    @Singleton
+    @Named(USER_DATA_STORE)
+    fun userDataStoreCollectionRepository(
+        store: UserDataStoreEntryStore,
+        call: UserDataStorePostCall,
+        databaseAdapter: DatabaseAdapter,
+    ): DataStoreCollectionRepository {
+        return DataStoreCollectionRepository(store, call, RepositoryScope.empty(), databaseAdapter)
+    }
+
+    @Singleton
+    @Named(USER_DATA_STORE)
+    fun userDataStoreDownloader(
+        call: UserDataStoreDownloadCall,
+        params: DataStoreDownloadParams,
+    ): DataStoreDownloader {
+        return DataStoreDownloader(call, params)
+    }
+
+    internal companion object {
+        const val DATA_STORE = "dataStore"
+        const val USER_DATA_STORE = "userDataStore"
     }
 }

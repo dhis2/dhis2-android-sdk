@@ -36,13 +36,11 @@ import org.hisp.dhis.android.core.arch.call.internal.collectAndWrapException
 import org.hisp.dhis.android.core.arch.repositories.collection.BaseRepository
 import org.hisp.dhis.android.core.arch.repositories.filters.internal.ListFilterConnector
 import org.hisp.dhis.android.core.arch.repositories.filters.internal.ScopedFilterConnectorFactory
-import org.hisp.dhis.android.core.datastore.internal.DataStoreDownloadCall
+import org.hisp.dhis.android.core.datastore.internal.BaseDataStoreDownloadCall
 import org.hisp.dhis.android.core.datastore.internal.DataStoreDownloadParams
-import org.koin.core.annotation.Singleton
 
-@Singleton
 class DataStoreDownloader internal constructor(
-    private val call: DataStoreDownloadCall,
+    private val call: BaseDataStoreDownloadCall,
     private val params: DataStoreDownloadParams,
 ) : BaseRepository {
     private val connectorFactory: ScopedFilterConnectorFactory<DataStoreDownloader, DataStoreDownloadParams> =

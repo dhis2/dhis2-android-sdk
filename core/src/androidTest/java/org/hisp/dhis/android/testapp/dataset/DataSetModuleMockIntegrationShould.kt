@@ -28,9 +28,11 @@
 package org.hisp.dhis.android.testapp.dataset
 
 import com.google.common.truth.Truth.assertThat
+import org.hisp.dhis.android.core.common.FormType
 import org.hisp.dhis.android.core.util.dateFormat
 import org.hisp.dhis.android.core.utils.integration.mock.BaseMockIntegrationTestFullDispatcher
 import org.hisp.dhis.android.core.utils.runner.D2JunitRunner
+import org.hisp.dhis.android.core.visualization.DisplayDensity
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -105,5 +107,18 @@ class DataSetModuleMockIntegrationShould : BaseMockIntegrationTestFullDispatcher
         val indicator = indicators[0]
         assertThat(indicator.uid()).isEqualTo("ReUHfIn0pTQ")
         assertThat(indicator.name()).isEqualTo("ANC 1-3 Dropout Rate")
+    }
+
+    @Test
+    fun allow_access_to_custom_form() {
+        val dataSet = d2.dataSetModule().dataSets().uid("lyLU2wR22tC").blockingGet()!!
+        assertThat(dataSet.formType()).isEqualTo(FormType.CUSTOM)
+
+        val formUid = dataSet.dataEntryForm!!.uid
+        val form = d2.dataSetModule().dataEntryForms().uid(formUid).blockingGet()!!
+        assertThat(form.uid).isEqualTo("DiszpKrYNg8")
+        assertThat(form.name()).isEqualTo("ART monthly summary form")
+        assertThat(form.style()).isEqualTo(DisplayDensity.NORMAL)
+        assertThat(form.htmlCode()).contains("id=\"n91IylSb1JQ-Prlt0C1RF0s-val\"")
     }
 }

@@ -29,8 +29,8 @@
 package org.hisp.dhis.android.network.datavalue
 
 import kotlinx.serialization.Serializable
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.datavalue.DataValue
+import org.hisp.dhis.android.core.util.toJavaDateHonouringOffset
 import org.hisp.dhis.android.network.common.dto.BaseDeletableDataObjectDTO
 
 @Serializable
@@ -60,8 +60,8 @@ internal data class DataValueDTO(
             (attributeOptionCombo ?: dataValueSet.attributeOptionCombo)?.let { attributeOptionCombo(it) }
             value?.let { value(it) }
             storedBy?.let { storedBy(it) }
-            created?.let { created(DateUtils.DATE_FORMAT.parse(it)) }
-            lastUpdated?.let { lastUpdated(DateUtils.DATE_FORMAT.parse(it)) }
+            created?.let { created(it.toJavaDateHonouringOffset()) }
+            lastUpdated?.let { lastUpdated(it.toJavaDateHonouringOffset()) }
             comment?.let { comment(it) }
             followup?.let { followUp(it) }
             sourceDataSet?.let { sourceDataSet(it) }

@@ -28,16 +28,26 @@
 package org.hisp.dhis.android.core.datavalue
 
 import com.google.common.truth.Truth.assertThat
-import org.hisp.dhis.android.core.common.BaseIdentifiableObject
 import org.hisp.dhis.android.core.common.CoreObjectShould
 import org.hisp.dhis.android.network.datavalue.DataValueDTO
 import org.hisp.dhis.android.network.datavalue.DataValueSetDTO
+import org.junit.After
 import org.junit.Test
+import java.util.Date
+import java.util.TimeZone
+import kotlin.time.Instant
 
 internal class DataValueShould : CoreObjectShould<DataValueDTO>(
     "datavalue/data_value.json",
     DataValueDTO.serializer(),
 ) {
+
+    private val originalZone: TimeZone = TimeZone.getDefault()
+
+    @After
+    fun tearDown() {
+        TimeZone.setDefault(originalZone)
+    }
 
     @Test
     override fun map_from_json_string() {
@@ -51,15 +61,27 @@ internal class DataValueShould : CoreObjectShould<DataValueDTO>(
         assertThat(dataValue.attributeOptionCombo()).isEqualTo("bRowv6yZOF2")
         assertThat(dataValue.value()).isEqualTo("12")
         assertThat(dataValue.storedBy()).isEqualTo("bodata1")
-        assertThat(dataValue.created()).isEqualTo(
-            BaseIdentifiableObject.parseDate("2011-01-11T00:00:00.000+0000"),
-        )
-        assertThat(dataValue.lastUpdated()).isEqualTo(
-            BaseIdentifiableObject.parseDate("2011-01-11T00:00:00.000+0000"),
-        )
+        assertThat(dataValue.created()).isEqualTo(UTC_MIDNIGHT)
+        assertThat(dataValue.lastUpdated()).isEqualTo(UTC_MIDNIGHT)
         assertThat(dataValue.comment()).isEqualTo("")
         assertThat(dataValue.followUp()).isFalse()
         assertThat(dataValue.deleted()).isFalse()
         assertThat(dataValue.sourceDataSet()).isEqualTo("lyLU2wR22tC")
+    }
+
+    @Test
+    fun honour_the_offset_of_the_dates_in_any_device_time_zone() {
+        listOf("Europe/Madrid", "America/New_York", "Asia/Kolkata").forEach { zone ->
+            TimeZone.setDefault(TimeZone.getTimeZone(zone))
+
+            val dataValue = deserialize().toDomain("lyLU2wR22tC", DataValueSetDTO())
+
+            assertThat(dataValue.created()).isEqualTo(UTC_MIDNIGHT)
+            assertThat(dataValue.lastUpdated()).isEqualTo(UTC_MIDNIGHT)
+        }
+    }
+
+    private companion object {
+        val UTC_MIDNIGHT = Date(Instant.parse("2011-01-11T00:00:00Z").toEpochMilliseconds())
     }
 }

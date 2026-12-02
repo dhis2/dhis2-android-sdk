@@ -247,6 +247,8 @@ internal class TrackerExporterNetworkHandlerImpl(
             orgUnit = null,
             orgUnitMode = parameterManager.getOrgunitModeParameter(OrganisationUnitMode.ACCESSIBLE),
             program = program,
+            // Ordered by enrollment and then by event to guarantee repeatable responses with different pagination
+            order = "enrollment:asc,event:asc",
             paging = true,
             page = page,
             pageSize = pageSize,

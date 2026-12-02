@@ -36,6 +36,8 @@ import org.hisp.dhis.android.core.arch.api.executors.internal.CoroutineAPICallEx
 import org.hisp.dhis.android.core.arch.api.payload.internal.Payload
 import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
 import org.hisp.dhis.android.core.arch.db.access.internal.AppDatabase
+import org.hisp.dhis.android.core.enrollment.Enrollment
+import org.hisp.dhis.android.core.event.Event
 import org.hisp.dhis.android.core.fileresource.internal.FileResourceDownloadCall
 import org.hisp.dhis.android.core.fileresource.internal.FileResourceDownloadParams
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnit
@@ -60,6 +62,7 @@ import org.hisp.dhis.android.core.trackedentity.internal.TrackerQueryCommonParam
 import org.hisp.dhis.android.core.trackedentity.search.TrackedEntityInstanceQueryCollectionRepository
 import org.hisp.dhis.android.core.tracker.importer.internal.TrackerImporterBreakTheGlassHelper
 import org.hisp.dhis.android.core.user.internal.UserOrganisationUnitLinkStore
+import org.hisp.dhis.android.network.common.PayloadJson
 import org.hisp.dhis.android.persistence.common.daos.D2Dao
 import org.junit.Before
 import org.junit.Test
@@ -69,12 +72,14 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.util.Date
+import kotlin.math.min
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(JUnit4::class)
@@ -110,8 +115,9 @@ class TrackerDownloadCallShould {
         whenever(systemInfoModuleDownloader.downloadAndReturn()).doReturn(systemInfo)
         whenever(systemInfo.serverDate).doReturn(Date())
         whenever(selectiveEventDownloader.eventsMode(anyOrNull(), anyOrNull())).doReturn(TrackerEventsMode.FULL)
+        whenever(selectiveEventDownloader.uidsWithIndex(anyOrNull(), anyOrNull(), any())).doReturn(emptySet())
 
-        call = TrackedEntityInstanceDownloadCall(
+        call =TrackedEntityInstanceDownloadCall(
             userOrganisationUnitLinkStore,
             systemInfoModuleDownloader,
             relationshipDownloadAndPersistCallFactory,
@@ -248,6 +254,59 @@ class TrackerDownloadCallShould {
     }
 
     @Test
+    fun download_by_uid_with_the_index_only_the_tracked_entities_selected_for_it() = runTest {
+        val endpointCallFactory = givenUidDownload(listOf("tei1", "tei2"))
+        whenever(selectiveEventDownloader.uidsWithIndex(anyOrNull(), anyOrNull(), any())).doReturn(setOf("tei1"))
+        whenever(endpointCallFactory.getCollectionCall(any())).doReturn(PayloadJson(listOf(tei("tei1"))))
+        whenever(endpointCallFactory.getEntityCall(eq("tei2"), any())).doReturn(tei("tei2"))
+
+        call.download(ProgramDataDownloadParams()).toList()
+
+        val collectionQuery = argumentCaptor<TrackerAPIQuery>()
+        verify(endpointCallFactory).getCollectionCall(collectionQuery.capture())
+        assertThat(collectionQuery.firstValue.uids).containsExactly("tei1")
+        assertThat(collectionQuery.firstValue.eventsMode).isEqualTo(TrackerEventsMode.INDEX)
+        val persistQuery = argumentCaptor<TrackerAPIQuery>()
+        verify(selectiveEventDownloader).persist(eq(listOf(tei("tei1"))), any(), any(), persistQuery.capture())
+        assertThat(persistQuery.firstValue.eventsMode).isEqualTo(TrackerEventsMode.INDEX)
+        verify(persistenceCallFactory).persistTEIs(eq(listOf(tei("tei2"))), any(), any())
+    }
+
+    @Test
+    fun download_by_uid_from_the_single_endpoint_the_tracked_entities_missing_from_the_index() = runTest {
+        val endpointCallFactory = givenUidDownload(listOf("tei1"))
+        whenever(selectiveEventDownloader.uidsWithIndex(anyOrNull(), anyOrNull(), any())).doReturn(setOf("tei1"))
+        whenever(endpointCallFactory.getCollectionCall(any())).doReturn(PayloadJson(emptyList()))
+        whenever(endpointCallFactory.getEntityCall(eq("tei1"), any())).doReturn(tei("tei1"))
+
+        call.download(ProgramDataDownloadParams()).toList()
+
+        verify(selectiveEventDownloader, never()).persist(any(), any(), any(), any())
+        verify(persistenceCallFactory).persistTEIs(eq(listOf(tei("tei1"))), any(), any())
+    }
+
+    private suspend fun givenUidDownload(uids: List<String>): TrackedEntityEndpointCallFactory {
+        val commonParams = TrackerQueryCommonParams(
+            uids = uids,
+            programs = listOf("program1"),
+            program = "program1",
+            startDate = null,
+            hasLimitByOrgUnit = false,
+            ouMode = OrganisationUnitMode.ACCESSIBLE,
+            orgUnitsBeforeDivision = emptyList(),
+            limit = ProgramDataDownloadParams.DEFAULT_LIMIT,
+        )
+        whenever(queryFactory.getQueries(any()))
+            .doReturn(listOf(TrackerQueryBundle(commonParams, emptyList(), null, null, null)))
+        whenever(d2Dao.stringListRawQuery(any<RoomRawQuery>())).doReturn(emptyList())
+        val endpointCallFactory: TrackedEntityEndpointCallFactory = mock()
+        whenever(trackerCallFactory.getTrackedEntityCall()).doReturn(endpointCallFactory)
+        return endpointCallFactory
+    }
+
+    private fun tei(uid: String): TrackedEntityInstance = TrackedEntityInstance.builder().uid(uid).build()
+
+    @Test
     fun not_download_system_info_when_there_is_nothing_to_download() = runTest {
         whenever(d2Dao.stringListRawQuery(any<RoomRawQuery>())).doReturn(emptyList())
 
@@ -360,5 +419,80 @@ class TrackerDownloadCallShould {
 
         val downloadedPrograms = captor.allValues.map { it.commonParams.program }
         assertThat(downloadedPrograms).containsExactlyElementsIn(programUids)
+    }
+
+    @Test
+    fun download_the_tracked_entities_without_events_in_pages_of_500() = runTest {
+        whenever(selectiveEventDownloader.eventsMode(anyOrNull(), anyOrNull())).doReturn(TrackerEventsMode.NONE)
+        val pages = givenTeis(total = 20, eventsPerTei = 0)
+
+        call.download(ProgramDataDownloadParams()).toList()
+
+        assertThat(pages).containsExactly(1 to 500)
+    }
+
+    @Test
+    fun grow_the_index_pages_when_the_tracked_entities_have_few_events() = runTest {
+        whenever(selectiveEventDownloader.eventsMode(anyOrNull(), anyOrNull())).doReturn(TrackerEventsMode.INDEX)
+        val pages = givenTeis(total = 300, eventsPerTei = 1)
+
+        call.download(ProgramDataDownloadParams()).toList()
+
+        assertThat(pages).containsExactly(1 to 50, 2 to 50, 2 to 100, 2 to 200).inOrder()
+    }
+
+    @Test
+    fun shrink_the_index_pages_when_the_tracked_entities_have_many_events() = runTest {
+        whenever(selectiveEventDownloader.eventsMode(anyOrNull(), anyOrNull())).doReturn(TrackerEventsMode.INDEX)
+        val pages = givenTeis(total = 80, eventsPerTei = 1000)
+
+        call.download(ProgramDataDownloadParams()).toList()
+
+        assertThat(pages).containsExactly(1 to 50, 3 to 25, 4 to 25).inOrder()
+    }
+
+    /**
+     * [total] tracked entities of one program, served by page. Returns the (page, pageSize) of each request.
+     */
+    private suspend fun givenTeis(total: Int, eventsPerTei: Int): List<Pair<Int, Int>> {
+        val orgUnitUid = "orgUnit1"
+        val commonParams = TrackerQueryCommonParams(
+            uids = emptyList(),
+            programs = listOf("program1"),
+            program = null,
+            startDate = null,
+            hasLimitByOrgUnit = false,
+            ouMode = OrganisationUnitMode.DESCENDANTS,
+            orgUnitsBeforeDivision = listOf(orgUnitUid),
+            limit = ProgramDataDownloadParams.DEFAULT_LIMIT,
+        )
+        val bundle = TrackerQueryBundle(
+            commonParams,
+            listOf(DownloadOrgunit(orgUnitUid, resolvedOuMode = OrganisationUnitMode.DESCENDANTS)),
+            null,
+            null,
+            null,
+        )
+        whenever(queryFactory.getQueries(any())).doReturn(listOf(bundle))
+        whenever(d2Dao.stringListRawQuery(any<RoomRawQuery>())).doReturn(emptyList())
+        val endpointCallFactory: TrackedEntityEndpointCallFactory = mock()
+        whenever(trackerCallFactory.getTrackedEntityCall()).doReturn(endpointCallFactory)
+
+        val events = List(eventsPerTei) { Event.builder().uid("event$it").build() }
+        val pages = mutableListOf<Pair<Int, Int>>()
+        whenever(endpointCallFactory.getCollectionCall(any())).thenAnswer { invocation ->
+            val query = invocation.getArgument<TrackerAPIQuery>(0)
+            pages += query.page to query.pageSize
+            val teis = ((query.page - 1) * query.pageSize until min(query.page * query.pageSize, total)).map { i ->
+                val enrollment = Enrollment.builder()
+                    .uid("enrollment$i")
+                    .attributeOptionCombo("aoc")
+                    .events(events)
+                    .build()
+                TrackedEntityInstance.builder().uid("tei$i").enrollments(listOf(enrollment)).build()
+            }
+            PayloadJson(teis)
+        }
+        return pages
     }
 }

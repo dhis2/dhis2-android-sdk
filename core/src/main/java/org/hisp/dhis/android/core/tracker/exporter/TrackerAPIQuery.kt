@@ -97,8 +97,8 @@ internal enum class TrackerEventsMode {
 }
 
 /**
- * Limits of the events of repeatable program stages that are downloaded with their data. The rest are kept as
- * [org.hisp.dhis.android.core.common.State.PARTIAL].
+ * Limits of the events of repeatable program stages that are downloaded with their data. The rest are stored as
+ * [org.hisp.dhis.android.core.common.State.PARTIAL], unless they are already stored with their data.
  */
 internal data class TrackerEventLimits(
     val perProgramStage: Int?,

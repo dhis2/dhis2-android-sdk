@@ -54,6 +54,7 @@ import org.hisp.dhis.android.persistence.event.EventTableInfo
 import org.hisp.dhis.android.persistence.program.ProgramStageTableInfo
 import org.koin.core.annotation.Singleton
 import java.util.Date
+import kotlin.math.max
 
 /**
  * Downloads the events of the tracked entities apart from them, so that a page of tracked entities with many events
@@ -81,6 +82,22 @@ internal class SelectiveEventDownloader(
                 WhereClauseBuilder().appendKeyStringValue(EnrollmentTableInfo.Columns.PROGRAM, program).build(),
             ) == 0 -> TrackerEventsMode.NONE
             else -> TrackerEventsMode.INDEX
+        }
+    }
+
+    suspend fun uidsWithIndex(program: String?, eventLimits: TrackerEventLimits?, teiUids: List<String>): Set<String> {
+        return when {
+            program == null || !parentCallHelper.useNewTrackerExporter() -> emptySet()
+            eventLimits != null -> teiUids.toSet()
+            else -> teiUids.chunked(UIDS_PER_STATEMENT).flatMap { chunk ->
+                enrollmentStore.selectStringColumnsWhereClause(
+                    EnrollmentTableInfo.Columns.TRACKED_ENTITY_INSTANCE,
+                    WhereClauseBuilder()
+                        .appendKeyStringValue(EnrollmentTableInfo.Columns.PROGRAM, program)
+                        .appendInKeyStringValues(EnrollmentTableInfo.Columns.TRACKED_ENTITY_INSTANCE, chunk)
+                        .build(),
+                )
+            }.toSet()
         }
     }
 
@@ -113,41 +130,82 @@ internal class SelectiveEventDownloader(
     }
 
     /**
-     * Pages through the events of each batch of enrollments, or of each enrollment if the batch has many pages: the
-     * server penalizes deep paging.
+     * Pages through the events of batches of enrollments of up to [MAX_PAGES_PER_BATCH] pages: the server penalizes
+     * deep paging. The batches are sized by the events per enrollment of the previous one. Of a batch with more pages,
+     * only the enrollments complete in its first page are kept, and the rest goes in smaller batches.
      */
     private suspend fun downloadAllEvents(
         program: String,
         enrollmentUids: List<String>,
         params: IdentifiableDataHandlerParams,
         relatives: RelationshipItemRelatives,
+        initialBatchSize: Int = ENROLLMENTS_PER_REQUEST,
     ) {
-        enrollmentUids.chunked(ENROLLMENTS_PER_REQUEST).forEach { batch ->
-            val firstPage = downloadEventsPage(program, batch, page = 1, params, relatives)
-            if ((firstPage.pageCount ?: 0) > MAX_PAGES_PER_BATCH) {
-                batch.forEach { downloadEventPages(program, listOf(it), params, relatives) }
+        var remaining = enrollmentUids
+        var batchSize = initialBatchSize
+        while (remaining.isNotEmpty()) {
+            val batch = remaining.take(batchSize)
+            val firstPage = getEventsPage(program, batch, page = 1)
+            val pageCount = firstPage.pageCount ?: 1
+            if (pageCount > MAX_PAGES_PER_BATCH && batch.size > 1) {
+                val complete = storeCompleteEnrollments(batch, firstPage, params, relatives)
+                remaining = remaining.filterNot { complete.contains(it) }
+                batchSize = batchSize(pageCount * EVENTS_PAGE_SIZE, batch.size)
             } else {
-                downloadEventPages(program, batch, params, relatives, firstPage)
+                val events = downloadBatch(program, batch, firstPage, params, relatives)
+                remaining = remaining.drop(batch.size)
+                batchSize = batchSize(events, batch.size)
             }
         }
     }
 
     /**
-     * Downloads every page of the events of the enrollments, from the second one if [firstPage] is given.
+     * Stores the events of the enrollments complete in the [firstPage] of the [batch], and returns them. The events
+     * come by enrollment: all of them are complete but the last one, which may continue in the next page.
      */
-    private suspend fun downloadEventPages(
-        program: String,
-        enrollmentUids: List<String>,
+    private suspend fun storeCompleteEnrollments(
+        batch: List<String>,
+        firstPage: EventsPage,
         params: IdentifiableDataHandlerParams,
         relatives: RelationshipItemRelatives,
-        firstPage: EventsPage? = null,
-    ) {
-        var lastPage = firstPage ?: downloadEventsPage(program, enrollmentUids, page = 1, params, relatives)
+    ): Set<String> {
+        val inBatch = batch.toSet()
+        val complete = firstPage.events.mapNotNull { it.enrollment() }
+            .filter { inBatch.contains(it) }.distinct().dropLast(1).toSet()
+        handleEvents(complete, firstPage.events, params, relatives)
+        return complete
+    }
+
+    /**
+     * Enrollments per batch for [MAX_PAGES_PER_BATCH] pages of events, if they have as many events as the [enrollments]
+     * of a batch with [events].
+     */
+    private fun batchSize(events: Int, enrollments: Int): Int {
+        val eventsPerEnrollment = max(1, (events + enrollments - 1) / enrollments)
+        return (MAX_PAGES_PER_BATCH * EVENTS_PAGE_SIZE / eventsPerEnrollment).coerceIn(1, ENROLLMENTS_PER_REQUEST)
+    }
+
+    /**
+     * Stores the [firstPage] of the events of the [batch] and downloads the following ones. Returns how many events the
+     * batch has.
+     */
+    private suspend fun downloadBatch(
+        program: String,
+        batch: List<String>,
+        firstPage: EventsPage,
+        params: IdentifiableDataHandlerParams,
+        relatives: RelationshipItemRelatives,
+    ): Int {
+        handleEvents(batch, firstPage.events, params, relatives)
+        var lastPage = firstPage
+        var events = firstPage.events.size
         val pageCount = lastPage.pageCount
         var page = 1
         while (lastPage.events.size == EVENTS_PAGE_SIZE && (pageCount == null || page < pageCount)) {
-            lastPage = downloadEventsPage(program, enrollmentUids, ++page, params, relatives)
+            lastPage = downloadEventsPage(program, batch, ++page, params, relatives)
+            events += lastPage.events.size
         }
+        return events
     }
 
     private suspend fun downloadEventsPage(
@@ -157,18 +215,34 @@ internal class SelectiveEventDownloader(
         params: IdentifiableDataHandlerParams,
         relatives: RelationshipItemRelatives,
     ): EventsPage {
-        val eventsPage = coroutineAPICallExecutor.wrap(storeError = true) {
+        val eventsPage = getEventsPage(program, enrollmentUids, page)
+        handleEvents(enrollmentUids, eventsPage.events, params, relatives)
+        return eventsPage
+    }
+
+    private suspend fun getEventsPage(program: String, enrollmentUids: List<String>, page: Int): EventsPage {
+        return coroutineAPICallExecutor.wrap(storeError = true) {
             networkHandler.getEventsOfEnrollments(program, enrollmentUids, page, EVENTS_PAGE_SIZE)
         }.getOrThrow()
+    }
+
+    /**
+     * Stores the [events] of the [enrollmentUids]: a server that ignores the enrollments parameter returns others.
+     */
+    private suspend fun handleEvents(
+        enrollmentUids: Collection<String>,
+        events: List<Event>,
+        params: IdentifiableDataHandlerParams,
+        relatives: RelationshipItemRelatives,
+    ) {
         val requested = enrollmentUids.toSet()
-        eventHandler.handleMany(eventsPage.events.filter { requested.contains(it.enrollment()) }, params, relatives)
-        return eventsPage
+        eventHandler.handleMany(events.filter { requested.contains(it.enrollment()) }, params, relatives)
     }
 
     /**
      * Compares the event index of the [enrollments] with the local events: downloads the new or modified ones and
-     * deletes the synced ones that are not in the index. With [eventLimits], the events outside them are kept as
-     * [State.PARTIAL] instead, also the synced ones, which lose their data.
+     * deletes the synced ones that are not in the index. With [eventLimits], the new events outside them are stored
+     * as [State.PARTIAL] instead; the local ones with data stay complete.
      */
     private suspend fun downloadChangedEvents(
         program: String,
@@ -178,74 +252,133 @@ internal class SelectiveEventDownloader(
         eventLimits: TrackerEventLimits?,
     ) {
         val localEvents = localEvents(enrollments.map { it.uid() })
-        val repeatableStages = eventLimits?.let { repeatableStages(program) }.orEmpty()
-        val occurredAfter = eventLimits?.occurredAfter()
-        val toDownload = mutableListOf<String>()
-        val toDelete = mutableListOf<String>()
-        val toPartial = mutableListOf<Event>()
-
-        enrollments.forEach { enrollment ->
-            // Without limits the index lacks the fields of the validity rule; the event handler applies it later
-            val serverEvents = enrollment.events().orEmpty()
-                .filter { it.deleted() != true && (eventLimits == null || EventHandler.isValid(it)) }
-                .associateBy { it.uid() }
-            val local = localEvents[enrollment.uid()].orEmpty()
-            val localByUid = local.associateBy { it.uid() }
-            val complete = eventLimits?.let { completeEvents(serverEvents.values, it, repeatableStages, occurredAfter) }
-                ?: serverEvents.keys
-
-            val (completeEvents, partialEvents) = serverEvents.values.partition { complete.contains(it.uid()) }
-
-            toDownload += completeEvents.filter { needsDownload(localByUid[it.uid()], it, params.overwrite) }
-                .map { it.uid() }
-            partialEvents.filter { storesPartial(localByUid[it.uid()], it) }.forEach { server ->
-                // Replacing the local row deletes the data of a synced event
-                if (localByUid[server.uid()] != null) toDelete += server.uid()
-                toPartial += partialEvent(server, program, enrollment.uid())
-            }
-            toDelete += local
-                .filter { DELETABLE_STATES.contains(it.syncState()) && !serverEvents.containsKey(it.uid()) }
-                .map { it.uid() }
+        val limits = eventLimits?.let {
+            ProgramEventLimits(it.perProgramStage, it.occurredAfter(), repeatableStages(program))
+        }
+        val changes = enrollments.map { enrollment ->
+            compareWithIndex(program, enrollment, localEvents[enrollment.uid()].orEmpty(), limits, params.overwrite)
         }
 
-        // Deleting before storing the partial events also deletes the data values, notes and relationships
-        deleteSyncedEvents(toDelete)
-        if (toPartial.isNotEmpty()) {
-            eventStore.updateOrInsert(toPartial)
+        deleteSyncedEvents(changes.flatMap { it.toDelete })
+        val partialEvents = changes.flatMap { it.toPartial }
+        if (partialEvents.isNotEmpty()) {
+            eventStore.updateOrInsert(partialEvents)
+        }
+        val (wholeEnrollments, rest) = changes.partition { it.wholeEnrollment }
+        downloadEvents(
+            program,
+            wholeEnrollments.associate { it.enrollment to it.toDownload },
+            rest.flatMap { it.toDownload },
+            params,
+            relatives,
+        )
+    }
+
+    /**
+     * What the index of the [enrollment] requires compared with its [local] events: the events to download, the new
+     * partial events and the synced events to delete.
+     */
+    private fun compareWithIndex(
+        program: String,
+        enrollment: Enrollment,
+        local: List<Event>,
+        limits: ProgramEventLimits?,
+        overwrite: Boolean,
+    ): EnrollmentChanges {
+        val indexEvents = indexEvents(enrollment, withLimits = limits != null)
+        val localByUid = local.associateBy { it.uid() }
+        val withinLimits = limits?.let { completeEvents(indexEvents.values, it) } ?: indexEvents.keys
+        // Turning a local event with data into a partial one would delete its data
+        val (completeEvents, partialEvents) = indexEvents.values.partition {
+            withinLimits.contains(it.uid()) || hasData(localByUid[it.uid()])
         }
 
-        toDownload.chunked(EVENTS_PER_REQUEST).forEach { uids ->
+        val changed = completeEvents.filter { needsDownload(localByUid[it.uid()], it, overwrite) }.map { it.uid() }
+        return EnrollmentChanges(
+            enrollment = enrollment.uid(),
+            toDownload = changed,
+            wholeEnrollment = partialEvents.isEmpty() && changed.isNotEmpty() && changed.size == completeEvents.size,
+            toPartial = partialEvents.filter { storesPartial(localByUid[it.uid()], it) }
+                .map { partialEvent(it, program, enrollment.uid()) },
+            toDelete = local
+                .filter { DELETABLE_STATES.contains(it.syncState()) && !indexEvents.containsKey(it.uid()) }
+                .map { it.uid() },
+        )
+    }
+
+    /**
+     * Events of the index of the [enrollment] that can be stored. Without limits the index lacks the fields of the
+     * validity rule, which the event handler applies later.
+     */
+    private fun indexEvents(enrollment: Enrollment, withLimits: Boolean): Map<String, Event> {
+        return enrollment.events().orEmpty()
+            .filter { it.deleted() != true && (!withLimits || EventHandler.isValid(it)) }
+            .associateBy { it.uid() }
+    }
+
+    /**
+     * Downloads the [fullEnrollments], whose events are all downloaded, by enrollment (pages hold more events than
+     * requests by uid) unless their events fit in one request by uid, and the [eventUids] by uid. An event created
+     * after the index arrives complete even if it is outside the limits.
+     */
+    private suspend fun downloadEvents(
+        program: String,
+        fullEnrollments: Map<String, List<String>>,
+        eventUids: List<String>,
+        params: IdentifiableDataHandlerParams,
+        relatives: RelationshipItemRelatives,
+    ) {
+        val fullEvents = fullEnrollments.values.sumOf { it.size }
+        if (fullEvents > EVENTS_PER_REQUEST) {
+            val initialBatchSize = batchSize(fullEvents, fullEnrollments.size)
+            downloadAllEvents(program, fullEnrollments.keys.toList(), params, relatives, initialBatchSize)
+            downloadEventsByUid(program, eventUids, params, relatives)
+        } else {
+            downloadEventsByUid(program, eventUids + fullEnrollments.values.flatten(), params, relatives)
+        }
+    }
+
+    /**
+     * Downloads and stores the events with the [uids], [EVENTS_PER_REQUEST] per request.
+     */
+    private suspend fun downloadEventsByUid(
+        program: String,
+        uids: List<String>,
+        params: IdentifiableDataHandlerParams,
+        relatives: RelationshipItemRelatives,
+    ) {
+        uids.chunked(EVENTS_PER_REQUEST).forEach { chunk ->
             val events = coroutineAPICallExecutor.wrap(storeError = true) {
-                networkHandler.getEventsByUids(program, uids)
+                networkHandler.getEventsByUids(program, chunk)
             }.getOrThrow()
             // A server that ignores the uids parameter returns other events
-            val requested = uids.toSet()
+            val requested = chunk.toSet()
             eventHandler.handleMany(events.filter { requested.contains(it.uid()) }, params, relatives)
         }
     }
 
     /**
      * Uids of the [events] of an enrollment that are downloaded with their data: all but the events of repeatable
-     * stages outside the [eventLimits]. Scheduled and overdue events are always downloaded.
+     * stages outside the [limits]. Scheduled and overdue events are always downloaded.
      */
-    private fun completeEvents(
-        events: Collection<Event>,
-        eventLimits: TrackerEventLimits,
-        repeatableStages: Set<String>,
-        occurredAfter: Date?,
-    ): Set<String> {
+    private fun completeEvents(events: Collection<Event>, limits: ProgramEventLimits): Set<String> {
         val (limited, unlimited) = events.partition {
-            repeatableStages.contains(it.programStage()) && !UNLIMITED_STATUSES.contains(it.status())
+            limits.repeatableStages.contains(it.programStage()) && !UNLIMITED_STATUSES.contains(it.status())
         }
-        val complete = unlimited.mapTo(mutableSetOf()) { it.uid() }
+        val selected = limited.groupBy { it.programStage() }.values.flatMap { selectWithinLimits(it, limits) }
+        return (unlimited + selected).mapTo(mutableSetOf()) { it.uid() }
+    }
 
-        limited.groupBy { it.programStage() }.values.forEach { stageEvents ->
-            val selected = stageEvents
-                .filter { event -> occurredAfter == null || eventDate(event)?.before(occurredAfter) == false }
-                .sortedWith(compareByDescending<Event> { eventDate(it) }.thenBy { it.uid() })
-            (eventLimits.perProgramStage?.let { selected.take(it) } ?: selected).mapTo(complete) { it.uid() }
-        }
-        return complete
+    /**
+     * Events of one repeatable stage within the [limits]: those of the period, the most recent first, cut at N. Ties
+     * are broken by uid, so that the selection does not depend on the order of the server.
+     */
+    private fun selectWithinLimits(stageEvents: List<Event>, limits: ProgramEventLimits): List<Event> {
+        val occurredAfter = limits.occurredAfter
+        val selected = stageEvents
+            .filter { event -> occurredAfter == null || eventDate(event)?.before(occurredAfter) == false }
+            .sortedWith(compareByDescending<Event> { eventDate(it) }.thenBy { it.uid() })
+        return limits.perProgramStage?.let { selected.take(it) } ?: selected
     }
 
     private fun eventDate(event: Event): Date? = event.eventDate() ?: event.dueDate()
@@ -257,15 +390,19 @@ internal class SelectiveEventDownloader(
         return programStageStore.selectWhere(whereClause).filter { it.repeatable() == true }.map { it.uid() }.toSet()
     }
 
+    private fun hasData(local: Event?): Boolean {
+        return local != null && local.syncState() != State.PARTIAL && local.syncState() != State.RELATIONSHIP
+    }
+
     /**
-     * Whether an event outside the limits is stored as partial: it is new, a partial one that changed, or a synced
-     * one. Events with local changes or downloaded as relationship items are kept as they are.
+     * Whether an event outside the limits is stored as partial: it is new or a partial one that changed. Events
+     * downloaded as relationship items are kept as they are.
      */
     private fun storesPartial(local: Event?, server: Event): Boolean {
         return when {
             local == null -> true
             local.syncState() == State.PARTIAL -> local.lastUpdated() != server.lastUpdated()
-            else -> SYNCED_STATES.contains(local.syncState())
+            else -> false
         }
     }
 
@@ -281,8 +418,8 @@ internal class SelectiveEventDownloader(
 
     private fun needsDownload(local: Event?, server: Event, overwrite: Boolean): Boolean {
         return when {
-            // Events downloaded as relationship items or partial events lack their data values
-            local == null || local.syncState() == State.RELATIONSHIP || local.syncState() == State.PARTIAL -> true
+            // New events, and those downloaded as relationship items or partial, lack their data values
+            local == null || !hasData(local) -> true
             SYNCED_STATES.contains(local.syncState()) -> local.lastUpdated() != server.lastUpdated()
             else -> overwrite
         }
@@ -325,6 +462,27 @@ internal class SelectiveEventDownloader(
             .build()
     }
 
+    /**
+     * Event limits of a program, with what applying them needs: the start of the period and the repeatable stages.
+     */
+    private data class ProgramEventLimits(
+        val perProgramStage: Int?,
+        val occurredAfter: Date?,
+        val repeatableStages: Set<String>,
+    )
+
+    /**
+     * What the index of one enrollment requires compared with its local events.
+     */
+    private data class EnrollmentChanges(
+        val enrollment: String,
+        val toDownload: List<String>,
+        /** All its events are downloaded and none is partial, so that they can go by enrollment. */
+        val wholeEnrollment: Boolean,
+        val toPartial: List<Event>,
+        val toDelete: List<String>,
+    )
+
     companion object {
         private val SYNCED_STATES = listOf(State.SYNCED, State.SYNCED_VIA_SMS)
         private val DELETABLE_STATES = SYNCED_STATES + State.PARTIAL
@@ -332,8 +490,10 @@ internal class SelectiveEventDownloader(
 
         // 500 uids (~6 KB URL) work, 1000 return HTTP 414
         private const val EVENTS_PER_REQUEST = 300
-        private const val ENROLLMENTS_PER_REQUEST = 50
-        private const val EVENTS_PAGE_SIZE = 1000
+        // The enrollment uids also go in the URL
+        private const val ENROLLMENTS_PER_REQUEST = 300
+        // Larger pages are faster but raise the memory peak: about 100 MB with 3000 events of 9 data values
+        private const val EVENTS_PAGE_SIZE = 2500
         private const val MAX_PAGES_PER_BATCH = 3
         private const val UIDS_PER_STATEMENT = 500
     }

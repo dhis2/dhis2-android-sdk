@@ -28,15 +28,17 @@
 package org.hisp.dhis.android.core.arch.helpers
 
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.format
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext.koin
+import org.hisp.dhis.android.core.arch.dateformat.internal.FixedDateFormat
 import org.hisp.dhis.android.core.arch.helpers.DateUtils.KTX_DATE_FORMAT
 import org.hisp.dhis.android.core.arch.helpers.DateUtils.toJavaDate
 import org.hisp.dhis.android.core.arch.helpers.DateUtils.toKtxInstant
 import org.hisp.dhis.android.core.systeminfo.internal.ServerTimezoneManager
 import java.util.Date
+import kotlin.time.Instant
 
 /**
  * Utility object for converting dates between client and server timezones.
@@ -56,15 +58,7 @@ internal object DateTimezoneConverter {
      * @return Date converted to server timezone context
      */
     fun convertClientToServer(date: Date): String? {
-        if (!::serverTimezoneManager.isInitialized) {
-            serverTimezoneManager = koin.get()
-        }
-
-        val serverTimeZone = serverTimezoneManager.getServerTimeZone()
-
-        val localDateTime = date.toKtxInstant().toLocalDateTime(serverTimeZone)
-        val dateString = localDateTime.format(KTX_DATE_FORMAT)
-        return dateString
+        return formatInServerZone(date.toKtxInstant())
     }
 
     /**
@@ -75,17 +69,7 @@ internal object DateTimezoneConverter {
      * @return Date converted to client timezone context
      */
     fun convertServerToClient(dateString: String?): Date? {
-        if (!::serverTimezoneManager.isInitialized) {
-            serverTimezoneManager = koin.get()
-        }
-
-        val serverTimeZone = serverTimezoneManager.getServerTimeZone()
-
-        return dateString?.let {
-            val localDateTime = LocalDateTime.parse(it, KTX_DATE_FORMAT)
-            val fromInstant = localDateTime.toInstant(serverTimeZone)
-            fromInstant.toJavaDate()
-        }
+        return dateString?.let { parseInServerZone(it).toJavaDate() }
     }
 
     /**
@@ -98,5 +82,28 @@ internal object DateTimezoneConverter {
     fun convertServerToClientAsString(dateString: String?): String? {
         val convertedDate = convertServerToClient(dateString)
         return convertedDate?.let { DateUtils.DATE_FORMAT.format(it) }
+    }
+
+    /**
+     * Formats the instant as `yyyy-MM-dd'T'HH:mm:ss.SSS` in the server time zone.
+     */
+    fun formatInServerZone(instant: Instant): String {
+        return FixedDateFormat.formatDateTime(instant.toLocalDateTime(serverTimeZone()))
+    }
+
+    /**
+     * Parses `yyyy-MM-dd'T'HH:mm:ss.SSS` in the server time zone. A wall time repeated by a backward transition
+     * resolves to the earlier instant. Any other shape throws, as [KTX_DATE_FORMAT] does.
+     */
+    fun parseInServerZone(dateString: String): Instant {
+        val dateTime = FixedDateFormat.parseDateTime(dateString) ?: LocalDateTime.parse(dateString, KTX_DATE_FORMAT)
+        return dateTime.toInstant(serverTimeZone())
+    }
+
+    private fun serverTimeZone(): TimeZone {
+        if (!::serverTimezoneManager.isInitialized) {
+            serverTimezoneManager = koin.get()
+        }
+        return serverTimezoneManager.getServerTimeZone()
     }
 }

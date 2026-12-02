@@ -32,6 +32,7 @@ import org.hisp.dhis.android.core.arch.repositories.scope.BaseScope
 import org.hisp.dhis.android.core.event.EventFilter
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnitMode
 import org.hisp.dhis.android.core.programstageworkinglist.ProgramStageWorkingList
+import org.hisp.dhis.android.core.settings.DownloadPeriod
 import org.hisp.dhis.android.core.settings.EnrollmentScope
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstanceFilter
 import java.util.Date
@@ -53,7 +54,8 @@ internal data class ProgramDataDownloadParams(
     val programStageWorkingLists: List<ProgramStageWorkingList>? = null,
     val eventFilters: List<EventFilter>? = null,
     val downloadFileResources: Boolean = false,
-    // Filter uids set through byFilterUid(). They are resolved into the filter objects when the download starts.
+    val repeatableEventsDownload: Int? = null,
+    val repeatableEventDateDownload: DownloadPeriod? = null,
     val trackedEntityInstanceFilterUids: List<String>? = null,
     val programStageWorkingListUids: List<String>? = null,
     val eventFilterUids: List<String>? = null,

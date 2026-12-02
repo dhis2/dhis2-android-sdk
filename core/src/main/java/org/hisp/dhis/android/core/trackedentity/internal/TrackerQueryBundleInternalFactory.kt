@@ -97,7 +97,7 @@ internal class TrackerQueryBundleInternalFactory(
             ?: trackedEntityInstanceFiltersSettings
 
         val workingListsHash = WorkingListsHashHelper.calculateHashFromObjects(finalFilters, finalWorkingLists)
-        val eventLimits = commonHelper.getEventLimits(programSettings, programs)
+        val eventLimits = commonHelper.getEventLimits(params, programSettings, programs)
         val commonParamsWithHash = commonParams.copy(workingListsHash = workingListsHash, eventLimits = eventLimits)
 
         val orgUnitBundles = commonHelper.divideByOrgUnits(

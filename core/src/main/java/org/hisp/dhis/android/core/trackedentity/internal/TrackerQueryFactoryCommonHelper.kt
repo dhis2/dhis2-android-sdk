@@ -251,15 +251,24 @@ internal class TrackerQueryFactoryCommonHelper(
     }
 
     /**
-     * Event limits of the programs that have them: those of the program setting, or the global ones it lacks.
+     * Event limits of the programs that have them. Each limit comes from the [params], else from the program setting,
+     * else from the global one.
      */
-    fun getEventLimits(programSettings: ProgramSettings?, programs: List<String>): Map<String, TrackerEventLimits> {
+    fun getEventLimits(
+        params: ProgramDataDownloadParams,
+        programSettings: ProgramSettings?,
+        programs: List<String>,
+    ): Map<String, TrackerEventLimits> {
         val global = programSettings?.globalSettings()
         return programs.associateWith { program ->
             val specific = programSettings?.specificSettings()?.get(program)
             TrackerEventLimits(
-                perProgramStage = specific?.repeatableEventsDownload() ?: global?.repeatableEventsDownload(),
-                period = specific?.repeatableEventDateDownload() ?: global?.repeatableEventDateDownload(),
+                perProgramStage = params.repeatableEventsDownload
+                    ?: specific?.repeatableEventsDownload()
+                    ?: global?.repeatableEventsDownload(),
+                period = params.repeatableEventDateDownload
+                    ?: specific?.repeatableEventDateDownload()
+                    ?: global?.repeatableEventDateDownload(),
             )
         }.filterValues { it.isActive }
     }

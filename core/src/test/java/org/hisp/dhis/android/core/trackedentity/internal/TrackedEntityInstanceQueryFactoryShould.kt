@@ -46,6 +46,7 @@ import org.hisp.dhis.android.core.settings.ProgramSettingsObjectRepository
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstanceFilter
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstanceFilterCollectionRepository
 import org.hisp.dhis.android.core.tracker.exporter.DownloadOrgunit
+import org.hisp.dhis.android.core.tracker.exporter.TrackerEventLimits
 import org.hisp.dhis.android.core.user.internal.UserOrganisationUnitLinkStore
 import org.junit.Before
 import org.junit.Test
@@ -225,6 +226,19 @@ class TrackedEntityInstanceQueryFactoryShould {
                 assertThat(query.commonParams.limit).isEqualTo(4800)
             }
         }
+    }
+
+    @Test
+    fun take_each_event_limit_from_the_user_before_the_program_and_global_settings() = runTest {
+        val params = ProgramDataDownloadParams(program = p1, repeatableEventsDownload = 5)
+        val specific = ProgramSetting.builder().uid(p1).repeatableEventsDownload(2).build()
+        val global = ProgramSetting.builder().repeatableEventDateDownload(DownloadPeriod.LAST_MONTH).build()
+        whenever(programSettings.specificSettings()).thenReturn(mapOf(p1 to specific))
+        whenever(programSettings.globalSettings()).thenReturn(global)
+
+        val eventLimits = queryFactory.getQueries(params).single().commonParams.eventLimits
+
+        assertThat(eventLimits).containsExactly(p1, TrackerEventLimits(5, DownloadPeriod.LAST_MONTH))
     }
 
     @Test

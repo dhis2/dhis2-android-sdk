@@ -29,9 +29,11 @@
 package org.hisp.dhis.android.network.common.dto
 
 import kotlinx.serialization.Serializable
+import org.hisp.dhis.android.core.arch.helpers.DateTimezoneConverter
 import org.hisp.dhis.android.core.arch.helpers.DateTimezoneConverter.convertClientToServer
 import org.hisp.dhis.android.core.arch.helpers.DateTimezoneConverter.convertServerToClient
 import java.util.Date
+import kotlin.time.Instant
 
 @JvmInline
 @Serializable
@@ -41,9 +43,17 @@ internal value class ZonedDateDTO(
     fun toDomain(): Date? {
         return convertServerToClient(date)
     }
+
+    fun toInstant(): Instant? {
+        return date?.let { DateTimezoneConverter.parseInServerZone(it) }
+    }
 }
 
 internal fun Date.toZonedDateDto(): ZonedDateDTO {
     val serverDate = convertClientToServer(this)
     return ZonedDateDTO(serverDate)
+}
+
+internal fun Instant.toZonedDateDto(): ZonedDateDTO {
+    return ZonedDateDTO(DateTimezoneConverter.formatInServerZone(this))
 }

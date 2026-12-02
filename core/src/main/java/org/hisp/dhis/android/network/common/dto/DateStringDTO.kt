@@ -28,10 +28,14 @@
 
 package org.hisp.dhis.android.network.common.dto
 
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import org.hisp.dhis.android.core.util.dateFormat
 import org.hisp.dhis.android.core.util.toJavaDate
+import org.hisp.dhis.android.core.util.toKtxInstant
+import org.hisp.dhis.android.core.util.toKtxLocalDateTime
 import java.util.Date
+import kotlin.time.Instant
 
 @JvmInline
 @Serializable
@@ -41,8 +45,24 @@ internal value class DateStringDTO(
     fun toDomain(): Date? {
         return date.toJavaDate()
     }
+
+    fun toInstant(): Instant? {
+        return date.toKtxInstant()
+    }
+
+    fun toLocalDateTime(): LocalDateTime? {
+        return date.toKtxLocalDateTime()
+    }
 }
 
 internal fun Date.toDto(): DateStringDTO {
+    return DateStringDTO(this.dateFormat())
+}
+
+internal fun Instant.toDateStringDto(): DateStringDTO {
+    return DateStringDTO(this.dateFormat())
+}
+
+internal fun LocalDateTime.toDateStringDto(): DateStringDTO {
     return DateStringDTO(this.dateFormat())
 }

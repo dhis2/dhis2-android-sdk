@@ -25,11 +25,17 @@
  *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+@file:Suppress("TooManyFunctions")
 
 package org.hisp.dhis.android.core.util
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import org.hisp.dhis.android.core.arch.dateformat.internal.FixedDateFormat
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
-import java.util.*
+import org.hisp.dhis.android.core.arch.helpers.DateUtils.toJavaDate
+import java.util.Date
+import kotlin.time.Instant
 
 internal fun String?.toJavaSimpleDate(): Date? {
     return this?.let { DateUtils.SIMPLE_DATE_FORMAT.parse(it) }
@@ -61,4 +67,49 @@ internal fun String.toJavaDateNonNull(): Date {
 
 internal fun Date.dateFormatNonNull(): String {
     return DateUtils.DATE_FORMAT.format(this)
+}
+
+/**
+ * Like [toJavaDate], but a trailing `Z`, `±hhmm` or `±hh:mm` offset is honoured instead of ignored.
+ */
+internal fun String?.toJavaDateHonouringOffset(): Date? {
+    return this?.toKtxInstantHonouringOffset()?.toJavaDate()
+}
+
+/**
+ * `yyyy-MM-dd'T'HH:mm:ss.SSS` in the device time zone.
+ */
+internal fun String?.toKtxInstant(): Instant? {
+    return this?.let { DateUtils.DATE_FORMAT.parseInstant(it) }
+}
+
+/**
+ * `yyyy-MM-dd'T'HH:mm:ss.SSS`, with or without a `Z`, `±hhmm` or `±hh:mm` offset. Without one, the device time zone
+ * is used.
+ */
+internal fun String?.toKtxInstantHonouringOffset(): Instant? {
+    return this?.let { FixedDateFormat.parseOffsetDateTime(it) ?: DateUtils.DATE_FORMAT.parseInstant(it) }
+}
+
+/**
+ * `yyyy-MM-dd'T'HH:mm:ss.SSS` read with no time zone.
+ */
+internal fun String?.toKtxLocalDateTime(): LocalDateTime? {
+    return this?.let { DateUtils.DATE_FORMAT.parseLocalDateTime(it) }
+}
+
+internal fun String?.toKtxSimpleDate(): LocalDate? {
+    return this?.let { DateUtils.SIMPLE_DATE_FORMAT.parseLocalDate(it) }
+}
+
+internal fun Instant?.dateFormat(): String? {
+    return this?.let { DateUtils.DATE_FORMAT.format(it) }
+}
+
+internal fun LocalDateTime?.dateFormat(): String? {
+    return this?.let { DateUtils.DATE_FORMAT.format(it) }
+}
+
+internal fun LocalDate?.simpleDateFormat(): String? {
+    return this?.let { DateUtils.SIMPLE_DATE_FORMAT.format(it) }
 }

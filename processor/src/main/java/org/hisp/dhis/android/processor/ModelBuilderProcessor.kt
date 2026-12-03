@@ -102,16 +102,22 @@ class ModelBuilderProcessor(
             val fields = symbol.declarations.filterIsInstance<KSPropertyDeclaration>()
                 .filter { it.simpleName.asString() in constructorParamNames }
                 .map { field ->
+                    val type = field.type.resolve()
                     ClassField(
                         name = getPropertyName(field.simpleName.asString()),
-                        type = field.type.resolve(),
+                        type = type,
                         isInternal = field.modifiers.contains(Modifier.INTERNAL),
+                        multiplatformDate = MultiplatformDate.of(type),
                     )
                 }
 
-            val typeImports = fields.flatMap { field ->
-                collectTypeImports(field.type)
-            }.distinct().sorted()
+            val javaDateSetterImports = fields
+                .filterNot { overridenFields.contains(it.name) }
+                .flatMap { it.multiplatformDate?.javaDateSetterImports.orEmpty() }
+
+            val typeImports = (fields.flatMap { field -> collectTypeImports(field.type) } + javaDateSetterImports)
+                .distinct()
+                .sorted()
 
             file += """
             package $packageName
@@ -132,14 +138,7 @@ class ModelBuilderProcessor(
                 
                 ${
                 fields.joinToString("\n                ") { field ->
-                    val name = field.name
-                    val type = renderType(field.type)
-                    val isOverride = overridenFields.contains(name)
-                    val optOverride = if (isOverride) "override " else ""
-                    val optInternal = if (field.isInternal && !isOverride) "internal " else ""
-
-                    "${optInternal}${optOverride}fun $name ($name: $type): $innerBuilderName = " +
-                        "this.also { this.$name = $name } as $innerBuilderName"
+                    getSetters(field, innerBuilderName, isOverride = overridenFields.contains(field.name))
                 }
             }
                 
@@ -174,6 +173,39 @@ class ModelBuilderProcessor(
         }
 
         return emptyList()
+    }
+
+    /**
+     * A multiplatform date field also gets a deprecated `java.util.Date` setter, unless it overrides a base builder
+     * setter: the base builder declares that one.
+     */
+    private fun getSetters(field: ClassField, innerBuilderName: String, isOverride: Boolean): String {
+        val name = field.name
+        val type = renderType(field.type)
+        val optOverride = if (isOverride) "override " else ""
+        val optInternal = if (field.isInternal && !isOverride) "internal " else ""
+        val typedSetter = "${optInternal}${optOverride}fun $name ($name: $type): $innerBuilderName = " +
+            "this.also { this.$name = $name } as $innerBuilderName"
+
+        val date = field.multiplatformDate
+        val kdoc = if (date == MultiplatformDate.LOCAL_DATE_TIME) LOCAL_DATE_TIME_SETTER_KDOC else null
+        val javaDateSetter = if (date != null && !isOverride) getJavaDateSetter(field, date, innerBuilderName) else null
+
+        return listOfNotNull(kdoc, typedSetter, javaDateSetter).joinToString("\n                ")
+    }
+
+    private fun getJavaDateSetter(field: ClassField, date: MultiplatformDate, innerBuilderName: String): String {
+        val name = field.name
+        val optInternal = if (field.isInternal) "internal " else ""
+        val isNullable = field.type.isMarkedNullable
+        val nullable = if (isNullable) "?" else ""
+        val typedSignature = "$name(${date.simpleName}$nullable)"
+        val replacement = if (isNullable) "$name?.let { ${date.replacement("it")} }" else date.replacement(name)
+        val replaceWith = (listOf("$name($replacement)") + date.replacementImports).joinToString { "\"$it\"" }
+
+        return "@Deprecated(\"Use $typedSignature. \" + JAVA_DATE_DEPRECATION, ReplaceWith($replaceWith))\n" +
+            "                ${optInternal}fun $name ($name: Date$nullable): $innerBuilderName = " +
+            "$name($name$nullable.${date.fromJavaDate}())"
     }
 
     private fun getBuilderInternalProperty(field: ClassField): String {
@@ -228,6 +260,9 @@ class ModelBuilderProcessor(
 
     companion object {
         private val TYPEALIAS_REGEX = Regex("""\[typealias (\w+)]""")
+
+        private const val LOCAL_DATE_TIME_SETTER_KDOC = "/** Takes a date-time only. To set a day, pass " +
+            "`day.atTime(0, 0)`, or use the object repository setter that takes a `LocalDate`. */"
 
         val identifiable = BaseClass(
             "IdentifiableObject",
@@ -284,4 +319,47 @@ data class ClassField(
     val name: String,
     val type: KSType,
     val isInternal: Boolean = false,
+    val multiplatformDate: MultiplatformDate? = null,
 )
+
+private const val CONVERSIONS_PACKAGE = "org.hisp.dhis.android.core.arch.javadate.internal"
+
+private const val INSTANT_OF_DATE = "Instant.fromEpochMilliseconds(%s.time)"
+private const val DATE_TIME_OF_DATE = "$INSTANT_OF_DATE.toLocalDateTime(TimeZone.currentSystemDefault())"
+private val INSTANT_IMPORTS = listOf("kotlin.time.Instant")
+private val DATE_TIME_IMPORTS =
+    INSTANT_IMPORTS + listOf("kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime")
+
+/**
+ * Date types whose builder setter keeps a deprecated `java.util.Date` version, converted by [fromJavaDate].
+ * The `ReplaceWith` of that setter converts the `Date` with public Kotlin API ([replacement]), because the
+ * conversion layer is internal.
+ */
+enum class MultiplatformDate(
+    private val qualifiedName: String,
+    val fromJavaDate: String,
+    private val replacementTemplate: String,
+    val replacementImports: List<String>,
+) {
+    INSTANT("kotlin.time.Instant", "toKotlinInstant", INSTANT_OF_DATE, INSTANT_IMPORTS),
+    LOCAL_DATE("kotlinx.datetime.LocalDate", "toKotlinLocalDate", "$DATE_TIME_OF_DATE.date", DATE_TIME_IMPORTS),
+    LOCAL_DATE_TIME("kotlinx.datetime.LocalDateTime", "toKotlinLocalDateTime", DATE_TIME_OF_DATE, DATE_TIME_IMPORTS),
+    ;
+
+    val simpleName: String = qualifiedName.substringAfterLast('.')
+
+    fun replacement(javaDate: String): String = replacementTemplate.format(javaDate)
+
+    val javaDateSetterImports: List<String> = listOf(
+        "java.util.Date",
+        "$CONVERSIONS_PACKAGE.JAVA_DATE_DEPRECATION",
+        "$CONVERSIONS_PACKAGE.$fromJavaDate",
+    )
+
+    companion object {
+        fun of(type: KSType): MultiplatformDate? {
+            val qualifiedName = type.declaration.qualifiedName?.asString()
+            return entries.find { it.qualifiedName == qualifiedName }
+        }
+    }
+}

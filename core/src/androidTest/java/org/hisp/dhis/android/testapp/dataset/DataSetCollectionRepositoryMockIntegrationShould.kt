@@ -28,6 +28,7 @@
 package org.hisp.dhis.android.testapp.dataset
 
 import com.google.common.truth.Truth.assertThat
+import org.hisp.dhis.android.core.common.FormType
 import org.hisp.dhis.android.core.dataset.TabsDirection
 import org.hisp.dhis.android.core.dataset.TextAlign
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnit
@@ -308,6 +309,26 @@ class DataSetCollectionRepositoryMockIntegrationShould : BaseMockIntegrationTest
             .blockingGet()
 
         assertThat(horizontalDataSets.size).isEqualTo(1)
+    }
+
+    @Test
+    fun filter_by_form_type() {
+        val dataSets = d2.dataSetModule().dataSets()
+            .byFormType().eq(FormType.CUSTOM)
+            .blockingGet()
+
+        assertThat(dataSets.size).isEqualTo(1)
+        assertThat(dataSets[0].uid()).isEqualTo("lyLU2wR22tC")
+    }
+
+    @Test
+    fun filter_by_data_entry_form_uid() {
+        val dataSets = d2.dataSetModule().dataSets()
+            .byDataEntryFormUid().eq("DiszpKrYNg8")
+            .blockingGet()
+
+        assertThat(dataSets.size).isEqualTo(1)
+        assertThat(dataSets[0].uid()).isEqualTo("lyLU2wR22tC")
     }
 
     @Test

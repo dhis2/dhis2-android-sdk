@@ -27,6 +27,6 @@
  */
 package org.hisp.dhis.android.core.dataentryform
 
-interface DataEntryFormModule {
+fun interface DataEntryFormModule {
     fun dataEntryForms(): DataEntryFormCollectionRepository
 }

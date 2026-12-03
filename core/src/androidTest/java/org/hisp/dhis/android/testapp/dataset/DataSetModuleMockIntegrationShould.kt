@@ -115,7 +115,7 @@ class DataSetModuleMockIntegrationShould : BaseMockIntegrationTestFullDispatcher
         assertThat(dataSet.formType()).isEqualTo(FormType.CUSTOM)
 
         val formUid = dataSet.dataEntryForm!!.uid
-        val form = d2.dataSetModule().dataEntryForms().uid(formUid).blockingGet()!!
+        val form = d2.dataEntryFormModule().dataEntryForms().uid(formUid).blockingGet()!!
         assertThat(form.uid).isEqualTo("DiszpKrYNg8")
         assertThat(form.name()).isEqualTo("ART monthly summary form")
         assertThat(form.style()).isEqualTo(DisplayDensity.NORMAL)

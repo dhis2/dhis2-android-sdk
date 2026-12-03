@@ -32,6 +32,7 @@ import org.hisp.dhis.android.core.attribute.AttributeModule
 import org.hisp.dhis.android.core.category.CategoryModule
 import org.hisp.dhis.android.core.constant.ConstantModule
 import org.hisp.dhis.android.core.dataelement.DataElementModule
+import org.hisp.dhis.android.core.dataentryform.DataEntryFormModule
 import org.hisp.dhis.android.core.dataset.DataSetModule
 import org.hisp.dhis.android.core.datastore.DataStoreModule
 import org.hisp.dhis.android.core.datavalue.DataValueModule
@@ -70,6 +71,7 @@ internal class D2Modules(
     val category: CategoryModule,
     val constant: ConstantModule,
     val dataElement: DataElementModule,
+    val dataEntryForm: DataEntryFormModule,
     val dataSet: DataSetModule,
     val option: OptionModule,
     val dataValue: DataValueModule,

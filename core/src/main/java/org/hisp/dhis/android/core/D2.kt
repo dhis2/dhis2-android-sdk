@@ -40,6 +40,7 @@ import org.hisp.dhis.android.core.attribute.AttributeModule
 import org.hisp.dhis.android.core.category.CategoryModule
 import org.hisp.dhis.android.core.constant.ConstantModule
 import org.hisp.dhis.android.core.dataelement.DataElementModule
+import org.hisp.dhis.android.core.dataentryform.DataEntryFormModule
 import org.hisp.dhis.android.core.dataset.DataSetModule
 import org.hisp.dhis.android.core.datastore.DataStoreModule
 import org.hisp.dhis.android.core.datavalue.DataValueModule
@@ -136,6 +137,10 @@ class D2 internal constructor(internal val d2DIComponent: D2DIComponent) {
 
     fun dataElementModule(): DataElementModule {
         return modules.dataElement
+    }
+
+    fun dataEntryFormModule(): DataEntryFormModule {
+        return modules.dataEntryForm
     }
 
     fun dataSetModule(): DataSetModule {

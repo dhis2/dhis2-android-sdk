@@ -14,6 +14,7 @@ public final class org/hisp/dhis/android/core/D2 {
 	public final fun categoryModule ()Lorg/hisp/dhis/android/core/category/CategoryModule;
 	public final fun constantModule ()Lorg/hisp/dhis/android/core/constant/ConstantModule;
 	public final fun dataElementModule ()Lorg/hisp/dhis/android/core/dataelement/DataElementModule;
+	public final fun dataEntryFormModule ()Lorg/hisp/dhis/android/core/dataentryform/DataEntryFormModule;
 	public final fun dataSetModule ()Lorg/hisp/dhis/android/core/dataset/DataSetModule;
 	public final fun dataStoreModule ()Lorg/hisp/dhis/android/core/datastore/DataStoreModule;
 	public final fun dataValueModule ()Lorg/hisp/dhis/android/core/datavalue/DataValueModule;
@@ -6571,6 +6572,10 @@ public final class org/hisp/dhis/android/core/dataentryform/DataEntryFormCollect
 	public final fun byStyle ()Lorg/hisp/dhis/android/core/arch/repositories/filters/internal/EnumFilterConnector;
 }
 
+public abstract interface class org/hisp/dhis/android/core/dataentryform/DataEntryFormModule {
+	public abstract fun dataEntryForms ()Lorg/hisp/dhis/android/core/dataentryform/DataEntryFormCollectionRepository;
+}
+
 public final class org/hisp/dhis/android/core/dataentryform/OrgHispDhisAndroidCoreDataentryformDataEntryFormDIModuleModuleKt {
 	public static final fun module (Lorg/hisp/dhis/android/core/dataentryform/DataEntryFormDIModule;)Lorg/koin/core/module/Module;
 }
@@ -7525,7 +7530,6 @@ public final class org/hisp/dhis/android/core/dataset/DataSetInstanceSummaryColl
 
 public abstract interface class org/hisp/dhis/android/core/dataset/DataSetModule {
 	public abstract fun dataApprovals ()Lorg/hisp/dhis/android/core/dataapproval/DataApprovalCollectionRepository;
-	public abstract fun dataEntryForms ()Lorg/hisp/dhis/android/core/dataentryform/DataEntryFormCollectionRepository;
 	public abstract fun dataSetCompleteRegistrations ()Lorg/hisp/dhis/android/core/dataset/DataSetCompleteRegistrationCollectionRepository;
 	public abstract fun dataSetInstanceService ()Lorg/hisp/dhis/android/core/dataset/DataSetInstanceService;
 	public abstract fun dataSetInstanceSummaries ()Lorg/hisp/dhis/android/core/dataset/DataSetInstanceSummaryCollectionRepository;
@@ -7964,9 +7968,8 @@ public final class org/hisp/dhis/android/core/dataset/TextAlign$Companion {
 }
 
 public final class org/hisp/dhis/android/core/dataset/internal/DataSetModuleImpl : org/hisp/dhis/android/core/dataset/DataSetModule {
-	public fun <init> (Lorg/hisp/dhis/android/core/dataset/DataSetCompleteRegistrationCollectionRepository;Lorg/hisp/dhis/android/core/dataset/DataSetCollectionRepository;Lorg/hisp/dhis/android/core/dataset/SectionCollectionRepository;Lorg/hisp/dhis/android/core/dataentryform/DataEntryFormCollectionRepository;Lorg/hisp/dhis/android/core/dataapproval/DataApprovalCollectionRepository;Lorg/hisp/dhis/android/core/dataset/DataSetInstanceCollectionRepository;Lorg/hisp/dhis/android/core/dataset/DataSetInstanceSummaryCollectionRepository;Lorg/hisp/dhis/android/core/dataset/DataSetInstanceService;)V
+	public fun <init> (Lorg/hisp/dhis/android/core/dataset/DataSetCompleteRegistrationCollectionRepository;Lorg/hisp/dhis/android/core/dataset/DataSetCollectionRepository;Lorg/hisp/dhis/android/core/dataset/SectionCollectionRepository;Lorg/hisp/dhis/android/core/dataapproval/DataApprovalCollectionRepository;Lorg/hisp/dhis/android/core/dataset/DataSetInstanceCollectionRepository;Lorg/hisp/dhis/android/core/dataset/DataSetInstanceSummaryCollectionRepository;Lorg/hisp/dhis/android/core/dataset/DataSetInstanceService;)V
 	public fun dataApprovals ()Lorg/hisp/dhis/android/core/dataapproval/DataApprovalCollectionRepository;
-	public fun dataEntryForms ()Lorg/hisp/dhis/android/core/dataentryform/DataEntryFormCollectionRepository;
 	public fun dataSetCompleteRegistrations ()Lorg/hisp/dhis/android/core/dataset/DataSetCompleteRegistrationCollectionRepository;
 	public fun dataSetInstanceService ()Lorg/hisp/dhis/android/core/dataset/DataSetInstanceService;
 	public fun dataSetInstanceSummaries ()Lorg/hisp/dhis/android/core/dataset/DataSetInstanceSummaryCollectionRepository;
@@ -29109,6 +29112,7 @@ public final class org/koin/plugin/hints/Koin_hints_org_hisp_dhis_android_core_d
 public final class org/koin/plugin/hints/Koin_hints_org_hisp_dhis_android_core_dataentryform_DataEntryFormDIModuleKt {
 	public static final synthetic fun componentscan_org_hisp_dhis_android_core_dataentryform_DataEntryFormDIModule_single (Lorg/hisp/dhis/android/core/dataentryform/DataEntryFormCollectionRepository;)V
 	public static final synthetic fun componentscan_org_hisp_dhis_android_core_dataentryform_DataEntryFormDIModule_single (Lorg/hisp/dhis/android/core/dataentryform/internal/DataEntryFormHandler;)V
+	public static final synthetic fun componentscan_org_hisp_dhis_android_core_dataentryform_DataEntryFormDIModule_single (Lorg/hisp/dhis/android/core/dataentryform/internal/DataEntryFormModuleImpl;Lorg/hisp/dhis/android/core/dataentryform/DataEntryFormModule;)V
 	public static final synthetic fun componentscan_org_hisp_dhis_android_core_dataentryform_DataEntryFormDIModule_single (Lorg/hisp/dhis/android/core/dataentryform/internal/DataEntryFormOrphanCleaner;)V
 }
 

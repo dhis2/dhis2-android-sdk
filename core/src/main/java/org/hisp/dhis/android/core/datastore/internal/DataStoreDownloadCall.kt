@@ -28,86 +28,21 @@
 
 package org.hisp.dhis.android.core.datastore.internal
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
 import org.hisp.dhis.android.core.arch.api.executors.internal.CoroutineAPICallExecutor
-import org.hisp.dhis.android.core.arch.call.D2Progress
-import org.hisp.dhis.android.core.arch.call.internal.D2ProgressManager
-import org.hisp.dhis.android.core.arch.helpers.Result
-import org.hisp.dhis.android.core.datastore.DataStoreEntry
-import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.systeminfo.DHISVersion
 import org.hisp.dhis.android.core.systeminfo.DHISVersionManager
 import org.koin.core.annotation.Singleton
 
-@Singleton
+@Singleton(binds = [DataStoreDownloadCall::class])
 internal class DataStoreDownloadCall(
-    private val coroutineAPICallExecutor: CoroutineAPICallExecutor,
-    private val networkHandler: DataStoreNetworkHandler,
-    private val dataStoreEntryHandler: DataStoreHandler,
-    private val versionManager: DHISVersionManager,
-) {
-
-    fun download(params: DataStoreDownloadParams): Flow<D2Progress> = channelFlow {
-        coroutineAPICallExecutor.wrapTransactionallyRoom(cleanForeignKeyErrors = true) {
-            val namespaces = networkHandler.getNamespaces()
-                .map { filterNamespaces(params, it) }
-                .getOrThrow()
-
-            val progressManager = D2ProgressManager(namespaces.size)
-
-            namespaces.forEach { namespace ->
-                downloadNamespace(namespace)
-                send(progressManager.increaseProgress(DataStoreEntry::class.java, isComplete = false))
-            }
-            send(progressManager.increaseProgress(DataStoreEntry::class.java, isComplete = true))
-        }
-    }
-
-    private fun filterNamespaces(params: DataStoreDownloadParams, namespaces: List<String>): List<String> =
-        if (params.namespaces.isNotEmpty()) namespaces.filter { it in params.namespaces } else namespaces
-
-    private suspend fun downloadNamespace(namespace: String): Result<List<DataStoreEntry>, D2Error> {
-        return fetchNamespace(namespace).map { list ->
-            dataStoreEntryHandler.handleMany(namespace, list) { t -> t }
-            list
-        }
-    }
-
-    private suspend fun fetchNamespace(namespace: String): Result<List<DataStoreEntry>, D2Error> {
-        return if (versionManager.suspendIsGreaterOrEqualThan(DHISVersion.V2_38)) {
-            fetchNamespace38(namespace)
-        } else {
-            fetchNamespace37(namespace)
-        }
-    }
-
-    private suspend fun fetchNamespace38(namespace: String): Result<List<DataStoreEntry>, D2Error> {
-        var page = 1
-        val entries = mutableListOf<DataStoreEntry>()
-
-        while (true) {
-            when (val result = networkHandler.getNamespaceValues38(namespace, page, PAGE_SIZE)) {
-                is Result.Success -> {
-                    entries += result.value
-                    if (result.value.size < PAGE_SIZE) break
-                    page++
-                }
-                is Result.Failure -> return result
-            }
-        }
-        return Result.Success(entries)
-    }
-
-    private suspend fun fetchNamespace37(namespace: String): Result<List<DataStoreEntry>, D2Error> {
-        return networkHandler.getNamespaceKeys(namespace).map { keys ->
-            keys.map { key ->
-                networkHandler.getNamespaceKeyValue(namespace, key).getOrThrow()
-            }
-        }
-    }
-
-    companion object {
-        private const val PAGE_SIZE = 50
-    }
-}
+    coroutineAPICallExecutor: CoroutineAPICallExecutor,
+    networkHandler: DataStoreNetworkHandler,
+    store: DataStoreEntryStore,
+    versionManager: DHISVersionManager,
+) : BaseDataStoreDownloadCall(
+    coroutineAPICallExecutor,
+    networkHandler,
+    store,
+    versionManager,
+    pagedValuesMinVersion = DHISVersion.V2_38,
+)

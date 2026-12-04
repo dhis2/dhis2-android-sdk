@@ -72,15 +72,6 @@ internal class RoomDatabaseManager(
     companion object {
         private const val TAG = "RoomDatabaseManager"
         private const val IN_MEMORY_DB_NAME = "inmemory-test-db"
-
-        /**
-         * Long-standing workaround: holding a strong reference to every file-backed database ever
-         * opened prevents a close-related crash seen in the app. It has been in place for years and
-         * is deliberately kept through the Room 3 migration. It may well be unnecessary now that
-         * the adapter owns the close lifecycle and no `RoomDatabase` is left half-closed, but that
-         * has to be proven on a real app before the list is removed -- see ANDROSDK-2382 notes.
-         */
-        private val dbListoToPreventCloseError: MutableList<RoomDatabase> = ArrayList()
     }
 
     /**
@@ -134,19 +125,16 @@ internal class RoomDatabaseManager(
 
     override fun createOrOpenUnencryptedDatabase(databaseName: String): DatabaseAdapter {
         val database = build(databaseName, password = null, applyMigrations = true)
-        dbListoToPreventCloseError.add(database)
         return activate(database, databaseName)
     }
 
     override fun createOrOpenUnencryptedDatabaseWithoutMigration(databaseName: String): DatabaseAdapter {
         val database = build(databaseName, password = null, applyMigrations = false)
-        dbListoToPreventCloseError.add(database)
         return activate(database, databaseName)
     }
 
     override fun createOrOpenEncryptedDatabase(databaseName: String, password: String): DatabaseAdapter {
         val database = build(databaseName, password, applyMigrations = true)
-        dbListoToPreventCloseError.add(database)
         return activate(database, databaseName)
     }
 

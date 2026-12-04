@@ -33,14 +33,14 @@ import org.hisp.dhis.android.persistence.common.daos.ObjectDao
 import org.hisp.dhis.android.processor.GenerateDaoQueries
 
 @GenerateDaoQueries
-internal interface DataStoreDaoAux : ObjectDao<DataStoreDB> {
+internal interface DataStoreDaoAux : ObjectDao<DataStoreDB>, DataStoreEntryDaoOperations {
     @Query(
         """UPDATE DataStore 
         SET ${DataStoreTableInfo.Columns.SYNC_STATE} = :state 
         WHERE ${DataStoreTableInfo.Columns.NAMESPACE} = :namespace 
         AND `${DataStoreTableInfo.Columns.KEY}` = :key;""",
     )
-    suspend fun setSyncState(state: String, namespace: String, key: String)
+    override suspend fun setSyncState(state: String, namespace: String, key: String)
 
     @Query(
         """UPDATE DataStore 
@@ -49,7 +49,7 @@ internal interface DataStoreDaoAux : ObjectDao<DataStoreDB> {
         AND `${DataStoreTableInfo.Columns.KEY}` = :key 
         AND ${DataStoreTableInfo.Columns.SYNC_STATE} = 'UPLOADING';""",
     )
-    suspend fun setStateIfUploading(state: String, namespace: String, key: String)
+    override suspend fun setStateIfUploading(state: String, namespace: String, key: String)
 
     @Query(
         """
@@ -58,7 +58,7 @@ internal interface DataStoreDaoAux : ObjectDao<DataStoreDB> {
           AND ${DataStoreTableInfo.Columns.SYNC_STATE} IN (:syncStates) 
     """,
     )
-    suspend fun deleteByNamespaceAndSyncStates(
+    override suspend fun deleteByNamespaceAndSyncStates(
         namespace: String,
         syncStates: List<String>,
     ): Int
@@ -71,7 +71,7 @@ internal interface DataStoreDaoAux : ObjectDao<DataStoreDB> {
           AND `${DataStoreTableInfo.Columns.KEY}` NOT IN (:keysToKeep) 
     """,
     )
-    suspend fun deleteByNamespaceSyncStatesAndNotInKeys(
+    override suspend fun deleteByNamespaceSyncStatesAndNotInKeys(
         namespace: String,
         syncStates: List<String>,
         keysToKeep: List<String>,

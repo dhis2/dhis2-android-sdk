@@ -35,10 +35,10 @@ import org.hisp.dhis.android.core.arch.repositories.`object`.internal.ObjectRepo
 import org.hisp.dhis.android.core.arch.repositories.`object`.internal.ReadWriteWithValueObjectRepositoryImpl
 import org.hisp.dhis.android.core.arch.repositories.scope.RepositoryScope
 import org.hisp.dhis.android.core.common.State
-import org.hisp.dhis.android.core.datastore.internal.DataStoreEntryStore
+import org.hisp.dhis.android.core.datastore.internal.BaseDataStoreEntryStore
 
 class DataStoreObjectRepository internal constructor(
-    store: DataStoreEntryStore,
+    store: BaseDataStoreEntryStore,
     private val databaseAdapter: DatabaseAdapter,
     childrenAppenders: ChildrenAppenderGetter<DataStoreEntry>,
     scope: RepositoryScope,

@@ -27,12 +27,4 @@
  */
 package org.hisp.dhis.android.core.datastore.internal
 
-import org.hisp.dhis.android.core.arch.db.stores.internal.ObjectWithoutUidStore
-import org.hisp.dhis.android.core.common.State
-import org.hisp.dhis.android.core.datastore.DataStoreEntry
-
-internal interface DataStoreEntryStore : ObjectWithoutUidStore<DataStoreEntry> {
-    suspend fun setState(entry: DataStoreEntry, state: State)
-    suspend fun setStateIfUploading(entry: DataStoreEntry, state: State)
-    suspend fun cleanOrphan(namespace: String, slaves: Collection<DataStoreEntry>?)
-}
+internal interface DataStoreEntryStore : BaseDataStoreEntryStore

@@ -35,11 +35,9 @@ import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.datastore.DataStoreEntry
 import org.hisp.dhis.android.persistence.common.querybuilders.WhereClauseBuilder
 import org.hisp.dhis.android.persistence.datastore.DataStoreTableInfo
-import org.koin.core.annotation.Singleton
 
-@Singleton
-internal class DataStoreHandler(
-    private val store: DataStoreEntryStore,
+internal class DataStoreEntryHandler(
+    private val store: BaseDataStoreEntryStore,
 ) : LinkHandler<DataStoreEntry, DataStoreEntry>, HandlerBaseImpl<DataStoreEntry>() {
 
     override suspend fun handleMany(

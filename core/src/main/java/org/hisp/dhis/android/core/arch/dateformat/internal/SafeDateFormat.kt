@@ -134,4 +134,4 @@ class SafeDateFormat(private val pattern: String) {
  * 1900 on the JVM and before 1901-12-13 on Android, and `SimpleDateFormat` uses the Julian calendar before 1583.
  */
 @Suppress("MagicNumber")
-private val FAST_PATH_YEARS = 1902..9999
+internal val FAST_PATH_YEARS = 1902..9999

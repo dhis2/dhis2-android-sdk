@@ -40,9 +40,7 @@ import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
 import org.hisp.dhis.antlr.ParserExceptionWithoutContext
 import org.hisp.dhis.parser.expression.antlr.ExpressionParser
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import java.util.regex.Pattern
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -52,7 +50,6 @@ internal object ParserUtils {
     const val TEXT_VALUE_IF_NULL = ""
     private const val NUMERIC_REGEXP = "^(-?0|-?[1-9]\\d*)(\\.\\d+)?(E(-)?\\d+)?$"
     private val NUMERIC_PATTERN = Pattern.compile(NUMERIC_REGEXP)
-    private const val DEFAULT_DATE_FORMAT = "yyyy-MM-dd"
     private val trailingPeriodDigits = "\\d+$".toRegex()
 
     val ITEM_GET_DESCRIPTIONS = ExpressionItem::getDescription
@@ -146,9 +143,7 @@ internal object ParserUtils {
      * @return A formatted date string. Null if argument is null.
      */
     fun getMediumDateString(date: Date?): String? {
-        return date?.let {
-            SimpleDateFormat(DEFAULT_DATE_FORMAT, Locale.US).format(date)
-        }
+        return date?.let { DateUtils.SIMPLE_DATE_FORMAT.format(it) }
     }
 
     fun getMediumDateString(localDate: LocalDate?): String? {

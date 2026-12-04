@@ -229,7 +229,7 @@ class AzureMapLayerCollectionRepositoryMockIntegrationShould : BaseMockIntegrati
             // external map layers
             dhis2MockServer.enqueueMockResponse("map/layer/externalmap/external_map_layers.json")
 
-            d2.mapsModule().mapLayersDownloader().downloadMetadata().blockingAwait()
+            d2.mapsModule().mapLayersDownloader().rxDownloadMetadata().blockingAwait()
         }
     }
 }

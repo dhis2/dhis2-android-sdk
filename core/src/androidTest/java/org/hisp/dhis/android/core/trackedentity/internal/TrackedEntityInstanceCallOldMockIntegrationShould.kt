@@ -49,9 +49,13 @@ class TrackedEntityInstanceCallOldMockIntegrationShould : TrackedEntityInstanceC
     override val teiAsRelationshipFile = teiCollectionFile
     override val teiWithSearchOnlyOrgUnitFile = "trackedentity/glass/glass_v42_tei_without_program_old.json"
 
-    override fun parseTrackedEntityInstance(file: String): TrackedEntityInstance {
+    override fun parseTrackedEntityInstance(
+        file: String,
+        defaultCategoryOptionComboUid: String?,
+    ): TrackedEntityInstance {
         val expectedEventsResponseJson = ResourcesFileReader().getStringFromFile(file)
         val parser = KotlinxJsonParser.instance
-        return parser.decodeFromString(TrackedEntityInstanceDTO.serializer(), expectedEventsResponseJson).toDomain()
+        return parser.decodeFromString(TrackedEntityInstanceDTO.serializer(), expectedEventsResponseJson)
+            .toDomain(defaultCategoryOptionComboUid)
     }
 }

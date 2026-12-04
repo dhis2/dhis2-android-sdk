@@ -27,7 +27,6 @@
  */
 package org.hisp.dhis.android.core.category.internal
 
-import org.hisp.dhis.android.core.arch.helpers.internal.runBlockingOnIO
 import org.hisp.dhis.android.core.category.CategoryCombo
 import org.hisp.dhis.android.core.category.CategoryComboCollectionRepository
 import org.koin.core.annotation.Singleton
@@ -39,33 +38,24 @@ internal class DefaultCategoryComboManager(
 ) {
     private var _defaultCategoryComboUid: String? = null
     private var _defaultCategoryOptionComboUid: String? = null
-    private var _defaultCategoryUid: String? = null
-
-    val defaultCategoryComboUid: String?
-        get() = _defaultCategoryComboUid ?: blockingLoadDefaults().let { _defaultCategoryComboUid }
-
-    val defaultCategoryOptionComboUid: String?
-        get() = _defaultCategoryOptionComboUid
-            ?: blockingLoadDefaults().let { _defaultCategoryOptionComboUid }
-
-    val defaultCategoryUid: String?
-        get() = _defaultCategoryUid ?: blockingLoadDefaults().let { _defaultCategoryUid }
 
     suspend fun suspendGetDefaultCategoryComboUid(): String? {
         return _defaultCategoryComboUid ?: loadDefaults().let { _defaultCategoryComboUid }
+    }
+
+    suspend fun suspendGetDefaultCategoryOptionComboUid(): String? {
+        return _defaultCategoryOptionComboUid ?: loadDefaults().let { _defaultCategoryOptionComboUid }
     }
 
     fun setDefaults(categoryCombo: CategoryCombo) {
         _defaultCategoryComboUid = categoryCombo.uid()
         _defaultCategoryOptionComboUid = categoryCombo.categoryOptionCombos()
             ?.firstOrNull()?.uid()
-        _defaultCategoryUid = categoryCombo.categories()?.firstOrNull()?.uid()
     }
 
     fun clearCache() {
         _defaultCategoryComboUid = null
         _defaultCategoryOptionComboUid = null
-        _defaultCategoryUid = null
     }
 
     suspend fun fetchDefaults() {
@@ -73,17 +63,14 @@ internal class DefaultCategoryComboManager(
         networkHandler.getDefaultCategoryCombo()?.let { setDefaults(it) }
     }
 
-    suspend fun loadDefaults() {
+    private suspend fun loadDefaults() {
         if (_defaultCategoryComboUid != null) return
 
         categoryComboCollectionRepository
             .byIsDefault().eq(true)
-            .withCategories()
             .withCategoryOptionCombos()
             .one()
             .suspendGet()
             ?.let { setDefaults(it) }
     }
-
-    private fun blockingLoadDefaults() = runBlockingOnIO { loadDefaults() }
 }

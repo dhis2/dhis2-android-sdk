@@ -59,7 +59,7 @@ internal data class TrackedEntityInstanceDTO(
     val enrollments: List<EnrollmentDTO>?,
     val programOwners: List<ProgramOwnerDTO>?,
 ) : BaseDeletableDataObjectDTO {
-    fun toDomain(): TrackedEntityInstance {
+    fun toDomain(defaultCategoryOptionComboUid: String?): TrackedEntityInstance {
         return TrackedEntityInstance.builder().apply {
             deleted(deleted)
             uid(trackedEntityInstance)
@@ -72,7 +72,7 @@ internal data class TrackedEntityInstanceDTO(
             geometry(geometry?.toDomain())
             trackedEntityAttributeValues(attributes?.mapNotNull { it.toDomain(trackedEntityInstance) })
             relationships(relationships?.map { it.toDomain() })
-            enrollments(enrollments?.map { it.toDomain() })
+            enrollments(enrollments?.map { it.toDomain(defaultCategoryOptionComboUid) })
             programOwners(programOwners?.map { it.toDomain() })
         }.build()
     }

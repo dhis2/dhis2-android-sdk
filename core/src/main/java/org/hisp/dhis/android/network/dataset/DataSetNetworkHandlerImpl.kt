@@ -50,7 +50,7 @@ internal class DataSetNetworkHandlerImpl(
             accessFilter,
             false,
         )
-        defaultCategoryComboManager.loadDefaults()
-        return apiPayload.mapItems(DataSetDTO::toDomain)
+        val defaultCategoryComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryComboUid()
+        return apiPayload.mapItems { it.toDomain(defaultCategoryComboUid) }
     }
 }

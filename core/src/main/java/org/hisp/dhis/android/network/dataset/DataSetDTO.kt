@@ -88,11 +88,11 @@ internal data class DataSetDTO(
     val formType: String?,
     val dataEntryForm: DataEntryFormDTO?,
 ) : BaseNameableObjectDTO {
-    fun toDomain(): DataSet {
+    fun toDomain(defaultCategoryComboUid: String?): DataSet {
         return DataSet.builder().apply {
             applyBaseNameableFields(this@DataSetDTO)
             periodType?.let { periodType(PeriodType.valueOf(periodType)) }
-            categoryCombo(categoryCombo.toDomain())
+            categoryCombo(categoryCombo.toDomain(defaultCategoryComboUid))
             mobile(mobile)
             version(version)
             expiryDays(expiryDays)

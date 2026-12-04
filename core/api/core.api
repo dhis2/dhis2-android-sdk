@@ -8833,6 +8833,8 @@ public final class org/hisp/dhis/android/core/enrollment/EnrollmentCollectionRep
 	public final fun orderByLastUpdated (Lorg/hisp/dhis/android/core/arch/repositories/scope/RepositoryScope$OrderByDirection;)Lorg/hisp/dhis/android/core/enrollment/EnrollmentCollectionRepository;
 	public final fun orderByLastUpdatedAtClient (Lorg/hisp/dhis/android/core/arch/repositories/scope/RepositoryScope$OrderByDirection;)Lorg/hisp/dhis/android/core/enrollment/EnrollmentCollectionRepository;
 	public synthetic fun propagateState (Lorg/hisp/dhis/android/core/common/CoreObject;Lorg/hisp/dhis/android/core/arch/handlers/internal/HandleAction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun suspendAdd (Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun suspendAdd (Lorg/hisp/dhis/android/core/enrollment/EnrollmentCreateProjection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public synthetic fun uid (Ljava/lang/String;)Lorg/hisp/dhis/android/core/arch/repositories/object/ReadOnlyObjectRepository;
 	public fun uid (Ljava/lang/String;)Lorg/hisp/dhis/android/core/enrollment/EnrollmentObjectRepository;
 	public final fun withNotes ()Lorg/hisp/dhis/android/core/enrollment/EnrollmentCollectionRepository;

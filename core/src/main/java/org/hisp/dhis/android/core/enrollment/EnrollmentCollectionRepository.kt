@@ -54,7 +54,7 @@ import org.koin.core.annotation.Singleton
 class EnrollmentCollectionRepository internal constructor(
     private val enrollmentStore: EnrollmentStore,
     scope: RepositoryScope,
-    transformer: EnrollmentProjectionTransformer,
+    private val projectionTransformer: EnrollmentProjectionTransformer,
     private val trackerDataManager: TrackerDataManager,
     private val databaseAdapter: DatabaseAdapter,
 ) : ReadWriteWithUidCollectionRepositoryImpl<Enrollment, EnrollmentCreateProjection, EnrollmentCollectionRepository>(
@@ -62,17 +62,21 @@ class EnrollmentCollectionRepository internal constructor(
     databaseAdapter,
     childrenAppenders,
     scope,
-    transformer,
+    projectionTransformer,
     FilterConnectorFactory(scope) { s: RepositoryScope ->
         EnrollmentCollectionRepository(
             enrollmentStore,
             s,
-            transformer,
+            projectionTransformer,
             trackerDataManager,
             databaseAdapter,
         )
     },
 ) {
+    override suspend fun suspendAdd(o: EnrollmentCreateProjection): String {
+        return super.suspendAdd(projectionTransformer.withDefaultAttributeOptionCombo(o))
+    }
+
     override suspend fun propagateState(m: Enrollment, action: HandleAction?) {
         trackerDataManager.propagateEnrollmentUpdate(m, action!!)
     }

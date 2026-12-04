@@ -32,6 +32,7 @@ import org.hisp.dhis.android.network.common.filters.FilterPath
 import org.hisp.dhis.android.network.common.filters.Filter
 import org.hisp.dhis.android.core.arch.api.HttpServiceClient
 import org.hisp.dhis.android.core.arch.api.payload.internal.Payload
+import org.hisp.dhis.android.core.category.internal.DefaultCategoryComboManager
 import org.hisp.dhis.android.core.common.ObjectWithUid
 import org.hisp.dhis.android.core.program.ProgramStage
 import org.hisp.dhis.android.core.program.internal.ProgramStageNetworkHandler
@@ -41,6 +42,7 @@ import org.koin.core.annotation.Singleton
 @Singleton
 internal class ProgramStageNetworkHandlerImpl(
     httpServiceClient: HttpServiceClient,
+    private val defaultCategoryComboManager: DefaultCategoryComboManager,
 ) : ProgramStageNetworkHandler {
     private val service = ProgramStageService(httpServiceClient)
 
@@ -53,6 +55,7 @@ internal class ProgramStageNetworkHandlerImpl(
             accessFilter,
             false,
         )
-        return apiPayload.mapItems(ProgramStageDTO::toDomain)
+        val defaultCategoryComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryComboUid()
+        return apiPayload.mapItems { it.toDomain(defaultCategoryComboUid) }
     }
 }

@@ -38,7 +38,7 @@ import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.hisp.dhis.android.core.arch.db.access.internal.AppDatabase
-import org.hisp.dhis.android.persistence.db.migrations.RoomGeneratedMigrations.ALL_MIGRATIONS
+import org.hisp.dhis.android.core.arch.db.access.internal.migrations.DatabaseCodeMigrations
 import org.hisp.dhis.android.persistence.trackedentity.TrackedEntityAttributeReservedValueTableInfo
 import org.hisp.dhis.android.persistence.user.UserTableInfo
 import org.junit.After
@@ -104,12 +104,12 @@ class DataBaseMigrationShould {
         supportSqliteDb = db
 
         var currentDbVersion = 0
-        if (ALL_MIGRATIONS.isNotEmpty()) {
-            currentDbVersion = ALL_MIGRATIONS.first().startVersion
+        if (DatabaseCodeMigrations.allMigrations.isNotEmpty()) {
+            currentDbVersion = DatabaseCodeMigrations.allMigrations.first().startVersion
         }
         db.execSQL("PRAGMA user_version = $currentDbVersion;")
 
-        for (migration in ALL_MIGRATIONS) {
+        for (migration in DatabaseCodeMigrations.allMigrations) {
             if (migration.startVersion == currentDbVersion && migration.endVersion <= targetVersion) {
                 db.beginTransaction()
                 try {
@@ -190,8 +190,77 @@ class DataBaseMigrationShould {
         assertThat(dataStoreValue(db, "locallyEdited")).isEqualTo("null")
     }
 
+    /**
+     * ANDROSDK-1139: databases created from the version 97 snapshot already have the column that migration 98 adds,
+     * so that migration has to be allowed to fail.
+     */
+    @Test
+    fun accept_already_existing_column_in_migration_98() = runTest {
+        val db = initDatabaseToVersion(97)
+        db.execSQL("ALTER TABLE ValidationRule ADD COLUMN organisationUnitLevels TEXT;")
+
+        applyMigrationEndingAt(db, 98)
+
+        assertThat(db.version).isEqualTo(98)
+    }
+
+    /**
+     * ANDROSDK-1582: code migration 133 strips the leading zeros of numeric values pending upload.
+     * Room only knows the sql migrations, so it has to run inside Room's migration 132 -> 133.
+     */
+    @Test
+    fun remove_leading_zeros_of_not_synced_numeric_values_in_migration_133() = runTest {
+        val db = initDatabaseToVersion(132)
+
+        insertDataElement(db, "numericDe", "INTEGER")
+        insertDataElement(db, "textDe", "TEXT")
+        insertDataValue(db, "numericDe", "202001", "007", "TO_UPDATE")
+        insertDataValue(db, "numericDe", "202002", "-0012", "TO_POST")
+        insertDataValue(db, "numericDe", "202003", "008", "SYNCED")
+        insertDataValue(db, "textDe", "202004", "009", "TO_UPDATE")
+
+        applyMigrationEndingAt(db, 133)
+
+        assertThat(dataValue(db, "numericDe", "202001")).isEqualTo("7" to "TO_UPDATE")
+        assertThat(dataValue(db, "numericDe", "202002")).isEqualTo("-12" to "TO_UPDATE")
+        assertThat(dataValue(db, "numericDe", "202003")).isEqualTo("008" to "SYNCED")
+        assertThat(dataValue(db, "textDe", "202004")).isEqualTo("009" to "TO_UPDATE")
+    }
+
+    private fun insertDataElement(db: SupportSQLiteDatabase, uid: String, valueType: String) {
+        db.execSQL(
+            "INSERT INTO DataElement (uid, valueType, categoryCombo) VALUES (?, ?, 'categoryCombo')",
+            arrayOf(uid, valueType),
+        )
+    }
+
+    private fun insertDataValue(
+        db: SupportSQLiteDatabase,
+        dataElement: String,
+        period: String,
+        value: String,
+        syncState: String,
+    ) {
+        db.execSQL(
+            "INSERT INTO DataValue (dataElement, period, organisationUnit, categoryOptionCombo, " +
+                "attributeOptionCombo, value, syncState) VALUES (?, ?, 'orgUnit', 'coc', 'aoc', ?, ?)",
+            arrayOf(dataElement, period, value, syncState),
+        )
+    }
+
+    private fun dataValue(db: SupportSQLiteDatabase, dataElement: String, period: String): Pair<String, String> {
+        val cursor = db.query(
+            "SELECT value, syncState FROM DataValue WHERE dataElement = ? AND period = ?",
+            arrayOf(dataElement, period),
+        )
+        cursor.moveToFirst()
+        val valueAndState = cursor.getString(0) to cursor.getString(1)
+        cursor.close()
+        return valueAndState
+    }
+
     private fun applyMigrationEndingAt(db: SupportSQLiteDatabase, endVersion: Int) {
-        val migration = ALL_MIGRATIONS.first { it.endVersion == endVersion }
+        val migration = DatabaseCodeMigrations.allMigrations.first { it.endVersion == endVersion }
         db.beginTransaction()
         try {
             runBlocking { migration.migrate(SupportSQLiteConnection(db)) }

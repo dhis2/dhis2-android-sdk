@@ -34,7 +34,6 @@ import kotlinx.serialization.json.decodeFromStream
 import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext
 import org.hisp.dhis.android.core.arch.helpers.DateTimezoneConverter
 import org.hisp.dhis.android.core.arch.json.internal.KotlinxJsonParser
-import org.hisp.dhis.android.core.category.internal.DefaultCategoryComboManager
 import org.hisp.dhis.android.core.systeminfo.internal.ServerTimezoneManager
 import org.hisp.dhis.android.network.trackedentityinstance.TrackedEntityInstanceDTO
 import org.hisp.dhis.android.network.tracker.NewTrackedEntityDTO
@@ -67,15 +66,6 @@ class NewTrackerImporterTrackedEntityTransformerShould {
             DhisAndroidSdkKoinContext.koin = koinApp.koin
             DateTimezoneConverter.serverTimezoneManager = neutralMock
         }
-
-        if (DhisAndroidSdkKoinContext.koin.getOrNull<DefaultCategoryComboManager>() == null) {
-            val defaultCategoryComboManager: DefaultCategoryComboManager = mock {
-                on { defaultCategoryOptionComboUid } doReturn "HllvX50cXC0"
-            }
-            DhisAndroidSdkKoinContext.koin.loadModules(
-                listOf(module { single { defaultCategoryComboManager } }),
-            )
-        }
     }
 
     @Test
@@ -86,11 +76,16 @@ class NewTrackerImporterTrackedEntityTransformerShould {
         val newJson = this.javaClass.classLoader
             ?.getResourceAsStream("trackedentity/new_tracker_transformer_new_tracked_entity.json")
 
-        val oldTrackedEntity = jsonParser.decodeFromStream(TrackedEntityInstanceDTO.serializer(), oldJson!!).toDomain()
+        val oldTrackedEntity = jsonParser.decodeFromStream(TrackedEntityInstanceDTO.serializer(), oldJson!!)
+            .toDomain(DEFAULT_CATEGORY_OPTION_COMBO_UID)
         val newTrackedEntity = jsonParser.decodeFromStream(NewTrackedEntityDTO.serializer(), newJson!!)
 
-        val transformedTrackedEntity = newTrackedEntity.toDomain()
+        val transformedTrackedEntity = newTrackedEntity.toDomain(DEFAULT_CATEGORY_OPTION_COMBO_UID)
 
         assertThat(transformedTrackedEntity).isEqualTo(oldTrackedEntity)
+    }
+
+    private companion object {
+        const val DEFAULT_CATEGORY_OPTION_COMBO_UID = "HllvX50cXC0"
     }
 }

@@ -28,6 +28,7 @@
 package org.hisp.dhis.android.core.category.internal
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.test.runTest
 import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext.koin
 import org.hisp.dhis.android.core.utils.integration.mock.BaseMockIntegrationTestFullDispatcher
 import org.junit.Test
@@ -35,44 +36,33 @@ import org.junit.Test
 class DefaultCategoryComboManagerMockIntegrationShould : BaseMockIntegrationTestFullDispatcher() {
 
     @Test
-    fun load_default_category_combo_uid_from_database() {
+    fun load_default_category_combo_uid_from_database() = runTest {
         val manager: DefaultCategoryComboManager = koin.get()
         manager.clearCache()
 
-        val defaultCategoryComboUid = manager.defaultCategoryComboUid
+        val defaultCategoryComboUid = manager.suspendGetDefaultCategoryComboUid()
 
         assertThat(defaultCategoryComboUid).isEqualTo("p0KPaWEg3cf")
     }
 
     @Test
-    fun load_default_category_option_combo_uid_from_database() {
+    fun load_default_category_option_combo_uid_from_database() = runTest {
         val manager: DefaultCategoryComboManager = koin.get()
         manager.clearCache()
 
-        val defaultCategoryOptionComboUid = manager.defaultCategoryOptionComboUid
+        val defaultCategoryOptionComboUid = manager.suspendGetDefaultCategoryOptionComboUid()
 
         assertThat(defaultCategoryOptionComboUid).isEqualTo("bRowv6yZOF2")
     }
 
     @Test
-    fun load_default_category_uid_from_database() {
-        val manager: DefaultCategoryComboManager = koin.get()
-        manager.clearCache()
-
-        val defaultCategoryUid = manager.defaultCategoryUid
-
-        assertThat(defaultCategoryUid).isEqualTo("vGs6omsRekv")
-    }
-
-    @Test
-    fun load_all_default_uids_from_database_after_clearing_cache() {
+    fun load_all_default_uids_from_database_after_clearing_cache() = runTest {
         val manager: DefaultCategoryComboManager = koin.get()
         manager.clearCache()
 
         // All values should be loaded from database when cache is empty
-        assertThat(manager.defaultCategoryComboUid).isEqualTo("p0KPaWEg3cf")
-        assertThat(manager.defaultCategoryOptionComboUid).isEqualTo("bRowv6yZOF2")
-        assertThat(manager.defaultCategoryUid).isEqualTo("vGs6omsRekv")
+        assertThat(manager.suspendGetDefaultCategoryComboUid()).isEqualTo("p0KPaWEg3cf")
+        assertThat(manager.suspendGetDefaultCategoryOptionComboUid()).isEqualTo("bRowv6yZOF2")
     }
 
     @Test

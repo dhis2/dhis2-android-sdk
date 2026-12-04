@@ -42,7 +42,7 @@ internal class TrackedEntityInstanceShould : CoreObjectShould<TrackedEntityInsta
     @Test
     override fun map_from_json_string() {
         val trackedEntityInstanceDTO = deserialize()
-        val trackedEntityInstance = trackedEntityInstanceDTO.toDomain()
+        val trackedEntityInstance = trackedEntityInstanceDTO.toDomain(defaultCategoryOptionComboUid)
 
         assertThat(trackedEntityInstance.lastUpdated()).isEqualTo("2015-10-15T11:32:27.242".toJavaDate())
         assertThat(trackedEntityInstance.created()).isEqualTo("2014-06-06T20:44:21.375".toJavaDate())

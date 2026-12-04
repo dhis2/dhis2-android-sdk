@@ -67,7 +67,7 @@ internal data class ProgramIndicatorDTO(
     val attributeCombo: CategoryComboWithFallbackDTO = CategoryComboWithFallbackDTO(null),
     val categoryMappingIds: List<String>?,
 ) : BaseNameableObjectDTO {
-    fun toDomain(): ProgramIndicator {
+    fun toDomain(defaultCategoryComboUid: String?): ProgramIndicator {
         return ProgramIndicator.builder()
             .applyBaseNameableFields(this)
             .displayInForm(displayInForm)
@@ -80,8 +80,8 @@ internal data class ProgramIndicatorDTO(
             .analyticsType(analyticsType?.let { AnalyticsType.valueOf(it) })
             .analyticsPeriodBoundaries(analyticsPeriodBoundaries?.mapNotNull { it.toDomain(id) })
             .legendSets(legendSets?.map { it.toDomain() })
-            .categoryCombo(categoryCombo.toDomain())
-            .attributeCombo(attributeCombo.toDomain())
+            .categoryCombo(categoryCombo.toDomain(defaultCategoryComboUid))
+            .attributeCombo(attributeCombo.toDomain(defaultCategoryComboUid))
             .categoryMappingIds(categoryMappingIds)
             .build()
     }

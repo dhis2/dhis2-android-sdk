@@ -31,6 +31,7 @@ import com.google.common.truth.Truth.assertThat
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.common.CoreObjectShould
 import org.hisp.dhis.android.core.common.ValueType
+import org.hisp.dhis.android.network.common.dto.CategoryComboWithFallbackDTO
 import org.hisp.dhis.android.network.dataelement.DataElementDTO
 import org.junit.Test
 
@@ -42,7 +43,7 @@ internal class DataElementShould : CoreObjectShould<DataElementDTO>(
     @Test
     override fun map_from_json_string() {
         val dataElementDTO = deserialize()
-        val dataElement = dataElementDTO.toDomain()
+        val dataElement = dataElementDTO.toDomain(defaultCategoryComboUid)
 
         // basic properties
         assertThat(dataElement.uid()).isEqualTo("g9eOBujte1U")
@@ -64,5 +65,19 @@ internal class DataElementShould : CoreObjectShould<DataElementDTO>(
         assertThat(dataElement.categoryCombo().uid()).isEqualTo("p0KPaWEg3cf")
         assertThat(dataElement.domainType()).isEqualTo("TRACKER")
         assertThat(dataElement.fieldMask()).isEqualTo("XXXXX")
+    }
+
+    @Test
+    fun map_missing_category_combo_to_the_default_one() {
+        val dataElementDTO = deserialize().copy(categoryCombo = CategoryComboWithFallbackDTO(null))
+
+        val dataElement = dataElementDTO.toDomain(defaultCategoryComboUid)
+
+        assertThat(dataElement.categoryCombo().uid()).isEqualTo(defaultCategoryComboUid)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun fail_to_map_missing_category_combo_without_a_default_one() {
+        deserialize().copy(categoryCombo = CategoryComboWithFallbackDTO(null)).toDomain(null)
     }
 }

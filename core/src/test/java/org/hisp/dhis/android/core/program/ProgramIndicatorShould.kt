@@ -43,7 +43,7 @@ internal class ProgramIndicatorShould : CoreObjectShould<ProgramIndicatorDTO>(
     @Test
     override fun map_from_json_string() {
         val programIndicatorDTO = deserialize()
-        val programIndicator = programIndicatorDTO.toDomain()
+        val programIndicator = programIndicatorDTO.toDomain(defaultCategoryComboUid)
 
         assertThat(programIndicator.created()).isEqualTo(DateUtils.DATE_FORMAT.parse("2015-09-21T23:35:50.945"))
         assertThat(programIndicator.lastUpdated()).isEqualTo(DateUtils.DATE_FORMAT.parse("2015-09-21T23:47:57.820"))

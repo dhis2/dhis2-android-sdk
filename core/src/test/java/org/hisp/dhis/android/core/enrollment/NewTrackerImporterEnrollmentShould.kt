@@ -41,7 +41,7 @@ internal class NewTrackerImporterEnrollmentShould : CoreObjectShould<NewEnrollme
     @Test
     override fun map_from_json_string() {
         val enrollmentDTO = deserialize()
-        val enrollment = enrollmentDTO.toDomain()
+        val enrollment = enrollmentDTO.toDomain(defaultCategoryOptionComboUid)
 
         assertThat(enrollment.created()).isEqualTo(DateUtils.DATE_FORMAT.parse("2018-01-20T10:44:02.929"))
         assertThat(enrollment.createdAtClient()).isEqualTo(DateUtils.DATE_FORMAT.parse("2017-02-20T10:44:02.929"))

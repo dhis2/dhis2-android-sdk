@@ -44,7 +44,7 @@ internal class ProgramPayloadShould : CoreObjectShould<ProgramPayload>(
     @Test
     override fun map_from_json_string() {
         val payloadDTO = deserialize()
-        val payload = payloadDTO.mapItems(ProgramDTO::toDomain)
+        val payload = payloadDTO.mapItems { it.toDomain(defaultCategoryComboUid) }
 
         val programs: List<Program?> = payload.items()
 

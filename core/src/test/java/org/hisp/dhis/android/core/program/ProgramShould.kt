@@ -39,7 +39,7 @@ internal class ProgramShould : CoreObjectShould<ProgramDTO>("program/program.jso
     @Test
     override fun map_from_json_string() {
         val programDTO = deserialize()
-        val program = programDTO.toDomain()
+        val program = programDTO.toDomain(defaultCategoryComboUid)
 
         assertThat(program.lastUpdated()).isEqualTo(DateUtils.DATE_FORMAT.parse("2015-10-15T11:32:27.242"))
         assertThat(program.created()).isEqualTo(DateUtils.DATE_FORMAT.parse("2014-06-06T20:44:21.375"))

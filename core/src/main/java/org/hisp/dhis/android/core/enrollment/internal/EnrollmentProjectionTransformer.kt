@@ -41,11 +41,19 @@ import java.util.Date
 internal class EnrollmentProjectionTransformer(
     private val defaultCategoryComboManager: DefaultCategoryComboManager,
 ) : Transformer<EnrollmentCreateProjection, Enrollment> {
+
+    /** Has to run before [transform], which cannot suspend to read the default from the database. */
+    suspend fun withDefaultAttributeOptionCombo(o: EnrollmentCreateProjection): EnrollmentCreateProjection {
+        return if (o.attributeOptionCombo() != null) {
+            o
+        } else {
+            o.copy(attributeOptionCombo = defaultCategoryComboManager.suspendGetDefaultCategoryOptionComboUid())
+        }
+    }
+
     override fun transform(o: EnrollmentCreateProjection): Enrollment {
         val generatedUid = UidGeneratorImpl().generate()
         val creationDate = Date()
-        val aoc = o.attributeOptionCombo()
-            ?: defaultCategoryComboManager.defaultCategoryOptionComboUid
         return Enrollment.builder()
             .uid(generatedUid)
             .aggregatedSyncState(State.TO_POST)
@@ -57,7 +65,9 @@ internal class EnrollmentProjectionTransformer(
             .organisationUnit(o.organisationUnit())
             .program(o.program())
             .trackedEntityInstance(o.trackedEntityInstance())
-            .attributeOptionCombo(requireNotNull(aoc) { "Default CategoryOptionCombo not loaded." })
+            .attributeOptionCombo(
+                requireNotNull(o.attributeOptionCombo()) { "Default CategoryOptionCombo not loaded." },
+            )
             .status(EnrollmentStatus.ACTIVE)
             .deleted(false)
             .build()

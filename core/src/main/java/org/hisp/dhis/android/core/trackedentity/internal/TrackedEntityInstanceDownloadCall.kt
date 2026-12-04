@@ -29,6 +29,7 @@ package org.hisp.dhis.android.core.trackedentity.internal
 
 import io.ktor.http.HttpStatusCode
 import org.hisp.dhis.android.core.arch.api.executors.internal.CoroutineAPICallExecutor
+import org.hisp.dhis.android.core.arch.call.queries.internal.BaseQuery
 import org.hisp.dhis.android.core.arch.api.payload.internal.Payload
 import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
 import org.hisp.dhis.android.core.arch.handlers.internal.IdentifiableDataHandlerParams
@@ -51,10 +52,12 @@ import org.hisp.dhis.android.core.trackedentity.search.TrackedEntityInstanceQuer
 import org.hisp.dhis.android.core.tracker.exporter.DownloadOrgunit
 import org.hisp.dhis.android.core.tracker.exporter.TrackerAPIQuery
 import org.hisp.dhis.android.core.tracker.exporter.TrackerDownloadCall
+import org.hisp.dhis.android.core.tracker.exporter.TrackerEventsMode
 import org.hisp.dhis.android.core.tracker.importer.internal.TrackerImporterBreakTheGlassHelper
 import org.hisp.dhis.android.core.user.internal.UserOrganisationUnitLinkStore
 import org.koin.core.annotation.Singleton
 import java.util.Date
+import kotlin.math.max
 
 @Singleton
 @Suppress("LongParameterList", "TooManyFunctions")
@@ -73,6 +76,7 @@ internal class TrackedEntityInstanceDownloadCall(
     private val lastUpdatedManager: TrackedEntityInstanceLastUpdatedManager,
     private val teiQueryCollectionRepository: TrackedEntityInstanceQueryCollectionRepository,
     private val breakTheGlassHelper: TrackerImporterBreakTheGlassHelper,
+    private val selectiveEventDownloader: SelectiveEventDownloader,
 ) : TrackerDownloadCall<TrackedEntityInstance, TrackerQueryBundle>(
     userOrganisationUnitLinkStore,
     systemInfoModuleDownloader,
@@ -99,8 +103,13 @@ internal class TrackedEntityInstanceDownloadCall(
         items: List<TrackedEntityInstance>,
         params: IdentifiableDataHandlerParams,
         relatives: RelationshipItemRelatives,
+        query: TrackerAPIQuery?,
     ) {
-        persistenceCallFactory.persistTEIs(items, params, relatives)
+        if (query == null || query.eventsMode == TrackerEventsMode.FULL) {
+            persistenceCallFactory.persistTEIs(items, params, relatives)
+        } else {
+            selectiveEventDownloader.persist(items, params, relatives, query)
+        }
     }
 
     override suspend fun updateLastUpdated(bundle: TrackerQueryBundle, syncDate: Date) {
@@ -129,49 +138,67 @@ internal class TrackedEntityInstanceDownloadCall(
         downloadFileResources: Boolean,
         relatives: RelationshipItemRelatives,
     ): ItemsWithPagingResult {
-        val result = ItemsWithPagingResult(0, true, null, false)
-
         val teiQuery = TrackerAPIQuery(
             commonParams = bundle.commonParams,
             programStatus = bundle.programStatus,
         )
-
         val useEntityEndpoint = teiQuery.commonParams.program != null
 
-        try {
-            val teisList = mutableListOf<TrackedEntityInstance>()
+        return try {
+            val indexQuery = teiQuery.copy(eventsMode = TrackerEventsMode.INDEX)
+            val indexUids = selectiveEventDownloader.uidsWithIndex(
+                teiQuery.commonParams.program,
+                teiQuery.eventLimits,
+                bundle.commonParams.uids,
+            )
+            val indexedTeis = queryWithIndex(indexUids, indexQuery)
+            val indexedUids = indexedTeis.map { it.uid() }.toSet()
+            val otherUids = bundle.commonParams.uids.filterNot { indexedUids.contains(it) }
+            val fullTeis = querySingleTeis(otherUids, useEntityEndpoint, teiQuery)
 
-            for (uid in bundle.commonParams.uids) {
-                val tei = querySingleTei(uid, useEntityEndpoint, teiQuery).getOrThrow()
-
-                if (tei != null) {
-                    teisList.add(tei)
-                    result.count++
-                }
-            }
-
-            if (teisList.isNotEmpty()) {
-                val persistParams = IdentifiableDataHandlerParams(
-                    hasAllAttributes = !useEntityEndpoint,
-                    overwrite = overwrite,
-                    asRelationship = false,
-                    program = teiQuery.commonParams.program,
-                )
-
-                persistItems(teisList, persistParams, relatives)
-
-                downloadFileResourcesIfEnabled(
-                    enabled = downloadFileResources,
-                    items = teisList,
-                    program = teiQuery.commonParams.program,
-                )
-            }
+            val persistParams = IdentifiableDataHandlerParams(
+                hasAllAttributes = !useEntityEndpoint,
+                overwrite = overwrite,
+                asRelationship = false,
+                program = teiQuery.commonParams.program,
+            )
+            persistByUids(indexedTeis, persistParams, relatives, indexQuery, downloadFileResources)
+            persistByUids(fullTeis, persistParams, relatives, query = null, downloadFileResources)
+            ItemsWithPagingResult(indexedTeis.size + fullTeis.size, true, null, false)
         } catch (d2Error: D2Error) {
-            result.successfulSync = false
-            result.d2Error = d2Error
+            ItemsWithPagingResult(0, false, d2Error, false)
         }
+    }
 
-        return result
+    /**
+     * Downloads the tracked entities with the [uids] one per request, with all their events.
+     */
+    private suspend fun querySingleTeis(
+        uids: List<String>,
+        useEntityEndpoint: Boolean,
+        query: TrackerAPIQuery,
+    ): List<TrackedEntityInstance> {
+        return uids.mapNotNull { querySingleTei(it, useEntityEndpoint, query).getOrThrow() }
+    }
+
+    private suspend fun queryWithIndex(uids: Set<String>, query: TrackerAPIQuery): List<TrackedEntityInstance> {
+        return uids.chunked(BaseQuery.DEFAULT_PAGE_SIZE).flatMap { chunk ->
+            val requested = chunk.toSet()
+            getItems(query.copy(uids = chunk, pageSize = chunk.size)).filter { requested.contains(it.uid()) }
+        }
+    }
+
+    private suspend fun persistByUids(
+        items: List<TrackedEntityInstance>,
+        params: IdentifiableDataHandlerParams,
+        relatives: RelationshipItemRelatives,
+        query: TrackerAPIQuery?,
+        downloadFileResources: Boolean,
+    ) {
+        if (items.isNotEmpty()) {
+            persistItems(items, params, relatives, query)
+            downloadFileResourcesIfEnabled(downloadFileResources, items, params.program)
+        }
     }
 
     private suspend fun querySingleTei(
@@ -259,6 +286,7 @@ internal class TrackedEntityInstanceDownloadCall(
         }
 
         return teiUids?.let {
+            val eventsMode = selectiveEventDownloader.eventsMode(program, bundle.commonParams.eventLimits[program])
             TrackerAPIQuery(
                 commonParams = bundle.commonParams.copy(
                     program = program,
@@ -269,8 +297,33 @@ internal class TrackedEntityInstanceDownloadCall(
                 lastUpdatedStr = lastUpdatedManager.getLastUpdatedStr(bundle),
                 orgUnit = orgunit?.uid,
                 uids = teiUids.distinct(),
+                eventsMode = eventsMode,
+                pageSize = if (eventsMode == TrackerEventsMode.NONE && teiUids.isEmpty()) {
+                    TEIS_PER_PAGE_WITHOUT_EVENTS
+                } else {
+                    BaseQuery.DEFAULT_PAGE_SIZE
+                },
             )
         }
+    }
+
+    /**
+     * With the event index, the pages hold about [INDEX_EVENTS_PER_PAGE] events: few tracked entities when they have
+     * many events, and many when they have few.
+     */
+    override fun nextPageSize(query: TrackerAPIQuery, items: List<TrackedEntityInstance>): Int {
+        if (query.eventsMode != TrackerEventsMode.INDEX || items.isEmpty()) {
+            return query.pageSize
+        }
+        val indexEvents = items.sumOf { tei -> tei.enrollments().orEmpty().sumOf { it.events().orEmpty().size } }
+        return (INDEX_EVENTS_PER_PAGE / max(1, indexEvents / items.size)).coerceIn(1, MAX_TEIS_PER_INDEX_PAGE)
+    }
+
+    private companion object {
+        // The tracked entities without events are small: 500 are about 0.5 MB
+        const val TEIS_PER_PAGE_WITHOUT_EVENTS = 500
+        const val INDEX_EVENTS_PER_PAGE = 10_000
+        const val MAX_TEIS_PER_INDEX_PAGE = 800
     }
 
     private suspend fun getTeiUidsByFilter(

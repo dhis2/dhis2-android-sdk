@@ -54,6 +54,7 @@ import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.arch.repositories.paging.PageConfig
 import org.hisp.dhis.android.core.common.AnalyticsType
 import org.hisp.dhis.android.core.common.SortingDirection
+import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.enrollment.EnrollmentStatus
 import org.hisp.dhis.android.core.event.EventStatus
 import org.hisp.dhis.android.core.program.programindicatorengine.BaseTrackerDataIntegrationHelper
@@ -353,6 +354,15 @@ internal class TrackerLineListRepositoryEvaluatorShould : BaseEvaluatorIntegrati
 
         helper.insertTrackedEntityDataValue(event1, dataElement1.uid(), "5")
         helper.insertTrackedEntityDataValue(event2, dataElement1.uid(), "10")
+        // Partial events lack their data values: they are left out, like in the event line list
+        helper.createEvent(
+            generator.generate(),
+            program.uid(),
+            programStage1.uid(),
+            orgunitUid = orgunitChild1.uid(),
+            eventDate = null,
+            syncState = State.PARTIAL,
+        )
 
         val result = d2.analyticsModule().trackerLineList()
             .withEventOutput(programStage1.uid())

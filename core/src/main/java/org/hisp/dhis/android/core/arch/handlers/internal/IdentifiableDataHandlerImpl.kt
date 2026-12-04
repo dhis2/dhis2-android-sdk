@@ -213,6 +213,7 @@ internal abstract class IdentifiableDataHandlerImpl<O>(
                         State.SYNCED.name,
                         State.RELATIONSHIP.name,
                         State.SYNCED_VIA_SMS.name,
+                        State.PARTIAL.name,
                     ),
                 )
             }

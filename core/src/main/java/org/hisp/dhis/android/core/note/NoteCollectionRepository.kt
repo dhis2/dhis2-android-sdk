@@ -41,6 +41,9 @@ import org.hisp.dhis.android.core.arch.repositories.scope.internal.RepositorySco
 import org.hisp.dhis.android.core.common.IdentifiableColumns
 import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.common.internal.DataStatePropagator
+import org.hisp.dhis.android.core.event.internal.EventStore
+import org.hisp.dhis.android.core.event.requireNotPartial
+import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.note.Note.NoteType
 import org.hisp.dhis.android.core.note.internal.NoteProjectionTransformer
 import org.hisp.dhis.android.core.note.internal.NoteStore
@@ -48,12 +51,14 @@ import org.hisp.dhis.android.persistence.note.NoteTableInfo
 import org.koin.core.annotation.Singleton
 
 @Singleton
+@Suppress("TooManyFunctions")
 class NoteCollectionRepository internal constructor(
     store: NoteStore,
     scope: RepositoryScope,
     transformer: NoteProjectionTransformer,
     private val dataStatePropagator: DataStatePropagator,
     databaseAdapter: DatabaseAdapter,
+    private val eventStore: EventStore,
 ) : ReadWriteWithUidCollectionRepositoryImpl<Note, NoteCreateProjection, NoteCollectionRepository>(
     store,
     databaseAdapter,
@@ -69,6 +74,7 @@ class NoteCollectionRepository internal constructor(
             transformer,
             dataStatePropagator,
             databaseAdapter,
+            eventStore,
         )
     },
 ) {
@@ -102,6 +108,12 @@ class NoteCollectionRepository internal constructor(
 
     fun bySyncState(): EnumFilterConnector<NoteCollectionRepository, State> {
         return cf.enumC(NoteTableInfo.Columns.SYNC_STATE)
+    }
+
+    @Throws(D2Error::class)
+    override suspend fun suspendAdd(o: NoteCreateProjection): String {
+        o.event()?.let { requireNotPartial(eventStore.selectByUid(it)) }
+        return super.suspendAdd(o)
     }
 
     override fun uid(uid: String?): ReadOnlyObjectRepository<Note> {

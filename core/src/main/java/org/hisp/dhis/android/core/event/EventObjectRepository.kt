@@ -41,6 +41,8 @@ import org.hisp.dhis.android.core.common.Unit
 import org.hisp.dhis.android.core.common.internal.TrackerDataManager
 import org.hisp.dhis.android.core.event.internal.EventStore
 import org.hisp.dhis.android.core.maintenance.D2Error
+import org.hisp.dhis.android.core.maintenance.D2ErrorCode
+import org.hisp.dhis.android.core.maintenance.D2ErrorComponent
 import org.hisp.dhis.android.core.user.internal.UserStore
 import java.util.Date
 
@@ -182,7 +184,9 @@ class EventObjectRepository internal constructor(
         }
     }
 
+    @Throws(D2Error::class)
     private fun updateBuilder(event: Event): Event.Builder {
+        requireNotPartial(event)
         val updateDate = Date()
         var state = event.syncState()
         state = if (state === State.TO_POST) state else State.TO_UPDATE
@@ -198,6 +202,19 @@ class EventObjectRepository internal constructor(
     }
 
     override suspend fun deleteObject(m: Event) {
+        requireNotPartial(m)
         trackerDataManager.deleteEvent(m)
+    }
+}
+
+@Throws(D2Error::class)
+internal fun requireNotPartial(event: Event?) {
+    if (event?.syncState() == State.PARTIAL) {
+        throw D2Error
+            .builder()
+            .errorComponent(D2ErrorComponent.SDK)
+            .errorCode(D2ErrorCode.PARTIAL_EVENTS_CANT_BE_UPDATED)
+            .errorDescription("Partial events can't be updated")
+            .build()
     }
 }

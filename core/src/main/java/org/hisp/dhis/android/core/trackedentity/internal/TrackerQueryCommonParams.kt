@@ -28,6 +28,7 @@
 package org.hisp.dhis.android.core.trackedentity.internal
 
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnitMode
+import org.hisp.dhis.android.core.tracker.exporter.TrackerEventLimits
 
 internal data class TrackerQueryCommonParams(
     val uids: List<String>,
@@ -39,4 +40,12 @@ internal data class TrackerQueryCommonParams(
     val orgUnitsBeforeDivision: List<String>,
     val limit: Int,
     val workingListsHash: Int? = null,
-)
+    val eventLimits: Map<String, TrackerEventLimits> = emptyMap(),
+) {
+    val eventLimitsHash: Int?
+        get() = eventLimits.takeIf { it.isNotEmpty() }
+            ?.toSortedMap()
+            ?.map { (program, limits) -> "$program=${limits.fingerprint()}" }
+            ?.joinToString(",")
+            ?.hashCode()
+}

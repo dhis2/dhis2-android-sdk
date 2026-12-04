@@ -38,7 +38,10 @@ data class TrackedEntityInstanceSync(
     override val downloadLimit: Int,
     override val workingListsHash: Int?,
     override val lastUpdated: Date,
+    val eventLimitsHash: Int? = null,
 ) : TrackerBaseSync {
+
+    fun eventLimitsHash(): Int? = eventLimitsHash
 
     fun toBuilder(): Builder = TrackedEntityInstanceSyncBuilder.from(this)
 

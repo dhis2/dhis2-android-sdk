@@ -55,6 +55,10 @@ internal class TrackedEntityInstanceUidHelperImpl(
         return uids - organisationUnitStore.selectUids().toSet()
     }
 
+    override suspend fun hasMissingOrganisationUnits(organisationUnitUids: Set<String>): Boolean {
+        return (organisationUnitUids - organisationUnitStore.selectUids().toSet()).isNotEmpty()
+    }
+
     private fun getEnrollmentsUids(enrollments: List<Enrollment>?): Set<String> {
         return enrollments?.flatMap {
             val events = it.events()

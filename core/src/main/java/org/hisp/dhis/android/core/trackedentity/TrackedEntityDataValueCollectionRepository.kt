@@ -37,6 +37,7 @@ import org.hisp.dhis.android.core.arch.repositories.filters.internal.FilterConne
 import org.hisp.dhis.android.core.arch.repositories.filters.internal.StringFilterConnector
 import org.hisp.dhis.android.core.arch.repositories.scope.RepositoryScope
 import org.hisp.dhis.android.core.common.internal.DataStatePropagator
+import org.hisp.dhis.android.core.event.internal.EventStore
 import org.hisp.dhis.android.core.trackedentity.internal.TrackedEntityDataValueStore
 import org.hisp.dhis.android.persistence.trackedentity.TrackedEntityDataValueTableInfo
 import org.koin.core.annotation.Singleton
@@ -47,6 +48,7 @@ class TrackedEntityDataValueCollectionRepository internal constructor(
     scope: RepositoryScope,
     private val dataStatePropagator: DataStatePropagator,
     private val databaseAdapter: DatabaseAdapter,
+    private val eventStore: EventStore,
 ) : ReadOnlyCollectionRepositoryImpl<TrackedEntityDataValue, TrackedEntityDataValueCollectionRepository>(
     store,
     childrenAppenders,
@@ -59,6 +61,7 @@ class TrackedEntityDataValueCollectionRepository internal constructor(
             s,
             dataStatePropagator,
             databaseAdapter,
+            eventStore,
         )
     },
 ) {
@@ -70,6 +73,7 @@ class TrackedEntityDataValueCollectionRepository internal constructor(
             childrenAppenders,
             updatedScope,
             dataStatePropagator,
+            eventStore,
             event,
             dataElement,
         )

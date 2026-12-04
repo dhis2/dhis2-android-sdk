@@ -33,8 +33,10 @@ import org.hisp.dhis.android.core.arch.db.stores.internal.TrackerBaseSyncStore
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnitMode
 import org.hisp.dhis.android.core.program.internal.ProgramDataDownloadParams
+import org.hisp.dhis.android.core.settings.DownloadPeriod
 import org.hisp.dhis.android.core.tracker.exporter.BaseTrackerQueryBundle
 import org.hisp.dhis.android.core.tracker.exporter.DownloadOrgunit
+import org.hisp.dhis.android.core.tracker.exporter.TrackerEventLimits
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,6 +48,7 @@ import org.mockito.kotlin.whenever
 class TrackerSyncLastUpdatedManagerShould {
 
     private val store: TrackerBaseSyncStore<TrackedEntityInstanceSync> = mock()
+    private val teiStore: TrackedEntityInstanceSyncStore = mock()
     private val params: ProgramDataDownloadParams = mock()
 
     private val program = "program_uid"
@@ -136,6 +139,39 @@ class TrackerSyncLastUpdatedManagerShould {
         assertThat(result).isNotNull()
     }
 
+    @Test
+    fun return_last_updated_when_the_event_limits_do_not_change() = runTest {
+        val limits = mapOf(program to TrackerEventLimits(5, DownloadPeriod.LAST_3_MONTHS))
+        val bundle = createBundle(workingListsHash, eventLimits = limits)
+        val teiManager = prepareTeiManager(createSync(workingListsHash, bundle.commonParams.eventLimitsHash))
+
+        assertThat(teiManager.getLastUpdatedStr(bundle)).isNotNull()
+    }
+
+    @Test
+    fun return_null_when_the_event_limits_change() = runTest {
+        val stored = createBundle(workingListsHash, eventLimits = mapOf(program to TrackerEventLimits(5, null)))
+        val teiManager = prepareTeiManager(createSync(workingListsHash, stored.commonParams.eventLimitsHash))
+
+        val changed = mapOf(program to TrackerEventLimits(10, null))
+        assertThat(teiManager.getLastUpdatedStr(createBundle(workingListsHash, eventLimits = changed))).isNull()
+        assertThat(teiManager.getLastUpdatedStr(createBundle(workingListsHash))).isNull()
+    }
+
+    @Test
+    fun return_null_when_the_event_limits_are_added() = runTest {
+        val teiManager = prepareTeiManager(createSync(workingListsHash))
+
+        val limits = mapOf(program to TrackerEventLimits(null, DownloadPeriod.LAST_MONTH))
+        assertThat(teiManager.getLastUpdatedStr(createBundle(workingListsHash, eventLimits = limits))).isNull()
+        assertThat(teiManager.getLastUpdatedStr(createBundle(workingListsHash))).isNotNull()
+    }
+
+    private suspend fun prepareTeiManager(sync: TrackedEntityInstanceSync): TrackedEntityInstanceLastUpdatedManager {
+        whenever(teiStore.selectAll()).thenReturn(listOf(sync))
+        return TrackedEntityInstanceLastUpdatedManager(teiStore).apply { prepare(null, params) }
+    }
+
     private suspend fun prepareWithSync(
         storedHash: Int? = null,
         sync: TrackedEntityInstanceSync? = createSync(
@@ -146,17 +182,22 @@ class TrackerSyncLastUpdatedManagerShould {
         manager.prepare(null, params)
     }
 
-    private fun createSync(hash: Int?): TrackedEntityInstanceSync {
+    private fun createSync(hash: Int?, eventLimitsHash: Int? = null): TrackedEntityInstanceSync {
         return TrackedEntityInstanceSync.builder()
             .program(program)
             .organisationUnitIdsHash(orgUnitsHash)
             .downloadLimit(defaultLimit)
             .workingListsHash(hash)
+            .eventLimitsHash(eventLimitsHash)
             .lastUpdated(lastUpdated)
             .build()
     }
 
-    private fun createBundle(hash: Int? = null, limit: Int? = null): BaseTrackerQueryBundle {
+    private fun createBundle(
+        hash: Int? = null,
+        limit: Int? = null,
+        eventLimits: Map<String, TrackerEventLimits> = emptyMap(),
+    ): BaseTrackerQueryBundle {
         val commonParams = TrackerQueryCommonParams(
             uids = emptyList(),
             programs = listOf(program),
@@ -167,6 +208,7 @@ class TrackerSyncLastUpdatedManagerShould {
             orgUnitsBeforeDivision = orgUnitsBeforeDivision,
             limit = limit ?: defaultLimit,
             workingListsHash = hash,
+            eventLimits = eventLimits,
         )
 
         return object : BaseTrackerQueryBundle {

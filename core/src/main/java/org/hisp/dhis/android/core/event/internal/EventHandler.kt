@@ -124,12 +124,7 @@ internal class EventHandler(
     }
 
     override suspend fun deleteIfCondition(o: Event): Boolean {
-        val validEventDate = o.eventDate() != null ||
-            o.status() == EventStatus.SCHEDULE ||
-            o.status() == EventStatus.SKIPPED ||
-            o.status() == EventStatus.OVERDUE
-
-        return !validEventDate || o.organisationUnit() == null
+        return !isValid(o)
     }
 
     override fun addRelationshipState(o: Event): Event {
@@ -138,5 +133,16 @@ internal class EventHandler(
 
     override fun addSyncedState(o: Event): Event {
         return o.toBuilder().aggregatedSyncState(State.SYNCED).syncState(State.SYNCED).build()
+    }
+
+    companion object {
+        fun isValid(event: Event): Boolean {
+            val validEventDate = event.eventDate() != null ||
+                event.status() == EventStatus.SCHEDULE ||
+                event.status() == EventStatus.SKIPPED ||
+                event.status() == EventStatus.OVERDUE
+
+            return validEventDate && event.organisationUnit() != null
+        }
     }
 }

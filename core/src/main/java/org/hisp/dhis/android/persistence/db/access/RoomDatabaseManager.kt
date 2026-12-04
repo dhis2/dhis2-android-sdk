@@ -42,12 +42,12 @@ import okio.Path
 import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
 import org.hisp.dhis.android.core.arch.db.access.DatabaseManager
 import org.hisp.dhis.android.core.arch.db.access.internal.AppDatabase
+import org.hisp.dhis.android.core.arch.db.access.internal.migrations.DatabaseCodeMigrations
 import org.hisp.dhis.android.core.arch.file.internal.PlatformDirectories
 import org.hisp.dhis.android.core.arch.helpers.internal.D2Logger
 import org.hisp.dhis.android.core.common.internal.NativeLibraryLoader
 import org.hisp.dhis.android.core.configuration.internal.DatabaseAccount
 import org.hisp.dhis.android.core.configuration.internal.DatabaseEncryptionPasswordManager
-import org.hisp.dhis.android.persistence.db.migrations.RoomGeneratedMigrations.ALL_MIGRATIONS
 import org.koin.core.annotation.Singleton
 import java.nio.charset.StandardCharsets
 
@@ -110,7 +110,7 @@ internal class RoomDatabaseManager(
             .setDriver(driverFactory.create(password))
             .setQueryCoroutineContext(Dispatchers.IO)
             .apply {
-                if (applyMigrations) addMigrations(*ALL_MIGRATIONS.toTypedArray())
+                if (applyMigrations) addMigrations(*DatabaseCodeMigrations.allMigrations.toTypedArray())
                 if (callback != null) addCallback(callback)
             }
             .build()

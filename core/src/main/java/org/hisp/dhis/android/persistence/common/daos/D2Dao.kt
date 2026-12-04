@@ -33,7 +33,6 @@ import androidx.room3.Query
 import androidx.room3.RawQuery
 import androidx.room3.RoomRawQuery
 import androidx.room3.ColumnTypeConverters
-import org.hisp.dhis.android.core.arch.db.access.internal.migrations.DatabaseCodeMigration133DataValue
 import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.persistence.common.SchemaRow
 
@@ -55,9 +54,6 @@ internal interface D2Dao {
     @ColumnTypeConverters(StateTypeConverter::class)
     @RawQuery
     suspend fun getTypedSyncStates(query: RoomRawQuery): List<State>
-
-    @RawQuery
-    suspend fun getCodeMigration133DataValue(query: RoomRawQuery): List<DatabaseCodeMigration133DataValue>
 
     @Query("SELECT name, sql FROM sqlite_master ORDER BY name")
     suspend fun getSchemaRows(): List<SchemaRow>

@@ -28,6 +28,9 @@
 
 package org.hisp.dhis.android.core.arch.db.access.internal.migrations
 
+import androidx.sqlite.SQLiteConnection
+
+/** Runs on the connection Room is migrating: the database is still opening, so no DAO is available yet. */
 internal interface DatabaseCodeMigration {
-    suspend fun migrate()
+    suspend fun migrate(connection: SQLiteConnection)
 }

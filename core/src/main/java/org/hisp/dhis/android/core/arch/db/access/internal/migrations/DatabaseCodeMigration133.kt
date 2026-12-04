@@ -28,14 +28,25 @@
 
 package org.hisp.dhis.android.core.arch.db.access.internal.migrations
 
-import androidx.room3.RoomRawQuery
-import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
+import androidx.sqlite.SQLiteConnection
 import org.hisp.dhis.android.core.common.valuetype.validation.validators.NumberValidatorBase
 import org.hisp.dhis.android.persistence.common.querybuilders.WhereClauseBuilder
 
-internal class DatabaseCodeMigration133(private val databaseAdapter: DatabaseAdapter) : DatabaseCodeMigration {
-    override suspend fun migrate() {
-        val dao = databaseAdapter.getCurrentDatabase().d2Dao()
+internal object DatabaseCodeMigration133 : DatabaseCodeMigration {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        selectNotSyncedNumericDataValues(connection).forEach { dataValue ->
+            if (dataValue.value?.matches(NumberValidatorBase.HAS_LEADING_ZERO_REGEX) == true) {
+                val trimmedValue = DatabaseCodeMigration133Helper.removeLeadingZeros(dataValue.value)
+                if (trimmedValue != null) {
+                    updateValue(connection, dataValue.id, trimmedValue)
+                }
+            }
+        }
+    }
+
+    private fun selectNotSyncedNumericDataValues(
+        connection: SQLiteConnection,
+    ): List<DatabaseCodeMigration133DataValue> {
         val valueTypes = "'NUMBER','INTEGER','INTEGER_POSITIVE','INTEGER_NEGATIVE','INTEGER_ZERO_OR_POSITIVE'"
         val whereClause = WhereClauseBuilder()
             .appendNotKeyStringValue("syncState", "SYNCED")
@@ -45,20 +56,21 @@ internal class DatabaseCodeMigration133(private val databaseAdapter: DatabaseAda
             )
             .build()
 
-        val selectQueryString = "SELECT _id, value FROM DataValue WHERE $whereClause"
-
-        val dataValues = dao.getCodeMigration133DataValue(RoomRawQuery(selectQueryString))
-
-        dataValues.forEach { dataValue ->
-            if (dataValue.value?.matches(NumberValidatorBase.HAS_LEADING_ZERO_REGEX) == true) {
-                val trimmedValue = DatabaseCodeMigration133Helper.removeLeadingZeros(dataValue.value)
-                if (trimmedValue != null) {
-                    val updateQuery = "UPDATE DataValue SET value = '$trimmedValue', syncState = 'TO_UPDATE' " +
-                        "WHERE _id = ${dataValue.id}"
-
-                    databaseAdapter.execSQL(updateQuery)
+        return connection.prepare("SELECT _id, value FROM DataValue WHERE $whereClause").use { statement ->
+            buildList {
+                while (statement.step()) {
+                    val value = if (statement.isNull(1)) null else statement.getText(1)
+                    add(DatabaseCodeMigration133DataValue(statement.getLong(0), value))
                 }
             }
+        }
+    }
+
+    private fun updateValue(connection: SQLiteConnection, id: Long, value: String) {
+        connection.prepare("UPDATE DataValue SET value = ?, syncState = 'TO_UPDATE' WHERE _id = ?").use { statement ->
+            statement.bindText(1, value)
+            statement.bindLong(2, id)
+            statement.step()
         }
     }
 }

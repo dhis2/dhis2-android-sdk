@@ -11797,7 +11797,7 @@ public final class org/hisp/dhis/android/core/maintenance/PerformanceHintsServic
 
 public abstract interface class org/hisp/dhis/android/core/map/MapModule {
 	public abstract fun mapLayers ()Lorg/hisp/dhis/android/core/map/layer/MapLayerCollectionRepository;
-	public abstract fun mapLayersDownloader ()Lorg/hisp/dhis/android/core/arch/modules/internal/UntypedModuleDownloader;
+	public abstract fun mapLayersDownloader ()Lorg/hisp/dhis/android/core/map/layer/MapLayerDownloader;
 }
 
 public final class org/hisp/dhis/android/core/map/OrgHispDhisAndroidCoreMapMapDIModuleModuleKt {

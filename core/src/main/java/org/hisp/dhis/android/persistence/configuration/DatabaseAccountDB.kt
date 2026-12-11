@@ -69,6 +69,7 @@ internal data class DatabaseAccountDB(
     }
 }
 
+@Suppress("DEPRECATION")
 internal fun DatabaseAccount.toDB(): DatabaseAccountDB {
     return DatabaseAccountDB(
         username = username(),

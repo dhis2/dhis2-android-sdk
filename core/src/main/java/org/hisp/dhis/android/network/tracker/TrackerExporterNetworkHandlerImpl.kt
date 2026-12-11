@@ -208,6 +208,7 @@ internal class TrackerExporterNetworkHandlerImpl(
 
     override suspend fun getEventCollectionCall(eventQuery: TrackerAPIQuery): Payload<Event> {
         val apiPayload = service.getEvents<NewEventPayload, NewEventDTO>(
+            exclude = eventExclusions(eventQuery.eventRelationships),
             orgUnit = eventQuery.orgUnit,
             orgUnitMode = parameterManager.getOrgunitModeParameter(eventQuery.commonParams.ouMode),
             program = eventQuery.commonParams.program,
@@ -222,8 +223,13 @@ internal class TrackerExporterNetworkHandlerImpl(
         return apiPayload.mapItems(NewEventDTO::toDomain)
     }
 
-    override suspend fun getEventsByUids(program: String, uids: Collection<String>): List<Event> {
+    override suspend fun getEventsByUids(
+        program: String,
+        uids: Collection<String>,
+        withRelationships: Boolean,
+    ): List<Event> {
         val apiPayload = service.getEvents<NewEventPayload, NewEventDTO>(
+            exclude = eventExclusions(withRelationships),
             orgUnit = null,
             orgUnitMode = parameterManager.getOrgunitModeParameter(OrganisationUnitMode.ACCESSIBLE),
             program = program,
@@ -242,8 +248,10 @@ internal class TrackerExporterNetworkHandlerImpl(
         enrollmentUids: Collection<String>,
         page: Int,
         pageSize: Int,
+        withRelationships: Boolean,
     ): EventsPage {
         val apiPayload = service.getEvents<NewEventPayload, NewEventDTO>(
+            exclude = eventExclusions(withRelationships),
             orgUnit = null,
             orgUnitMode = parameterManager.getOrgunitModeParameter(OrganisationUnitMode.ACCESSIBLE),
             program = program,
@@ -266,5 +274,9 @@ internal class TrackerExporterNetworkHandlerImpl(
             orgUnitMode = parameterManager.getOrgunitModeParameter(OrganisationUnitMode.ACCESSIBLE),
         )
         return apiPayload.mapItems(NewEventDTO::toDomain)
+    }
+
+    private fun eventExclusions(withRelationships: Boolean): Set<String> {
+        return if (withRelationships) emptySet() else NewEventDTO.RELATIONSHIPS
     }
 }

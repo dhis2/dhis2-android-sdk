@@ -67,13 +67,14 @@ internal interface TrackerExporterNetworkHandler {
 
     suspend fun getEventCollectionCall(eventQuery: TrackerAPIQuery): Payload<Event>
 
-    suspend fun getEventsByUids(program: String, uids: Collection<String>): List<Event>
+    suspend fun getEventsByUids(program: String, uids: Collection<String>, withRelationships: Boolean): List<Event>
 
     suspend fun getEventsOfEnrollments(
         program: String,
         enrollmentUids: Collection<String>,
         page: Int,
         pageSize: Int,
+        withRelationships: Boolean,
     ): EventsPage
 
     suspend fun getEventRelationshipEntityCall(item: RelationshipItemRelative): Payload<Event>

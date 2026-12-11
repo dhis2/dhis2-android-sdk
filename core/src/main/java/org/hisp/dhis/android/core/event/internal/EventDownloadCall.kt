@@ -46,6 +46,7 @@ import org.hisp.dhis.android.core.organisationunit.internal.OrganisationUnitStor
 import org.hisp.dhis.android.core.program.internal.ProgramDataDownloadParams
 import org.hisp.dhis.android.core.relationship.internal.RelationshipDownloadAndPersistCallFactory
 import org.hisp.dhis.android.core.relationship.internal.RelationshipItemRelatives
+import org.hisp.dhis.android.core.relationship.internal.RelationshipManager
 import org.hisp.dhis.android.core.systeminfo.internal.SystemInfoModuleDownloader
 import org.hisp.dhis.android.core.trackedentity.internal.TrackerParentCallFactory
 import org.hisp.dhis.android.core.tracker.exporter.DownloadOrgunit
@@ -71,6 +72,7 @@ internal class EventDownloadCall internal constructor(
     private val persistenceCallFactory: EventPersistenceCallFactory,
     private val lastUpdatedManager: EventLastUpdatedManager,
     private val eventQueryCollectionRepository: EventQueryCollectionRepository,
+    private val relationshipManager: RelationshipManager,
 ) : TrackerDownloadCall<Event, EventQueryBundle>(
     userOrganisationUnitLinkStore,
     systemInfoModuleDownloader,
@@ -194,6 +196,7 @@ internal class EventDownloadCall internal constructor(
                 lastUpdatedStr = lastUpdatedManager.getLastUpdatedStr(bundle),
                 orgUnit = orgunit?.uid,
                 uids = eventUids.distinct(),
+                eventRelationships = program?.let { relationshipManager.isTypeAvailableForEventsOf(it) } ?: true,
             )
         }
     }

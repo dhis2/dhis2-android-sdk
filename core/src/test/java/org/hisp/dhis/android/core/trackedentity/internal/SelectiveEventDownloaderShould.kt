@@ -44,6 +44,7 @@ import org.hisp.dhis.android.core.organisationunit.OrganisationUnitMode
 import org.hisp.dhis.android.core.program.ProgramStage
 import org.hisp.dhis.android.core.program.internal.ProgramStageStore
 import org.hisp.dhis.android.core.relationship.internal.RelationshipItemRelatives
+import org.hisp.dhis.android.core.relationship.internal.RelationshipManager
 import org.hisp.dhis.android.core.settings.DownloadPeriod
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstance
 import org.hisp.dhis.android.core.tracker.TrackerPostParentCallHelper
@@ -79,6 +80,7 @@ class SelectiveEventDownloaderShould {
     private val networkHandler: TrackerExporterNetworkHandler = mock()
     private val persistenceCallFactory: TrackedEntityInstancePersistenceCallFactory = mock()
     private val eventHandler: EventHandler = mock()
+    private val relationshipManager: RelationshipManager = mock()
     private val relatives = RelationshipItemRelatives()
 
     private val oldDate = Date(1_000)
@@ -94,6 +96,8 @@ class SelectiveEventDownloaderShould {
         whenever(programStageStore.selectWhere(any<String>())).doReturn(
             listOf(stage(REPEATABLE, repeatable = true), stage(NON_REPEATABLE, repeatable = false)),
         )
+        // Without relationship types for the events of the program, they are requested without relationships
+        whenever(relationshipManager.isTypeAvailableForEventsOf(any())).doReturn(false)
         downloader = SelectiveEventDownloader(
             parentCallHelper,
             enrollmentStore,
@@ -104,6 +108,7 @@ class SelectiveEventDownloaderShould {
             CoroutineAPICallExecutorMock(),
             persistenceCallFactory,
             eventHandler,
+            relationshipManager,
         )
     }
 
@@ -134,7 +139,7 @@ class SelectiveEventDownloaderShould {
     @Test
     fun download_the_most_recent_events_of_repeatable_stages_and_keep_the_rest_as_partial() = runTest {
         givenLocalEvents()
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
         val enrollment = enrollment(
             "e1",
             limited("oldest", daysAgo = 3),
@@ -148,7 +153,7 @@ class SelectiveEventDownloaderShould {
 
         downloader.persist(listOf(tei(enrollment)), params(), relatives, query(TrackerEventsMode.INDEX, LIMITS))
 
-        verify(networkHandler).getEventsByUids(PROGRAM, listOf("newest", "tiedA", "scheduled", "nonRepeatable"))
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("newest", "tiedA", "scheduled", "nonRepeatable"), false)
         val partial = upsertedEvents()
         assertThat(partial.map { it.uid() }).containsExactly("oldest", "tiedB")
         assertThat(partial.map { it.syncState() }.toSet()).containsExactly(State.PARTIAL)
@@ -160,13 +165,13 @@ class SelectiveEventDownloaderShould {
     @Test
     fun download_only_the_events_of_repeatable_stages_within_the_period() = runTest {
         givenLocalEvents()
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
         val enrollment = enrollment("e1", limited("recent", daysAgo = 10), limited("old", daysAgo = 60))
         val limits = TrackerEventLimits(perProgramStage = null, period = DownloadPeriod.LAST_MONTH)
 
         downloader.persist(listOf(tei(enrollment)), params(), relatives, query(TrackerEventsMode.INDEX, limits))
 
-        verify(networkHandler).getEventsByUids(PROGRAM, listOf("recent"))
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("recent"), false)
         assertThat(upsertedEvents().map { it.uid() }).containsExactly("old")
     }
 
@@ -180,7 +185,7 @@ class SelectiveEventDownloaderShould {
             limited("partialBack", daysAgo = 0, syncState = State.PARTIAL),
             limited("partialDeleted", daysAgo = 7, syncState = State.PARTIAL),
         )
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
         val enrollment = enrollment(
             "e1",
             limited("partialBack", daysAgo = 0),
@@ -193,7 +198,7 @@ class SelectiveEventDownloaderShould {
 
         downloader.persist(listOf(tei(enrollment)), params(), relatives, query(TrackerEventsMode.INDEX, LIMITS))
 
-        verify(networkHandler).getEventsByUids(PROGRAM, listOf("partialBack", "newest", "syncedModified"))
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("partialBack", "newest", "syncedModified"), false)
         val whereClause = argumentCaptor<String>()
         verify(databaseAdapter).delete(eq("Event"), whereClause.capture())
         assertThat(whereClause.firstValue).contains("'partialDeleted'")
@@ -219,7 +224,7 @@ class SelectiveEventDownloaderShould {
     @Test
     fun refresh_the_org_units_of_the_events() = runTest {
         givenLocalEvents()
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
         whenever(eventStore.selectStringColumnsWhereClause(any(), any())).doReturn(listOf("ou1", "ou1", "ou2"))
 
         downloader.persist(listOf(tei(enrollment("e1"))), params(), relatives, query(TrackerEventsMode.INDEX))
@@ -230,7 +235,7 @@ class SelectiveEventDownloaderShould {
     @Test
     fun persist_the_tracked_entities_without_the_index_events() = runTest {
         givenLocalEvents()
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
         val tei = tei(enrollment("e1", event("a")))
         downloader.persist(listOf(tei), params(), relatives, query(TrackerEventsMode.INDEX))
 
@@ -259,11 +264,11 @@ class SelectiveEventDownloaderShould {
             event("localChanges", lastUpdated = newDate),
             event("relationship", lastUpdated = oldDate),
         )
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
 
         downloader.persist(listOf(tei(enrollment)), params(), relatives, query(TrackerEventsMode.INDEX))
 
-        verify(networkHandler).getEventsByUids(PROGRAM, listOf("new", "modified", "relationship"))
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("new", "modified", "relationship"), false)
         val whereClause = argumentCaptor<String>()
         verify(databaseAdapter).delete(eq("Event"), whereClause.capture())
         assertThat(whereClause.firstValue).contains("'deletedInServer'")
@@ -275,18 +280,18 @@ class SelectiveEventDownloaderShould {
     @Test
     fun download_events_with_local_changes_when_overwriting() = runTest {
         givenLocalEvents(event("localChanges", State.TO_UPDATE, oldDate))
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
 
         val enrollment = enrollment("e1", event("localChanges", lastUpdated = oldDate))
         downloader.persist(listOf(tei(enrollment)), params(overwrite = true), relatives, query(TrackerEventsMode.INDEX))
 
-        verify(networkHandler).getEventsByUids(PROGRAM, listOf("localChanges"))
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("localChanges"), false)
     }
 
     @Test
     fun ignore_events_that_were_not_requested() = runTest {
         givenLocalEvents()
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(listOf(event("new"), event("other")))
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(listOf(event("new"), event("other")))
 
         val enrollment = enrollment("e1", event("new", lastUpdated = newDate))
         downloader.persist(listOf(tei(enrollment)), params(), relatives, query(TrackerEventsMode.INDEX))
@@ -297,8 +302,9 @@ class SelectiveEventDownloaderShould {
     @Test
     fun download_by_enrollment_the_enrollments_whose_events_are_all_downloaded() = runTest {
         givenLocalEvents(event("unchanged", State.SYNCED, oldDate, enrollment = "mixed"))
-        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any())).doReturn(EventsPage(emptyList(), 1))
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any(), any()))
+            .doReturn(EventsPage(emptyList(), 1))
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
         val full = List(4) { i -> enrollment("e$i", *Array(PAGE_SIZE) { event("e$i-$it", lastUpdated = newDate) }) }
         val mixed = enrollment(
             "mixed",
@@ -309,16 +315,16 @@ class SelectiveEventDownloaderShould {
         downloader.persist((full + mixed).map { tei(it) }, params(), relatives, query(TrackerEventsMode.INDEX))
 
         // The first batch is sized by the events of the index
-        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e0", "e1", "e2"), 1, PAGE_SIZE)
-        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e3"), 1, PAGE_SIZE)
-        verify(networkHandler, times(2)).getEventsOfEnrollments(any(), any(), any(), any())
-        verify(networkHandler).getEventsByUids(PROGRAM, listOf("new"))
+        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e0", "e1", "e2"), 1, PAGE_SIZE, false)
+        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e3"), 1, PAGE_SIZE, false)
+        verify(networkHandler, times(2)).getEventsOfEnrollments(any(), any(), any(), any(), any())
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("new"), false)
     }
 
     @Test
     fun download_by_uid_the_enrollments_whose_events_fit_in_one_request() = runTest {
         givenLocalEvents()
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
         val enrollments = listOf(
             enrollment("e1", event("a", lastUpdated = newDate), event("b", lastUpdated = newDate)),
             enrollment("e2", event("c", lastUpdated = newDate)),
@@ -326,8 +332,24 @@ class SelectiveEventDownloaderShould {
 
         downloader.persist(enrollments.map { tei(it) }, params(), relatives, query(TrackerEventsMode.INDEX))
 
-        verify(networkHandler).getEventsByUids(PROGRAM, listOf("a", "b", "c"))
-        verify(networkHandler, never()).getEventsOfEnrollments(any(), any(), any(), any())
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("a", "b", "c"), false)
+        verify(networkHandler, never()).getEventsOfEnrollments(any(), any(), any(), any(), any())
+    }
+
+    @Test
+    fun request_the_event_relationships_if_a_relationship_type_is_available_for_the_events_of_the_program() = runTest {
+        givenLocalEvents()
+        whenever(relationshipManager.isTypeAvailableForEventsOf(PROGRAM)).doReturn(true)
+        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any(), any()))
+            .doReturn(EventsPage(emptyList(), 1))
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
+
+        downloader.persist(listOf(tei(enrollment("e1"))), params(), relatives, query(TrackerEventsMode.NONE))
+        val changed = enrollment("e2", event("new", lastUpdated = newDate))
+        downloader.persist(listOf(tei(changed)), params(), relatives, query(TrackerEventsMode.INDEX))
+
+        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e1"), 1, PAGE_SIZE, true)
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("new"), true)
     }
 
     @Test
@@ -337,17 +359,19 @@ class SelectiveEventDownloaderShould {
             enrollment("deleted").toBuilder().deleted(true).build(),
             enrollment("other").toBuilder().program("otherProgram").build(),
         )
-        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any())).doReturn(EventsPage(emptyList(), 1))
+        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any(), any()))
+            .doReturn(EventsPage(emptyList(), 1))
 
         downloader.persist(listOf(tei(*enrollments.toTypedArray())), params(), relatives, query(TrackerEventsMode.NONE))
 
-        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e1"), 1, PAGE_SIZE)
+        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e1"), 1, PAGE_SIZE, false)
     }
 
     @Test
     fun download_the_events_of_a_batch_of_enrollments_in_one_page_when_they_fit() = runTest {
         val events = listOf(event("a", enrollment = "e1"), event("b", enrollment = "e2"), event("c", enrollment = "x"))
-        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any())).doReturn(EventsPage(events, 1))
+        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any(), any()))
+            .doReturn(EventsPage(events, 1))
 
         downloader.persist(
             listOf(tei(enrollment("e1")), tei(enrollment("e2"))),
@@ -356,33 +380,33 @@ class SelectiveEventDownloaderShould {
             query(TrackerEventsMode.NONE),
         )
 
-        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e1", "e2"), 1, PAGE_SIZE)
-        verify(networkHandler, never()).getEventsOfEnrollments(any(), any(), eq(2), any())
+        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e1", "e2"), 1, PAGE_SIZE, false)
+        verify(networkHandler, never()).getEventsOfEnrollments(any(), any(), eq(2), any(), any())
         assertThat(handledEvents().single().map { it.uid() }).containsExactly("a", "b")
     }
 
     @Test
     fun stop_at_the_last_page_even_if_it_is_full() = runTest {
-        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any()))
+        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any(), any()))
             .doReturn(EventsPage(fullPage("e1"), 1))
 
         downloader.persist(listOf(tei(enrollment("e1"))), params(), relatives, query(TrackerEventsMode.NONE))
 
-        verify(networkHandler, times(1)).getEventsOfEnrollments(any(), any(), any(), any())
+        verify(networkHandler, times(1)).getEventsOfEnrollments(any(), any(), any(), any(), any())
     }
 
     @Test
     fun page_through_the_batch_when_it_has_few_pages() = runTest {
         val batch = listOf("e1", "e2")
-        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, batch, 1, PAGE_SIZE))
+        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, batch, 1, PAGE_SIZE, false))
             .doReturn(EventsPage(fullPage("e1"), 2))
-        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, batch, 2, PAGE_SIZE))
+        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, batch, 2, PAGE_SIZE, false))
             .doReturn(EventsPage(listOf(event("last", enrollment = "e2")), null))
 
         downloader.persist(batch.map { tei(enrollment(it)) }, params(), relatives, query(TrackerEventsMode.NONE))
 
-        verify(networkHandler).getEventsOfEnrollments(PROGRAM, batch, 2, PAGE_SIZE)
-        verify(networkHandler, never()).getEventsOfEnrollments(PROGRAM, listOf("e1"), 1, PAGE_SIZE)
+        verify(networkHandler).getEventsOfEnrollments(PROGRAM, batch, 2, PAGE_SIZE, false)
+        verify(networkHandler, never()).getEventsOfEnrollments(PROGRAM, listOf("e1"), 1, PAGE_SIZE, false)
         assertThat(handledEvents(times = 2).flatten()).hasSize(PAGE_SIZE + 1)
     }
 
@@ -390,22 +414,22 @@ class SelectiveEventDownloaderShould {
     fun download_the_batch_again_in_batches_sized_by_its_events_when_it_has_many_pages() = runTest {
         val all = listOf("e1", "e2", "e3", "e4")
         val resized = listOf("e1", "e2", "e3")
-        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, all, 1, PAGE_SIZE))
+        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, all, 1, PAGE_SIZE, false))
             .doReturn(EventsPage(fullPage("e1"), 4))
-        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, resized, 1, PAGE_SIZE))
+        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, resized, 1, PAGE_SIZE, false))
             .doReturn(EventsPage(fullPage("e1"), 3))
-        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, resized, 2, PAGE_SIZE))
+        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, resized, 2, PAGE_SIZE, false))
             .doReturn(EventsPage(fullPage("e2"), null))
-        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, resized, 3, PAGE_SIZE))
+        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, resized, 3, PAGE_SIZE, false))
             .doReturn(EventsPage(listOf(event("x", enrollment = "e3")), null))
-        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, listOf("e4"), 1, PAGE_SIZE))
+        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, listOf("e4"), 1, PAGE_SIZE, false))
             .doReturn(EventsPage(listOf(event("last", enrollment = "e4")), 1))
 
         downloader.persist(all.map { tei(enrollment(it)) }, params(), relatives, query(TrackerEventsMode.NONE))
 
-        verify(networkHandler, never()).getEventsOfEnrollments(PROGRAM, all, 2, PAGE_SIZE)
-        verify(networkHandler).getEventsOfEnrollments(PROGRAM, resized, 3, PAGE_SIZE)
-        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e4"), 1, PAGE_SIZE)
+        verify(networkHandler, never()).getEventsOfEnrollments(PROGRAM, all, 2, PAGE_SIZE, false)
+        verify(networkHandler).getEventsOfEnrollments(PROGRAM, resized, 3, PAGE_SIZE, false)
+        verify(networkHandler).getEventsOfEnrollments(PROGRAM, listOf("e4"), 1, PAGE_SIZE, false)
     }
 
     @Test
@@ -413,9 +437,9 @@ class SelectiveEventDownloaderShould {
         val all = listOf("e1", "e2", "e3", "e4")
         val rest = listOf("e2", "e3", "e4")
         val firstPage = List(PAGE_SIZE) { event("ev$it", enrollment = if (it < 10) "e1" else "e2") }
-        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, all, 1, PAGE_SIZE))
+        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, all, 1, PAGE_SIZE, false))
             .doReturn(EventsPage(firstPage, 4))
-        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, rest, 1, PAGE_SIZE))
+        whenever(networkHandler.getEventsOfEnrollments(PROGRAM, rest, 1, PAGE_SIZE, false))
             .doReturn(EventsPage(listOf(event("last", enrollment = "e4")), 1))
 
         downloader.persist(all.map { tei(enrollment(it)) }, params(), relatives, query(TrackerEventsMode.NONE))
@@ -429,12 +453,13 @@ class SelectiveEventDownloaderShould {
     @Test
     fun download_the_events_of_up_to_300_enrollments_per_request() = runTest {
         val uids = List(302) { "e$it" }
-        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any())).doReturn(EventsPage(emptyList(), 1))
+        whenever(networkHandler.getEventsOfEnrollments(any(), any(), any(), any(), any()))
+            .doReturn(EventsPage(emptyList(), 1))
 
         downloader.persist(uids.map { tei(enrollment(it)) }, params(), relatives, query(TrackerEventsMode.NONE))
 
-        verify(networkHandler).getEventsOfEnrollments(PROGRAM, uids.take(300), 1, PAGE_SIZE)
-        verify(networkHandler).getEventsOfEnrollments(PROGRAM, uids.drop(300), 1, PAGE_SIZE)
+        verify(networkHandler).getEventsOfEnrollments(PROGRAM, uids.take(300), 1, PAGE_SIZE, false)
+        verify(networkHandler).getEventsOfEnrollments(PROGRAM, uids.drop(300), 1, PAGE_SIZE, false)
     }
 
     private suspend fun givenLocalEvents(vararg events: Event) {

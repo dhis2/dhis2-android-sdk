@@ -41,6 +41,7 @@ import org.hisp.dhis.android.core.event.internal.EventHandler
 import org.hisp.dhis.android.core.event.internal.EventStore
 import org.hisp.dhis.android.core.program.internal.ProgramStageStore
 import org.hisp.dhis.android.core.relationship.internal.RelationshipItemRelatives
+import org.hisp.dhis.android.core.relationship.internal.RelationshipManager
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstance
 import org.hisp.dhis.android.core.tracker.TrackerPostParentCallHelper
 import org.hisp.dhis.android.core.tracker.exporter.EventsPage
@@ -72,6 +73,7 @@ internal class SelectiveEventDownloader(
     private val coroutineAPICallExecutor: CoroutineAPICallExecutor,
     private val persistenceCallFactory: TrackedEntityInstancePersistenceCallFactory,
     private val eventHandler: EventHandler,
+    private val relationshipManager: RelationshipManager,
 ) {
 
     suspend fun eventsMode(program: String?, eventLimits: TrackerEventLimits?): TrackerEventsMode {
@@ -221,8 +223,9 @@ internal class SelectiveEventDownloader(
     }
 
     private suspend fun getEventsPage(program: String, enrollmentUids: List<String>, page: Int): EventsPage {
+        val withRelationships = relationshipManager.isTypeAvailableForEventsOf(program)
         return coroutineAPICallExecutor.wrap(storeError = true) {
-            networkHandler.getEventsOfEnrollments(program, enrollmentUids, page, EVENTS_PAGE_SIZE)
+            networkHandler.getEventsOfEnrollments(program, enrollmentUids, page, EVENTS_PAGE_SIZE, withRelationships)
         }.getOrThrow()
     }
 
@@ -347,9 +350,10 @@ internal class SelectiveEventDownloader(
         params: IdentifiableDataHandlerParams,
         relatives: RelationshipItemRelatives,
     ) {
+        val withRelationships = relationshipManager.isTypeAvailableForEventsOf(program)
         uids.chunked(EVENTS_PER_REQUEST).forEach { chunk ->
             val events = coroutineAPICallExecutor.wrap(storeError = true) {
-                networkHandler.getEventsByUids(program, chunk)
+                networkHandler.getEventsByUids(program, chunk, withRelationships)
             }.getOrThrow()
             // A server that ignores the uids parameter returns other events
             val requested = chunk.toSet()

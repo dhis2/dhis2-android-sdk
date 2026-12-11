@@ -54,6 +54,7 @@ import org.hisp.dhis.android.core.analytics.aggregated.internal.evaluator.BaseEv
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.common.AggregationType
 import org.hisp.dhis.android.core.common.AnalyticsType
+import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.enrollment.EnrollmentStatus
 import org.hisp.dhis.android.core.event.EventStatus
 import org.hisp.dhis.android.core.program.programindicatorengine.BaseTrackerDataIntegrationHelper.Companion.att
@@ -96,6 +97,16 @@ internal class ProgramIndicatorSQLExecutorIntegrationShould : BaseProgramIndicat
 
         helper.insertTrackedEntityDataValue(event1, dataElement1.uid(), "10")
         helper.insertTrackedEntityDataValue(event2, dataElement1.uid(), "20")
+        // Without its data values, a partial event would count as a 0
+        helper.createTrackerEvent(
+            generator.generate(),
+            enrollment2,
+            program.uid(),
+            programStage1.uid(),
+            orgunitChild1.uid(),
+            eventDate = day20191101,
+            syncState = State.PARTIAL,
+        )
 
         assertThat(
             evaluateProgramIndicator(
@@ -104,6 +115,8 @@ internal class ProgramIndicatorSQLExecutorIntegrationShould : BaseProgramIndicat
                 aggregationType = AggregationType.AVERAGE,
             ),
         ).isEqualTo("15")
+
+        assertThat(evaluateEventCount()).isEqualTo("3")
 
         assertThat(
             evaluateProgramIndicator(

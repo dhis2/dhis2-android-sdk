@@ -35,6 +35,8 @@ import org.hisp.dhis.android.core.arch.repositories.`object`.internal.ReadWriteW
 import org.hisp.dhis.android.core.arch.repositories.scope.RepositoryScope
 import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.common.internal.DataStatePropagator
+import org.hisp.dhis.android.core.event.internal.EventStore
+import org.hisp.dhis.android.core.event.requireNotPartial
 import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.trackedentity.internal.TrackedEntityDataValueStore
 import java.util.Date
@@ -45,6 +47,7 @@ class TrackedEntityDataValueObjectRepository internal constructor(
     childrenAppenders: ChildrenAppenderGetter<TrackedEntityDataValue>,
     scope: RepositoryScope,
     private val dataStatePropagator: DataStatePropagator,
+    private val eventStore: EventStore,
     private val event: String,
     private val dataElement: String,
 ) : ReadWriteWithValueObjectRepositoryImpl<TrackedEntityDataValue, TrackedEntityDataValueObjectRepository>(
@@ -59,6 +62,7 @@ class TrackedEntityDataValueObjectRepository internal constructor(
             childrenAppenders,
             s,
             dataStatePropagator,
+            eventStore,
             event,
             dataElement,
         )
@@ -68,6 +72,7 @@ class TrackedEntityDataValueObjectRepository internal constructor(
 
     @Throws(D2Error::class)
     override suspend fun suspendSet(value: String?) {
+        requireNotPartial(eventStore.selectByUid(event))
         updateIfChangedInternal(value, { it?.value() }) {
                 trackedEntityDataValue: TrackedEntityDataValue?, newValue ->
             setBuilder(trackedEntityDataValue).value(newValue).build()
@@ -76,6 +81,7 @@ class TrackedEntityDataValueObjectRepository internal constructor(
 
     @Throws(D2Error::class)
     override suspend fun suspendDelete(m: TrackedEntityDataValue) {
+        requireNotPartial(eventStore.selectByUid(event))
         if (m.syncState() === State.TO_POST) {
             super<ReadWriteWithValueObjectRepositoryImpl>.suspendDelete(m)
         } else {

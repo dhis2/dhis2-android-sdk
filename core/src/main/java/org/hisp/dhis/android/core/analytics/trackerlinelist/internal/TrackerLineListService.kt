@@ -42,6 +42,8 @@ import org.hisp.dhis.android.core.analytics.trackerlinelist.internal.evaluator.T
 import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
 import org.hisp.dhis.android.core.arch.helpers.Result
 import org.hisp.dhis.android.core.arch.repositories.paging.PageConfig
+import org.hisp.dhis.android.core.common.DataColumns
+import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.visualization.TrackerVisualization
 import org.hisp.dhis.android.core.visualization.TrackerVisualizationCollectionRepository
 import org.hisp.dhis.android.persistence.enrollment.EnrollmentTableInfo
@@ -139,6 +141,7 @@ internal class TrackerLineListService(
             } +
             "WHERE " +
             "$EventAlias.${EventTableInfo.Columns.PROGRAM_STAGE} = '${params.programStageId!!}' AND " +
+            "$EventAlias.${DataColumns.SYNC_STATE} IS NOT '${State.PARTIAL.name}' AND " +
             "${getEventWhereClause(params, context)} " +
             appendOrderBy(params.sorting) +
             appendPaging(params.pageConfig)

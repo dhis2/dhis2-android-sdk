@@ -54,6 +54,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
 @RunWith(JUnit4::class)
@@ -165,5 +166,28 @@ class EventHandlerShould {
 
         verify(trackedEntityDataValueHandler, times(1)).removeEventDataValues(any())
         verify(trackedEntityDataValueHandler, never()).handleMany(any(), any())
+    }
+
+    @Test
+    fun keep_the_stored_relationships_of_an_event_downloaded_without_them() = runTest {
+        whenever(event.relationships).doReturn(null)
+
+        val params = IdentifiableDataHandlerParams(hasAllAttributes = false, overwrite = false, asRelationship = false)
+        eventHandler.handleMany(listOf(event), params, relationshipItemRelatives)
+
+        verify(eventStore, times(1)).updateOrInsert(any<Event>())
+        verifyNoInteractions(relationshipHandler, relationshipOrphanCleaner)
+    }
+
+    @Test
+    fun delete_the_stored_relationships_missing_in_an_event_downloaded_with_them() = runTest {
+        whenever(event.relationships).doReturn(emptyList())
+        whenever(relationshipVersionManager.getOwnedRelationships(any(), any())).doReturn(emptyList())
+        whenever(relationshipOrphanCleaner.deleteOrphan(any(), any())).doReturn(false)
+
+        val params = IdentifiableDataHandlerParams(hasAllAttributes = false, overwrite = false, asRelationship = false)
+        eventHandler.handleMany(listOf(event), params, relationshipItemRelatives)
+
+        verify(relationshipOrphanCleaner, times(1)).deleteOrphan(event, emptyList())
     }
 }

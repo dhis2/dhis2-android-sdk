@@ -39,6 +39,7 @@ import org.hisp.dhis.android.core.arch.repositories.filters.internal.ScopedFilte
 import org.hisp.dhis.android.core.program.internal.ProgramDataDownloadParams
 import org.hisp.dhis.android.core.programstageworkinglist.ProgramStageWorkingList
 import org.hisp.dhis.android.core.programstageworkinglist.ProgramStageWorkingListCollectionRepository
+import org.hisp.dhis.android.core.settings.DownloadPeriod
 import org.hisp.dhis.android.core.settings.EnrollmentScope
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstanceFilter
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstanceFilterCollectionRepository
@@ -137,6 +138,24 @@ class TrackedEntityInstanceDownloader internal constructor(
         connectorFactory.eqConnector<Int> { limit ->
             params.copy(limit = limit)
         }.eq(limit)
+
+    /**
+     * Downloads with their data values only the [limit] most recent events of each repeatable program stage, instead
+     * of the number in the program settings. The rest are stored as partial events, unless they already have data.
+     */
+    fun limitRepeatableEvents(limit: Int): TrackedEntityInstanceDownloader =
+        connectorFactory.eqConnector<Int> { limit ->
+            params.copy(repeatableEventsDownload = limit)
+        }.eq(limit)
+
+    /**
+     * Like [limitRepeatableEvents], but for the events within the [period] instead of the one in the program settings.
+     * [DownloadPeriod.ANY] removes the period limit.
+     */
+    fun limitRepeatableEventsToPeriod(period: DownloadPeriod): TrackedEntityInstanceDownloader =
+        connectorFactory.eqConnector<DownloadPeriod> { period ->
+            params.copy(repeatableEventDateDownload = period)
+        }.eq(period)
 
     fun byProgramStatus(status: EnrollmentScope): TrackedEntityInstanceDownloader =
         connectorFactory.eqConnector<EnrollmentScope> { status ->

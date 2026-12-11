@@ -41,7 +41,9 @@ import org.hisp.dhis.android.core.trackedentity.search.TrackedEntityInstanceQuer
 import org.hisp.dhis.android.core.trackedentity.search.TrackedEntityInstanceQueryOnlineHelper.Companion.toAPIOrderFormat
 import org.hisp.dhis.android.core.trackedentity.search.TrackedEntityInstanceQueryScopeOrderByItem.Companion.DEFAULT_TRACKER_ORDER
 import org.hisp.dhis.android.core.tracker.TrackerExporterVersion
+import org.hisp.dhis.android.core.tracker.exporter.EventsPage
 import org.hisp.dhis.android.core.tracker.exporter.TrackerAPIQuery
+import org.hisp.dhis.android.core.tracker.exporter.TrackerEventsMode
 import org.hisp.dhis.android.core.tracker.exporter.TrackerExporterNetworkHandler
 import org.hisp.dhis.android.core.tracker.exporter.TrackerQueryHelper.getOrgunits
 import org.hisp.dhis.android.core.util.simpleDateFormat
@@ -49,6 +51,7 @@ import org.hisp.dhis.android.network.common.PayloadJson
 import org.koin.core.annotation.Singleton
 
 @Singleton
+@Suppress("TooManyFunctions")
 internal class TrackerExporterNetworkHandlerImpl(
     httpServiceClient: HttpServiceClient,
     private val parameterManager: TrackerExporterParameterManager,
@@ -62,7 +65,17 @@ internal class TrackerExporterNetworkHandlerImpl(
         val programStatus = query.getProgramStatus()
         val programStartDate = query.getProgramStartDate()
 
+        val select = when (query.eventsMode) {
+            TrackerEventsMode.FULL -> emptyMap()
+            TrackerEventsMode.INDEX -> when (query.eventLimits) {
+                null -> NewTrackedEntityDTO.EVENT_INDEX
+                else -> NewTrackedEntityDTO.EVENT_LIMITS_INDEX
+            }
+            TrackerEventsMode.NONE -> NewTrackedEntityDTO.WITHOUT_EVENTS
+        }
+
         val apiPayload = service.getTrackedEntityInstances(
+            select = select,
             trackedEntityInstances = parameterManager.getTrackedEntitiesParameter(query.uids),
             orgUnits = parameterManager.getOrgunitsParameter(getOrgunits(query)),
             orgUnitMode = parameterManager.getOrgunitModeParameter(query.commonParams.ouMode),
@@ -200,6 +213,7 @@ internal class TrackerExporterNetworkHandlerImpl(
 
     override suspend fun getEventCollectionCall(eventQuery: TrackerAPIQuery): Payload<Event> {
         val apiPayload = service.getEvents<NewEventPayload, NewEventDTO>(
+            exclude = eventExclusions(eventQuery.eventRelationships),
             orgUnit = eventQuery.orgUnit,
             orgUnitMode = parameterManager.getOrgunitModeParameter(eventQuery.commonParams.ouMode),
             program = eventQuery.commonParams.program,
@@ -214,11 +228,60 @@ internal class TrackerExporterNetworkHandlerImpl(
         return apiPayload.mapItems(NewEventDTO::toDomain)
     }
 
+    override suspend fun getEventsByUids(
+        program: String,
+        uids: Collection<String>,
+        withRelationships: Boolean,
+    ): List<Event> {
+        val apiPayload = service.getEvents<NewEventPayload, NewEventDTO>(
+            exclude = eventExclusions(withRelationships),
+            orgUnit = null,
+            orgUnitMode = parameterManager.getOrgunitModeParameter(OrganisationUnitMode.ACCESSIBLE),
+            program = program,
+            paging = false,
+            page = null,
+            pageSize = null,
+            updatedAfter = null,
+            includeDeleted = true,
+            eventUid = parameterManager.getEventsParameter(uids),
+        )
+        return apiPayload.items.map(NewEventDTO::toDomain)
+    }
+
+    override suspend fun getEventsOfEnrollments(
+        program: String,
+        enrollmentUids: Collection<String>,
+        page: Int,
+        pageSize: Int,
+        withRelationships: Boolean,
+    ): EventsPage {
+        val apiPayload = service.getEvents<NewEventPayload, NewEventDTO>(
+            exclude = eventExclusions(withRelationships),
+            orgUnit = null,
+            orgUnitMode = parameterManager.getOrgunitModeParameter(OrganisationUnitMode.ACCESSIBLE),
+            program = program,
+            // Ordered by enrollment and then by event to guarantee repeatable responses with different pagination
+            order = "enrollment:asc,event:asc",
+            paging = true,
+            page = page,
+            pageSize = pageSize,
+            updatedAfter = null,
+            includeDeleted = false,
+            enrollments = enrollmentUids,
+            totalPages = page == 1,
+        )
+        return EventsPage(apiPayload.items.map(NewEventDTO::toDomain), apiPayload.pager().pageCount)
+    }
+
     override suspend fun getEventRelationshipEntityCall(item: RelationshipItemRelative): Payload<Event> {
         val apiPayload = service.getEventSingle(
             eventUid = parameterManager.getEventsParameter(listOf(item.itemUid)),
             orgUnitMode = parameterManager.getOrgunitModeParameter(OrganisationUnitMode.ACCESSIBLE),
         )
         return apiPayload.mapItems(NewEventDTO::toDomain)
+    }
+
+    private fun eventExclusions(withRelationships: Boolean): Set<String> {
+        return if (withRelationships) emptySet() else NewEventDTO.RELATIONSHIPS
     }
 }

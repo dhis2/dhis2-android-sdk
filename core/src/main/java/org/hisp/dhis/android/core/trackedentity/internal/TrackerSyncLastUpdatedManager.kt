@@ -55,40 +55,30 @@ internal open class TrackerSyncLastUpdatedManager<S : TrackerBaseSync>(private v
     }
 
     private fun getLastUpdated(bundle: BaseTrackerQueryBundle): Date? {
-        return getLastUpdated(
-            bundle.commonParams.program,
-            bundle.orgUnitUids.toSet(),
-            bundle.commonParams.limit,
-            bundle.commonParams.workingListsHash,
-        )
-    }
-
-    private fun getLastUpdated(
-        programId: String?,
-        organisationUnits: Set<String>,
-        limit: Int,
-        workingListsHash: Int?,
-    ): Date? {
-        val orgUnitHashCode = organisationUnits.toSet().hashCode()
+        val programId = bundle.commonParams.program
+        val orgUnitHashCode = bundle.orgUnitUids.toSet().hashCode()
+        val workingListsHash = bundle.commonParams.workingListsHash
         return if (params.uids.isEmpty()) {
             val programSync = syncMap[Triple(programId, orgUnitHashCode, workingListsHash)]
             val globalSync = syncMap[Triple(null, orgUnitHashCode, workingListsHash)]
 
-            return getLastUpdatedIfValid(programSync, limit)
-                ?: getLastUpdatedIfValid(globalSync, limit)
+            getLastUpdatedIfValid(programSync, bundle)
+                ?: getLastUpdatedIfValid(globalSync, bundle)
                 ?: getDefaultLastUpdated(programId)
         } else {
             null
         }
     }
 
-    private fun getLastUpdatedIfValid(sync: S?, limit: Int): Date? {
-        return if (sync == null || sync.downloadLimit() < limit) {
+    private fun getLastUpdatedIfValid(sync: S?, bundle: BaseTrackerQueryBundle): Date? {
+        return if (sync == null || sync.downloadLimit() < bundle.commonParams.limit || !isValidFor(sync, bundle)) {
             null
         } else {
             sync.lastUpdated()
         }
     }
+
+    protected open fun isValidFor(sync: S, bundle: BaseTrackerQueryBundle): Boolean = true
 
     private fun getDefaultLastUpdated(programUid: String?): Date? {
         var period: DownloadPeriod? = null

@@ -28,7 +28,6 @@
 package org.hisp.dhis.android.testapp.user
 
 import com.google.common.truth.Truth.assertThat
-import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.configuration.internal.MultiUserDatabaseManager
 import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.maintenance.D2ErrorCode
@@ -39,7 +38,6 @@ import org.junit.Assert
 import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.Date
 
 @RunWith(D2JunitRunner::class)
 class AccountManagerMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueable() {
@@ -78,8 +76,6 @@ class AccountManagerMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueabl
 
         val currentAccount = d2.userModule().accountManager().blockingGetCurrentAccount()
         assertThat(currentAccount?.username()).isEqualTo(user1)
-        // assertThat(currentAccount?.syncState()).isNotNull() commented out due to temporary disabling of
-        // syncState update on 1.13.0 release
 
         loginAndDeleteAccount(user1, pass1, dhis2MockServer)
     }
@@ -152,43 +148,6 @@ class AccountManagerMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueabl
         }
 
         loginAndDeleteAccount(user1, pass1, dhis2MockServer)
-    }
-
-    // @Test commented out due to temporary disabling of syncState update on 1.13.0 release
-    fun evaluate_sync_status() {
-        val initialAccountSize = d2.userModule().accountManager().blockingGetAccounts().size
-
-        if (d2.userModule().blockingIsLogged()) {
-            d2.userModule().blockingLogOut()
-        }
-
-        dhis2MockServer.enqueueLoginResponses()
-        d2.userModule().blockingLogIn(user1, pass1, dhis2MockServer.baseEndpoint)
-
-        val accounts = d2.userModule().accountManager().blockingGetAccounts()
-        assertThat(accounts.size).isEqualTo(initialAccountSize + 1)
-        val u1Account = accounts.find { it.username() == user1 }!!
-        assertThat(u1Account.syncState()).isEqualTo(State.SYNCED)
-
-        d2.userModule().blockingLogOut()
-
-        val server2 = Dhis2MockServer(0)
-        server2.enqueueLoginResponses()
-        d2.userModule().blockingLogIn(user2, pass2, server2.baseEndpoint)
-        server2.enqueueMetadataResponses()
-        d2.metadataModule().blockingDownload()
-        addDataValue()
-
-        val accounts2 = d2.userModule().accountManager().blockingGetAccounts()
-        assertThat(accounts2.size).isEqualTo(initialAccountSize + 2)
-
-        val account1 = accounts2.find { it.username() == user1 }!!
-        val account2 = accounts2.find { it.username() == user2 }!!
-        assertThat(account1.syncState()).isEqualTo(State.SYNCED)
-        assertThat(account2.syncState()).isEqualTo(State.TO_UPDATE)
-
-        loginAndDeleteAccount(user1, pass1, dhis2MockServer)
-        loginAndDeleteAccount(user2, pass2, server2)
     }
 
     @Test
@@ -327,30 +286,6 @@ class AccountManagerMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueabl
         d2.userModule().blockingLogOut()
         loginAndDeleteAccount(user1, pass1, dhis2MockServer)
         loginAndDeleteAccount(user2, pass2, server2)
-    }
-
-    private fun addDataValue() {
-        val dataSet = d2.dataSetModule().dataSets().withDataSetElements().one().blockingGet()!!
-        val dataSetElement = dataSet.dataSetElements()!!.first()
-        val period = d2.periodModule().periodHelper().blockingGetPeriodForPeriodTypeAndDate(
-            dataSet.periodType()!!,
-            Date(),
-        )
-        val orgunit = d2.organisationUnitModule().organisationUnits().one().blockingGet()!!
-        val coc = d2.categoryModule().categoryOptionCombos()
-            .byCategoryComboUid().eq(dataSetElement.categoryCombo()!!.uid())
-            .one().blockingGet()!!
-
-        d2.dataValueModule().dataValues()
-            .value(
-                period.periodId()!!,
-                orgunit.uid(),
-                dataSetElement.dataElement().uid(),
-                coc.uid(),
-                coc.uid(),
-                dataSet.uid(),
-            )
-            .blockingSet("45")
     }
 
     private fun loginAndDeleteAccount(username: String, password: String, server: Dhis2MockServer) {

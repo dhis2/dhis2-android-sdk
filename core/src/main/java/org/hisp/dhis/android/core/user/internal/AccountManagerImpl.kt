@@ -145,19 +145,6 @@ internal class AccountManagerImpl(
         }
     }
 
-    /*private suspend fun updateSyncState(account: DatabaseAccount): DatabaseAccount {
-        return if (account.importDB()?.status() != DatabaseAccountImportStatus.PENDING_TO_IMPORT) {
-            val databaseAdapter = databaseManager.createOrOpenDatabase(account)
-            val syncState = AccountManagerHelper.getSyncState(databaseAdapter)
-
-            account.toBuilder()
-                .syncState(syncState)
-                .build()
-        } else {
-            account
-        }
-    }*/
-
     override fun flowAccountDeletion(): Flow<AccountDeletionReason> {
         return accountDeletionFlow
     }

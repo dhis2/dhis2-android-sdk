@@ -33,6 +33,8 @@ import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.server.LoginConfig
 import java.util.Date
 
+private const val SYNC_STATE_DEPRECATION = "Not calculated since SDK 1.13.0, so it is always null."
+
 @Suppress("TooManyFunctions")
 @ModelBuilder
 data class DatabaseAccount(
@@ -42,6 +44,7 @@ data class DatabaseAccount(
     val databaseCreationDate: Date,
     val lastAccessDate: Date?,
     val encrypted: Boolean,
+    @Deprecated(SYNC_STATE_DEPRECATION)
     val syncState: State?,
     val importDB: DatabaseAccountImport?,
     val loginConfig: LoginConfig?,
@@ -53,6 +56,9 @@ data class DatabaseAccount(
     fun databaseCreationDate(): Date = databaseCreationDate
     fun lastAccessDate(): Date? = lastAccessDate
     fun encrypted(): Boolean = encrypted
+
+    @Deprecated(SYNC_STATE_DEPRECATION)
+    @Suppress("DEPRECATION")
     fun syncState(): State? = syncState
     fun importDB(): DatabaseAccountImport? = importDB
     fun loginConfig(): LoginConfig? = loginConfig

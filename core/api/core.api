@@ -1831,12 +1831,18 @@ public final class org/hisp/dhis/android/core/arch/db/access/DatabaseExportMetad
 }
 
 public abstract interface class org/hisp/dhis/android/core/arch/db/access/DatabaseImportExport {
+	public static final field Companion Lorg/hisp/dhis/android/core/arch/db/access/DatabaseImportExport$Companion;
+	public static final field EXPORT_DIRECTORY Ljava/lang/String;
 	public fun blockingImportDatabase (Lokio/Path;)Lorg/hisp/dhis/android/core/arch/db/access/DatabaseExportMetadata;
 	public fun exportLoggedUserDatabase (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun exportLoggedUserDatabaseToPath (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun importDatabase (Ljava/io/File;)Lorg/hisp/dhis/android/core/arch/db/access/DatabaseExportMetadata;
 	public fun importDatabase (Lokio/Path;)Lorg/hisp/dhis/android/core/arch/db/access/DatabaseExportMetadata;
 	public abstract fun suspendImportDatabase (Lokio/Path;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class org/hisp/dhis/android/core/arch/db/access/DatabaseImportExport$Companion {
+	public static final field EXPORT_DIRECTORY Ljava/lang/String;
 }
 
 public final class org/hisp/dhis/android/core/arch/db/access/DatabaseImportExport$DefaultImpls {

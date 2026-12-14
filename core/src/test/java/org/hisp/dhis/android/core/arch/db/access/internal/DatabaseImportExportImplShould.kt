@@ -34,6 +34,7 @@ import okio.IOException
 import okio.Path
 import okio.fakefilesystem.FakeFileSystem
 import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
+import org.hisp.dhis.android.core.arch.db.access.DatabaseImportExport
 import org.hisp.dhis.android.core.arch.file.internal.ArchiveHelper
 import org.hisp.dhis.android.core.arch.file.internal.FakePlatformDirectories
 import org.hisp.dhis.android.core.arch.storage.internal.Credentials
@@ -101,7 +102,7 @@ class DatabaseImportExportImplShould {
 
         assertExportFails()
 
-        assertThat(fileSystem.list(platformDirectories.filesDir)).isEmpty()
+        assertThat(filesLeft()).isEmpty()
     }
 
     @Test
@@ -112,7 +113,20 @@ class DatabaseImportExportImplShould {
 
         assertExportFails()
 
-        assertThat(fileSystem.list(platformDirectories.filesDir)).isEmpty()
+        assertThat(filesLeft()).isEmpty()
+    }
+
+    @Test
+    fun write_only_the_export_to_the_export_directory_without_the_username_in_its_name() = runTest {
+        whenever(multiUserDatabaseManager.getAccount(any(), any())).thenReturn(account(encrypted = false))
+        doAnswer { writeFile(it.getArgument(1)) }.whenever(archiveHelper).zip(any(), any())
+
+        val export = importExport.exportLoggedUserDatabaseToPath()
+
+        assertThat(export.parent).isEqualTo(platformDirectories.filesDir / DatabaseImportExport.EXPORT_DIRECTORY)
+        assertThat(export.name).endsWith("-database.zip")
+        assertThat(export.name).doesNotContain(USERNAME)
+        assertThat(filesLeft()).containsExactly(export)
     }
 
     private suspend fun assertExportFails() {
@@ -120,6 +134,12 @@ class DatabaseImportExportImplShould {
 
         assertThat(error).isInstanceOf(D2Error::class.java)
         assertThat((error as D2Error).errorCode()).isEqualTo(D2ErrorCode.DATABASE_EXPORT_FAILED)
+    }
+
+    private fun filesLeft(): List<Path> {
+        return fileSystem.listRecursively(platformDirectories.filesDir)
+            .filter { fileSystem.metadata(it).isRegularFile }
+            .toList()
     }
 
     private fun writeFile(path: Path) {

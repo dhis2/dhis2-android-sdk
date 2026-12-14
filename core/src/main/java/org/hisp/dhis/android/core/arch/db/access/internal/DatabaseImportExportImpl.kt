@@ -207,8 +207,7 @@ internal class DatabaseImportExportImpl(
             writeUtf8(KotlinxJsonParser.instance.encodeToString(DatabaseExportMetadata.serializer(), metadata))
         }
 
-        val zipName = credentials.username + '-' + getCurrentTimeAndDate() + '-' + ExportZip
-        val zipFile = workingFile(zipName)
+        val zipFile = exportFile(getCurrentTimeAndDate() + ExportZip)
 
         archiveHelper.zip(
             files = listOf(exportMetadataFile, protectedDatabase),
@@ -224,6 +223,12 @@ internal class DatabaseImportExportImpl(
 
     private fun workingFile(name: String): Path {
         return (getWorkingDir() / name).also { fileSystem.deleteIfExists(it) }
+    }
+
+    private fun exportFile(name: String): Path {
+        val exportDir = platformDirectories.filesDir / DatabaseImportExport.EXPORT_DIRECTORY
+        fileSystem.createDirectories(exportDir)
+        return (exportDir / name).also { fileSystem.deleteIfExists(it) }
     }
 
     private fun getExistingAccountForMetadata(metadata: DatabaseExportMetadata): DatabaseAccount? {

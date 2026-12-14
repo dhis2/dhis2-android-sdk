@@ -29,16 +29,14 @@
 package org.hisp.dhis.android.network.common.dto
 
 import kotlinx.serialization.Serializable
-import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext.koin
-import org.hisp.dhis.android.core.category.internal.DefaultCategoryComboManager
 
 @JvmInline
 @Serializable
 internal value class CategoryOptionComboWithFallbackDTO(
     val id: String?,
 ) {
-    fun toDomain(): String {
-        val uid = id ?: koin.get<DefaultCategoryComboManager>().defaultCategoryOptionComboUid
+    fun toDomain(defaultCategoryOptionComboUid: String?): String {
+        val uid = id ?: defaultCategoryOptionComboUid
         return requireNotNull(uid) { "Default CategoryOptionCombo not loaded." }
     }
 }

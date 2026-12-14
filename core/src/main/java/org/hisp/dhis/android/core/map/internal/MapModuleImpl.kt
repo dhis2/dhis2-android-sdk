@@ -27,7 +27,6 @@
  */
 package org.hisp.dhis.android.core.map.internal
 
-import org.hisp.dhis.android.core.arch.modules.internal.UntypedModuleDownloader
 import org.hisp.dhis.android.core.map.MapModule
 import org.hisp.dhis.android.core.map.layer.MapLayerCollectionRepository
 import org.hisp.dhis.android.core.map.layer.MapLayerDownloader
@@ -43,7 +42,7 @@ internal class MapModuleImpl(
         return mapLayerCollectionRepository
     }
 
-    override fun mapLayersDownloader(): UntypedModuleDownloader {
+    override fun mapLayersDownloader(): MapLayerDownloader {
         return mapLayerModuleDownloader
     }
 }

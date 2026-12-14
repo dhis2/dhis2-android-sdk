@@ -64,7 +64,7 @@ internal data class NewEnrollmentDTO(
     val notes: List<NewNoteDTO>?,
     val relationships: List<NewRelationshipDTO>? = null,
 ) : BaseDeletableDataObjectDTO {
-    fun toDomain(): Enrollment {
+    fun toDomain(defaultCategoryOptionComboUid: String?): Enrollment {
         return Enrollment.builder().apply {
             uid(enrollment)
             deleted(deleted)
@@ -81,7 +81,7 @@ internal data class NewEnrollmentDTO(
             status(status?.let { EnrollmentStatus.valueOf(it) })
             trackedEntityInstance(trackedEntity)
             geometry(geometry?.toDomain())
-            attributeOptionCombo(attributeOptionCombo.toDomain())
+            attributeOptionCombo(attributeOptionCombo.toDomain(defaultCategoryOptionComboUid))
             notes(notes?.map { it.toDomain(enrollment = enrollment) })
             events(events?.map { it.toDomain() })
             relationships(relationships?.map { it.toDomain() })

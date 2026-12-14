@@ -42,7 +42,7 @@ internal class NewTrackerImporterTrackedEntityShould : CoreObjectShould<NewTrack
     @Test
     override fun map_from_json_string() {
         val trackedEntityDTO = deserialize()
-        val trackedEntity = trackedEntityDTO.toDomain()
+        val trackedEntity = trackedEntityDTO.toDomain(defaultCategoryOptionComboUid)
 
         assertThat(trackedEntity.created()).isEqualTo(DateUtils.DATE_FORMAT.parse("2014-06-06T20:44:21.375"))
         assertThat(trackedEntity.createdAtClient()).isEqualTo(DateUtils.DATE_FORMAT.parse("2014-06-06T20:44:21.375"))

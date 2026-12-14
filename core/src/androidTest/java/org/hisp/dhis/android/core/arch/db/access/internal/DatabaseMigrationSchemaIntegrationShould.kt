@@ -36,12 +36,21 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.sqlite.driver.SupportSQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import okio.FileSystem
+import org.hisp.dhis.android.core.arch.db.stores.KoinStoreRegistry
+import org.hisp.dhis.android.core.arch.file.internal.AndroidPlatformDirectories
+import org.hisp.dhis.android.core.arch.storage.internal.InMemorySecureStore
+import org.hisp.dhis.android.core.configuration.internal.DatabaseEncryptionPasswordManager
 import org.hisp.dhis.android.persistence.common.SchemaRow
+import org.hisp.dhis.android.persistence.db.access.RoomDatabaseAdapter
+import org.hisp.dhis.android.persistence.db.access.RoomDatabaseManager
+import org.hisp.dhis.android.persistence.db.access.SqliteDriverFactoryImpl
 import org.hisp.dhis.android.persistence.db.migrations.RoomGeneratedMigrations.ALL_MIGRATIONS
 import org.junit.After
 import org.junit.Assert
@@ -53,19 +62,24 @@ class DatabaseMigrationSchemaIntegrationShould {
     private lateinit var context: Context
     private val MIGRATED_DB_NAME = "manual_room_migrated.db"
     private val NEW_DB_NAME = "manual_room_new_schema.db"
+    private val PLAIN_V1_DB_NAME = "room_migrated_plain_from_v1.db"
+    private val ENCRYPTED_V1_DB_NAME = "room_migrated_encrypted_from_v1.db"
+    private val ENCRYPTED_V1_DB_PASSWORD = "password"
+    private val V1_USER_UID = "v1UserUid01"
+    private val V1_USER_NAME = "User created at version 1"
     private val FINAL_DB_VERSION = AppDatabase.VERSION
+
+    private val databaseNames = listOf(MIGRATED_DB_NAME, NEW_DB_NAME, PLAIN_V1_DB_NAME, ENCRYPTED_V1_DB_NAME)
 
     @Before
     fun setUp() {
         context = InstrumentationRegistry.getInstrumentation().targetContext
-        context.deleteDatabase(MIGRATED_DB_NAME)
-        context.deleteDatabase(NEW_DB_NAME)
+        databaseNames.forEach { context.deleteDatabase(it) }
     }
 
     @After
     fun tearDown() {
-        context.deleteDatabase(MIGRATED_DB_NAME)
-        context.deleteDatabase(NEW_DB_NAME)
+        databaseNames.forEach { context.deleteDatabase(it) }
     }
 
     private fun normalizeAndSortSchema(schemaRows: List<SchemaRow>): List<SchemaRow> {
@@ -89,6 +103,57 @@ class DatabaseMigrationSchemaIntegrationShould {
             }
         }
         return version
+    }
+
+    private suspend fun userName(db: AppDatabase, uid: String): String? {
+        return db.useReaderConnection { transactor ->
+            transactor.usePrepared("SELECT name FROM User WHERE uid = ?") { statement ->
+                statement.bindText(1, uid)
+                if (statement.step()) statement.getText(0) else null
+            }
+        }
+    }
+
+    /** Writes the file with the production driver, as an installation still at version 1 would have it. */
+    private suspend fun createDatabaseAtVersion1(databaseName: String, password: String?) {
+        val databaseFile = context.getDatabasePath(databaseName)
+        databaseFile.parentFile?.mkdirs()
+
+        SqliteDriverFactoryImpl().create(password).open(databaseFile.absolutePath).use { connection ->
+            ALL_MIGRATIONS.first { it.endVersion == 1 }.migrate(connection)
+            connection.execSQL("PRAGMA user_version = 1;")
+            connection.execSQL("INSERT INTO User (uid, name) VALUES ('$V1_USER_UID', '$V1_USER_NAME');")
+        }
+    }
+
+    private fun openWithDatabaseManager(databaseName: String, password: String?): AppDatabase {
+        val databaseManager = RoomDatabaseManager(
+            RoomDatabaseAdapter(KoinStoreRegistry()),
+            context,
+            DatabaseEncryptionPasswordManager.create(InMemorySecureStore()),
+            SqliteDriverFactoryImpl(),
+            AndroidPlatformDirectories(context),
+            FileSystem.SYSTEM,
+        )
+        val databaseAdapter = if (password == null) {
+            databaseManager.createOrOpenUnencryptedDatabase(databaseName)
+        } else {
+            databaseManager.createOrOpenEncryptedDatabase(databaseName, password)
+        }
+        return databaseAdapter.getCurrentDatabase()
+    }
+
+    private suspend fun assertRoomMigratesFromVersion1(databaseName: String, password: String?) {
+        createDatabaseAtVersion1(databaseName, password)
+
+        val database = openWithDatabaseManager(databaseName, password)
+        try {
+            // The first connection runs every migration and Room's schema validation.
+            Assert.assertEquals("Version after Room migrates from 1", FINAL_DB_VERSION, userVersion(database))
+            Assert.assertEquals("Data written at version 1", V1_USER_NAME, userName(database, V1_USER_UID))
+        } finally {
+            database.close()
+        }
     }
 
     private suspend fun getRoomSchema(db: AppDatabase): List<SchemaRow> {
@@ -209,5 +274,15 @@ class DatabaseMigrationSchemaIntegrationShould {
                 newRow.sql,
             )
         }
+    }
+
+    @Test
+    fun room_migrates_plain_database_from_version_1_to_last() = runTest {
+        assertRoomMigratesFromVersion1(PLAIN_V1_DB_NAME, password = null)
+    }
+
+    @Test
+    fun room_migrates_encrypted_database_from_version_1_to_last() = runTest {
+        assertRoomMigratesFromVersion1(ENCRYPTED_V1_DB_NAME, ENCRYPTED_V1_DB_PASSWORD)
     }
 }

@@ -25,13 +25,13 @@
  *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
 package org.hisp.dhis.android.core.category.internal
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
 import org.hisp.dhis.android.core.arch.repositories.filters.internal.BooleanFilterConnector
 import org.hisp.dhis.android.core.arch.repositories.`object`.ReadOnlyOneObjectRepositoryFinalImpl
-import org.hisp.dhis.android.core.category.Category
 import org.hisp.dhis.android.core.category.CategoryCombo
 import org.hisp.dhis.android.core.category.CategoryComboCollectionRepository
 import org.hisp.dhis.android.core.category.CategoryOptionCombo
@@ -53,11 +53,9 @@ class DefaultCategoryComboManagerShould {
 
     private val comboUid = "defaultComboUid"
     private val optionComboUid = "defaultOptionComboUid"
-    private val categoryUid = "defaultCategoryUid"
 
     private val categoryCombo: CategoryCombo = mock()
     private val categoryOptionCombo: CategoryOptionCombo = mock()
-    private val category: Category = mock()
 
     private lateinit var manager: DefaultCategoryComboManager
 
@@ -65,12 +63,9 @@ class DefaultCategoryComboManagerShould {
     fun setUp() {
         whenever(categoryCombo.uid()).doReturn(comboUid)
         whenever(categoryOptionCombo.uid()).doReturn(optionComboUid)
-        whenever(category.uid()).doReturn(categoryUid)
         whenever(categoryCombo.categoryOptionCombos()).doReturn(listOf(categoryOptionCombo))
-        whenever(categoryCombo.categories()).doReturn(listOf(category))
         whenever(categoryComboCollectionRepository.byIsDefault()).doReturn(filterConnector)
         whenever(filterConnector.eq(true)).doReturn(categoryComboCollectionRepository)
-        whenever(categoryComboCollectionRepository.withCategories()).doReturn(categoryComboCollectionRepository)
         whenever(categoryComboCollectionRepository.withCategoryOptionCombos())
             .doReturn(categoryComboCollectionRepository)
         whenever(categoryComboCollectionRepository.one()).doReturn(categoryComboRepository)
@@ -86,7 +81,7 @@ class DefaultCategoryComboManagerShould {
     fun return_cached_value_when_available() = runTest {
         manager.setDefaults(categoryCombo)
 
-        val result = manager.defaultCategoryComboUid
+        val result = manager.suspendGetDefaultCategoryComboUid()
 
         assertThat(result).isEqualTo(comboUid)
         verify(categoryComboRepository, never()).suspendGet()
@@ -97,9 +92,8 @@ class DefaultCategoryComboManagerShould {
     fun return_all_cached_values_when_available() = runTest {
         manager.setDefaults(categoryCombo)
 
-        assertThat(manager.defaultCategoryComboUid).isEqualTo(comboUid)
-        assertThat(manager.defaultCategoryOptionComboUid).isEqualTo(optionComboUid)
-        assertThat(manager.defaultCategoryUid).isEqualTo(categoryUid)
+        assertThat(manager.suspendGetDefaultCategoryComboUid()).isEqualTo(comboUid)
+        assertThat(manager.suspendGetDefaultCategoryOptionComboUid()).isEqualTo(optionComboUid)
 
         verify(categoryComboRepository, never()).suspendGet()
         verifyNoMoreInteractions(networkHandler)
@@ -107,23 +101,37 @@ class DefaultCategoryComboManagerShould {
 
     @Test
     fun query_database_when_cache_is_empty() = runTest {
-        categoryComboRepository.stub { onBlocking { suspendGet() } doReturn categoryCombo }
-
-        val result = manager.defaultCategoryComboUid
+        val result = manager.suspendGetDefaultCategoryComboUid()
 
         assertThat(result).isEqualTo(comboUid)
         verify(categoryComboRepository).suspendGet()
         verifyNoMoreInteractions(networkHandler)
     }
 
+    /** Cold start without a metadata sync: the default comes from the database, never from the server. */
+    @Test
+    fun query_database_for_category_option_combo_when_cache_is_empty() = runTest {
+        val result = manager.suspendGetDefaultCategoryOptionComboUid()
+
+        assertThat(result).isEqualTo(optionComboUid)
+        verify(categoryComboRepository).suspendGet()
+        verifyNoMoreInteractions(networkHandler)
+    }
+
+    @Test
+    fun query_database_only_once() = runTest {
+        manager.suspendGetDefaultCategoryComboUid()
+        manager.suspendGetDefaultCategoryOptionComboUid()
+
+        verify(categoryComboRepository).suspendGet()
+    }
+
     @Test
     fun return_null_when_not_in_database() = runTest {
         categoryComboRepository.stub { onBlocking { suspendGet() } doReturn null }
 
-        val result = manager.defaultCategoryComboUid
-
-        assertThat(result).isNull()
-        verify(categoryComboRepository).suspendGet()
+        assertThat(manager.suspendGetDefaultCategoryComboUid()).isNull()
+        assertThat(manager.suspendGetDefaultCategoryOptionComboUid()).isNull()
         verifyNoMoreInteractions(networkHandler)
     }
 
@@ -133,80 +141,42 @@ class DefaultCategoryComboManagerShould {
 
         manager.fetchDefaults()
 
-        assertThat(manager.defaultCategoryComboUid).isEqualTo(comboUid)
+        assertThat(manager.suspendGetDefaultCategoryComboUid()).isEqualTo(comboUid)
         verify(networkHandler).getDefaultCategoryCombo()
-    }
-
-    @Test
-    fun set_defaults_extracts_all_uids_correctly() {
-        manager.setDefaults(categoryCombo)
-
-        assertThat(manager.defaultCategoryComboUid).isEqualTo(comboUid)
-        assertThat(manager.defaultCategoryOptionComboUid).isEqualTo(optionComboUid)
-        assertThat(manager.defaultCategoryUid).isEqualTo(categoryUid)
+        verify(categoryComboRepository, never()).suspendGet()
     }
 
     @Test
     fun clear_cache_clears_all_values() = runTest {
         manager.setDefaults(categoryCombo)
 
-        assertThat(manager.defaultCategoryComboUid).isEqualTo(comboUid)
+        assertThat(manager.suspendGetDefaultCategoryComboUid()).isEqualTo(comboUid)
 
         manager.clearCache()
 
         categoryComboRepository.stub { onBlocking { suspendGet() } doReturn null }
 
-        val result = manager.defaultCategoryComboUid
-
-        assertThat(result).isNull()
+        assertThat(manager.suspendGetDefaultCategoryComboUid()).isNull()
         verify(categoryComboRepository).suspendGet()
     }
 
     @Test
-    fun handle_null_category_option_combos() {
+    fun handle_null_category_option_combos() = runTest {
         whenever(categoryCombo.categoryOptionCombos()).doReturn(null)
-        whenever(categoryCombo.categories()).doReturn(listOf(category))
 
         manager.setDefaults(categoryCombo)
 
-        assertThat(manager.defaultCategoryComboUid).isEqualTo(comboUid)
-        assertThat(manager.defaultCategoryOptionComboUid).isNull()
-        assertThat(manager.defaultCategoryUid).isEqualTo(categoryUid)
+        assertThat(manager.suspendGetDefaultCategoryComboUid()).isEqualTo(comboUid)
+        assertThat(manager.suspendGetDefaultCategoryOptionComboUid()).isNull()
     }
 
     @Test
-    fun handle_null_categories() {
-        whenever(categoryCombo.categoryOptionCombos()).doReturn(listOf(categoryOptionCombo))
-        whenever(categoryCombo.categories()).doReturn(null)
-
-        manager.setDefaults(categoryCombo)
-
-        assertThat(manager.defaultCategoryComboUid).isEqualTo(comboUid)
-        assertThat(manager.defaultCategoryOptionComboUid).isEqualTo(optionComboUid)
-        assertThat(manager.defaultCategoryUid).isNull()
-    }
-
-    @Test
-    fun handle_empty_category_option_combos() {
+    fun handle_empty_category_option_combos() = runTest {
         whenever(categoryCombo.categoryOptionCombos()).doReturn(emptyList())
-        whenever(categoryCombo.categories()).doReturn(listOf(category))
 
         manager.setDefaults(categoryCombo)
 
-        assertThat(manager.defaultCategoryComboUid).isEqualTo(comboUid)
-        assertThat(manager.defaultCategoryOptionComboUid).isNull()
-        assertThat(manager.defaultCategoryUid).isEqualTo(categoryUid)
-    }
-
-    @Test
-    fun handle_empty_categories() {
-        whenever(categoryCombo.categoryOptionCombos()).doReturn(listOf(categoryOptionCombo))
-        whenever(categoryCombo.categories()).doReturn(emptyList())
-
-        manager.setDefaults(categoryCombo)
-
-        assertThat(manager.defaultCategoryComboUid).isEqualTo(comboUid)
-        assertThat(manager.defaultCategoryOptionComboUid).isEqualTo(optionComboUid)
-        assertThat(manager.defaultCategoryUid).isNull()
+        assertThat(manager.suspendGetDefaultCategoryComboUid()).isEqualTo(comboUid)
+        assertThat(manager.suspendGetDefaultCategoryOptionComboUid()).isNull()
     }
 }

@@ -28,9 +28,11 @@
 package org.hisp.dhis.android.testapp.enrollment
 
 import com.google.common.truth.Truth.assertThat
+import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext.koin
 import org.hisp.dhis.android.core.arch.helpers.DateTimezoneConverter.convertServerToClient
 import org.hisp.dhis.android.core.arch.helpers.DateTimezoneConverter.convertServerToClientAsString
 import org.hisp.dhis.android.core.arch.repositories.scope.RepositoryScope
+import org.hisp.dhis.android.core.category.internal.DefaultCategoryComboManager
 import org.hisp.dhis.android.core.common.FeatureType
 import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.enrollment.EnrollmentCreateProjection
@@ -307,5 +309,19 @@ class EnrollmentCollectionRepositoryMockIntegrationShould : BaseMockIntegrationT
         assertThat(enrollment!!.uid()).isEqualTo(enrolmentUid)
 
         d2.enrollmentModule().enrollments().uid(enrolmentUid).blockingDelete()
+    }
+
+    /** Cold start without a metadata sync: the default attribute option combo is read from the database. */
+    @Test
+    fun add_enrollment_with_the_default_attribute_option_combo_read_from_database() {
+        koin.get<DefaultCategoryComboManager>().clearCache()
+
+        val enrollmentUid = d2.enrollmentModule().enrollments()
+            .blockingAdd(EnrollmentCreateProjection.create("DiszpKrYNg8", "lxAQ7Zs9VYR", "nWrB0TfWlvh"))
+
+        val enrollment = d2.enrollmentModule().enrollments().uid(enrollmentUid).blockingGet()
+        assertThat(enrollment!!.attributeOptionCombo()).isEqualTo("bRowv6yZOF2")
+
+        d2.enrollmentModule().enrollments().uid(enrollmentUid).blockingDelete()
     }
 }

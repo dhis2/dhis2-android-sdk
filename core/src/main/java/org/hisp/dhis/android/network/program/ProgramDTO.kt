@@ -116,7 +116,7 @@ internal data class ProgramDTO(
     val categoryMappings: List<CategoryMappingDTO>?,
 ) : BaseNameableObjectDTO {
     @Suppress("ComplexMethod")
-    fun toDomain(): Program {
+    fun toDomain(defaultCategoryComboUid: String?): Program {
         return Program.builder().apply {
             applyBaseNameableFields(this@ProgramDTO)
             style?.let { style(it.toDomain()) }
@@ -136,7 +136,7 @@ internal data class ProgramDTO(
             programTrackedEntityAttributes(programTrackedEntityAttributes?.map { it.toDomain() })
             relatedProgram(relatedProgram?.toDomain())
             trackedEntityType(trackedEntityType?.let { TrackedEntityType.builder().uid(it.id).build() })
-            categoryCombo(categoryCombo.toDomain())
+            categoryCombo(categoryCombo.toDomain(defaultCategoryComboUid))
             access?.let { access(it.toDomain()) }
             programRuleVariables(programRuleVariables?.map { it.toDomain() })
             expiryDays(expiryDays)
@@ -160,7 +160,7 @@ internal data class ProgramDTO(
             displayEventLabel(displayEventLabel ?: eventLabel)
             displayEventsLabel(displayEventsLabel)
             attributeValues?.let { attributeValues(it.map { it.toDomain() }) }
-            enrollmentCategoryCombo(enrollmentCategoryCombo.toDomain())
+            enrollmentCategoryCombo(enrollmentCategoryCombo.toDomain(defaultCategoryComboUid))
             categoryMappings(categoryMappings?.map { it.toDomain(id) })
         }.build()
     }

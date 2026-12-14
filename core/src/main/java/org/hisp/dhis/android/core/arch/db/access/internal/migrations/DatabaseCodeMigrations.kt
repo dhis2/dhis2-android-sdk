@@ -28,7 +28,11 @@
 
 package org.hisp.dhis.android.core.arch.db.access.internal.migrations
 
-import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
+import androidx.room3.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteException
+import org.hisp.dhis.android.core.arch.helpers.internal.D2Logger
+import org.hisp.dhis.android.persistence.db.migrations.RoomGeneratedMigrations.ALL_MIGRATIONS
 
 /**
  * Code migrations are executed at the same time than sql migrations. It means that the expected structure of the
@@ -37,10 +41,53 @@ import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
  * For this reason, code migrations should not include any dependency to the actual code (TableInfo, Model clases,...)
  * but just pure sql statements.
  */
-internal class DatabaseCodeMigrations(databaseAdapter: DatabaseAdapter) {
+internal object DatabaseCodeMigrations {
+
+    private const val TAG = "DatabaseCodeMigrations"
 
     @Suppress("MagicNumber")
-    val map: Map<Int, DatabaseCodeMigration> = mapOf(
-        133 to DatabaseCodeMigration133(databaseAdapter),
+    private val map: Map<Int, DatabaseCodeMigration> = mapOf(
+        133 to DatabaseCodeMigration133,
     )
+
+    /** 98 adds a column that databases created from the version 97 snapshot already have (ANDROSDK-1139). */
+    @Suppress("MagicNumber")
+    private val sqlMigrationsAcceptingErrors = setOf(98)
+
+    /** Every sql migration, followed by the code migration of the same version when there is one. */
+    val allMigrations: List<Migration> = ALL_MIGRATIONS.map { withCodeMigration(acceptingErrors(it)) }
+
+    private fun acceptingErrors(sqlMigration: Migration): Migration {
+        return if (sqlMigration.endVersion in sqlMigrationsAcceptingErrors) {
+            ErrorAcceptingMigration(sqlMigration)
+        } else {
+            sqlMigration
+        }
+    }
+
+    private fun withCodeMigration(sqlMigration: Migration): Migration {
+        return map[sqlMigration.endVersion]?.let { SqlAndCodeMigration(sqlMigration, it) } ?: sqlMigration
+    }
+
+    private class ErrorAcceptingMigration(
+        private val sqlMigration: Migration,
+    ) : Migration(sqlMigration.startVersion, sqlMigration.endVersion) {
+        override suspend fun migrate(connection: SQLiteConnection) {
+            try {
+                sqlMigration.migrate(connection)
+            } catch (e: SQLiteException) {
+                D2Logger.w(TAG, "Ignored error in migration to version $endVersion", e)
+            }
+        }
+    }
+
+    private class SqlAndCodeMigration(
+        private val sqlMigration: Migration,
+        private val codeMigration: DatabaseCodeMigration,
+    ) : Migration(sqlMigration.startVersion, sqlMigration.endVersion) {
+        override suspend fun migrate(connection: SQLiteConnection) {
+            sqlMigration.migrate(connection)
+            codeMigration.migrate(connection)
+        }
+    }
 }

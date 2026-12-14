@@ -32,6 +32,7 @@ import junit.framework.Assert.fail
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext.koin
+import org.hisp.dhis.android.core.category.internal.DefaultCategoryComboManager
 import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.enrollment.Enrollment
 import org.hisp.dhis.android.core.enrollment.internal.EnrollmentStore
@@ -219,7 +220,7 @@ abstract class TrackedEntityInstanceCallBaseMockIntegrationShould : BaseMockInte
     }
 
     private fun verifyDownloadedTrackedEntityInstanceSingle(file: String, teiUid: String) = runTest {
-        val parsed = parseTrackedEntityInstance(file)
+        val parsed = parseTrackedEntityInstance(file, defaultCategoryOptionComboUid())
         val expectedEnrollmentResponse = removeDeletedData(parsed)
         val downloadedTei = getDownloadedTei(teiUid)
 
@@ -231,7 +232,7 @@ abstract class TrackedEntityInstanceCallBaseMockIntegrationShould : BaseMockInte
 
     @Throws(IOException::class)
     private fun verifyDownloadedTrackedEntityInstance(file: String, teiUid: String) = runTest {
-        val parsed = parseTrackedEntityInstance(file)
+        val parsed = parseTrackedEntityInstance(file, defaultCategoryOptionComboUid())
         val expectedEnrollmentResponse = removeDeletedData(parsed)
         val downloadedTei = getDownloadedTei(teiUid)
 
@@ -325,5 +326,9 @@ abstract class TrackedEntityInstanceCallBaseMockIntegrationShould : BaseMockInte
         return trackedEntityInstance?.enrollments.orEmpty()
     }
 
-    abstract fun parseTrackedEntityInstance(file: String): TrackedEntityInstance
+    private suspend fun defaultCategoryOptionComboUid(): String? {
+        return koin.get<DefaultCategoryComboManager>().suspendGetDefaultCategoryOptionComboUid()
+    }
+
+    abstract fun parseTrackedEntityInstance(file: String, defaultCategoryOptionComboUid: String?): TrackedEntityInstance
 }

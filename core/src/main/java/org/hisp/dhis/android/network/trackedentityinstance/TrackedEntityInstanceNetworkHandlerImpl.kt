@@ -33,6 +33,7 @@ import org.hisp.dhis.android.core.arch.api.HttpServiceClient
 import org.hisp.dhis.android.core.arch.api.executors.internal.CoroutineAPICallExecutor
 import org.hisp.dhis.android.core.arch.api.payload.internal.Payload
 import org.hisp.dhis.android.core.arch.helpers.Result
+import org.hisp.dhis.android.core.category.internal.DefaultCategoryComboManager
 import org.hisp.dhis.android.core.event.EventStatus
 import org.hisp.dhis.android.core.imports.internal.TEIWebResponse
 import org.hisp.dhis.android.core.maintenance.D2Error
@@ -57,6 +58,7 @@ internal class TrackedEntityInstanceNetworkHandlerImpl(
     httpClient: HttpServiceClient,
     private val dhisVersionManager: DHISVersionManager,
     private val coroutineAPICallExecutor: CoroutineAPICallExecutor,
+    private val defaultCategoryComboManager: DefaultCategoryComboManager,
 ) : TrackedEntityInstanceNetworkHandler {
     private val service = TrackedEntityInstanceService(httpClient)
 
@@ -81,10 +83,12 @@ internal class TrackedEntityInstanceNetworkHandlerImpl(
             includeAllAttributes = true,
             includeDeleted = true,
         )
-        return payload.mapItems { it.toDomain() }
+        val defaultCategoryOptionComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryOptionComboUid()
+        return payload.mapItems { it.toDomain(defaultCategoryOptionComboUid) }
     }
 
     override suspend fun getTrackedEntityInstance(uid: String, query: TrackerAPIQuery): TrackedEntityInstance {
+        val defaultCategoryOptionComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryOptionComboUid()
         return service.getSingleTrackedEntityInstance(
             trackedEntityInstanceUid = uid,
             orgUnitMode = query.commonParams.ouMode.name,
@@ -93,7 +97,7 @@ internal class TrackedEntityInstanceNetworkHandlerImpl(
             programStartDate = query.getProgramStartDate(),
             includeAllAttributes = true,
             includeDeleted = true,
-        ).toDomain()
+        ).toDomain(defaultCategoryOptionComboUid)
     }
 
     override suspend fun getTrackedEntityInstances(query: TrackerAPIQuery): Payload<TrackedEntityInstance> {
@@ -112,7 +116,8 @@ internal class TrackedEntityInstanceNetworkHandlerImpl(
             includeAllAttributes = true,
             includeDeleted = true,
         )
-        return payload.mapItems { it.toDomain() }
+        val defaultCategoryOptionComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryOptionComboUid()
+        return payload.mapItems { it.toDomain(defaultCategoryOptionComboUid) }
     }
 
     override suspend fun getTrackedEntityQuery(query: TrackedEntityInstanceQueryOnline): List<TrackedEntityInstance> {

@@ -55,8 +55,8 @@ internal class ProgramIndicatorNetworkHandlerImpl(
             uids = null,
             false,
         )
-        defaultCategoryComboManager.loadDefaults()
-        return apiPayload.mapItems(ProgramIndicatorDTO::toDomain)
+        val defaultCategoryComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryComboUid()
+        return apiPayload.mapItems { it.toDomain(defaultCategoryComboUid) }
     }
 
     override suspend fun getProgramIndicatorsByUid(uids: Set<String>): Payload<ProgramIndicator> {
@@ -66,7 +66,7 @@ internal class ProgramIndicatorNetworkHandlerImpl(
             uids = Filter.uidIn(uids),
             false,
         )
-        defaultCategoryComboManager.loadDefaults()
-        return apiPayload.mapItems(ProgramIndicatorDTO::toDomain)
+        val defaultCategoryComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryComboUid()
+        return apiPayload.mapItems { it.toDomain(defaultCategoryComboUid) }
     }
 }

@@ -90,7 +90,7 @@ internal data class ProgramStageDTO(
     val displayEventsLabel: String?,
     val attributeValues: List<AttributeValueDTO>? = emptyList(),
 ) : BaseIdentifiableObjectDTO {
-    fun toDomain(): ProgramStage {
+    fun toDomain(defaultCategoryComboUid: String?): ProgramStage {
         return ProgramStage.builder().apply {
             applyBaseIdentifiableFields(this@ProgramStageDTO)
             style?.let { style(style.toDomain()) }
@@ -116,7 +116,9 @@ internal data class ProgramStageDTO(
             enableUserAssignment?.let { enableUserAssignment(it) }
             programStageSections(programStageSections?.map { it.toDomain(id) })
             programStageDataElements(
-                programStageDataElements?.mapIndexed { index, dataElement -> dataElement.toDomain(index) },
+                programStageDataElements?.mapIndexed { index, dataElement ->
+                    dataElement.toDomain(index, defaultCategoryComboUid)
+                },
             )
             periodType(periodType?.let { PeriodType.valueOf(it) })
             program(program?.toDomain())

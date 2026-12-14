@@ -42,7 +42,7 @@ internal class EnrollmentShould : CoreObjectShould<EnrollmentDTO>(
     @Test
     override fun map_from_json_string() {
         val enrollmentDTO = deserialize()
-        val enrollment = enrollmentDTO.toDomain()
+        val enrollment = enrollmentDTO.toDomain(defaultCategoryOptionComboUid)
 
         assertThat(enrollment.created()).isEqualTo("2015-03-28T12:27:50.740".toJavaDate())
         assertThat(enrollment.lastUpdated()).isEqualTo("2015-03-28T12:27:50.748".toJavaDate())

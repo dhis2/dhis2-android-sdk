@@ -67,7 +67,7 @@ internal data class DataElementDTO(
     val attributeValues: List<AttributeValueDTO>?,
     val style: ObjectWithStyleDTO?,
 ) : BaseNameableObjectDTO {
-    fun toDomain(): DataElement {
+    fun toDomain(defaultCategoryComboUid: String?): DataElement {
         return DataElement.builder().apply {
             applyBaseNameableFields(this@DataElementDTO)
             valueType?.let { valueType(ValueType.valueOf(it)) }
@@ -77,7 +77,7 @@ internal data class DataElementDTO(
             domainType(domainType)
             displayFormName(displayFormName)
             optionSet(optionSet?.toDomain())
-            categoryCombo(categoryCombo.toDomain())
+            categoryCombo(categoryCombo.toDomain(defaultCategoryComboUid))
             legendSets(legendSets?.map { it.toDomain() })
             fieldMask(fieldMask)
             attributeValues(attributeValues?.map { it.toDomain() })

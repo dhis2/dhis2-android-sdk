@@ -51,7 +51,7 @@ internal class DataElementNetworkHandlerImpl(
             accessFilter,
             false,
         )
-        defaultCategoryComboManager.loadDefaults()
-        return apiPayload.mapItems(DataElementDTO::toDomain)
+        val defaultCategoryComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryComboUid()
+        return apiPayload.mapItems { it.toDomain(defaultCategoryComboUid) }
     }
 }

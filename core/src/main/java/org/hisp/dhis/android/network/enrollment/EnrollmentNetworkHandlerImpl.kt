@@ -29,6 +29,7 @@
 package org.hisp.dhis.android.network.enrollment
 
 import org.hisp.dhis.android.core.arch.api.HttpServiceClient
+import org.hisp.dhis.android.core.category.internal.DefaultCategoryComboManager
 import org.hisp.dhis.android.core.enrollment.Enrollment
 import org.hisp.dhis.android.core.enrollment.internal.EnrollmentNetworkHandler
 import org.hisp.dhis.android.core.relationship.internal.RelationshipItemRelative
@@ -37,11 +38,12 @@ import org.koin.core.annotation.Singleton
 @Singleton
 internal class EnrollmentNetworkHandlerImpl(
     httpClient: HttpServiceClient,
+    private val defaultCategoryComboManager: DefaultCategoryComboManager,
 ) : EnrollmentNetworkHandler {
     private val service = EnrollmentService(httpClient)
 
     override suspend fun getRelationshipEntityCall(item: RelationshipItemRelative): Enrollment {
         val enrollmentDTO = service.getEnrollmentSingle(enrollmentUid = item.itemUid)
-        return enrollmentDTO.toDomain()
+        return enrollmentDTO.toDomain(defaultCategoryComboManager.suspendGetDefaultCategoryOptionComboUid())
     }
 }

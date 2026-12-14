@@ -53,7 +53,7 @@ internal class ProgramNetworkHandlerImpl(
             accessFilter,
             false,
         )
-        defaultCategoryComboManager.loadDefaults()
-        return apiPayload.mapItems(ProgramDTO::toDomain)
+        val defaultCategoryComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryComboUid()
+        return apiPayload.mapItems { it.toDomain(defaultCategoryComboUid) }
     }
 }

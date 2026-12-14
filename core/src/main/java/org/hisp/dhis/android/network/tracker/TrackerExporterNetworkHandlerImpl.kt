@@ -30,6 +30,7 @@ package org.hisp.dhis.android.network.tracker
 
 import org.hisp.dhis.android.core.arch.api.HttpServiceClient
 import org.hisp.dhis.android.core.arch.api.payload.internal.Payload
+import org.hisp.dhis.android.core.category.internal.DefaultCategoryComboManager
 import org.hisp.dhis.android.core.enrollment.Enrollment
 import org.hisp.dhis.android.core.event.Event
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnitMode
@@ -51,6 +52,7 @@ import org.koin.core.annotation.Singleton
 internal class TrackerExporterNetworkHandlerImpl(
     httpServiceClient: HttpServiceClient,
     private val parameterManager: TrackerExporterParameterManager,
+    private val defaultCategoryComboManager: DefaultCategoryComboManager,
 ) : TrackerExporterNetworkHandler {
     private val service = TrackerExporterService(httpServiceClient)
 
@@ -74,7 +76,8 @@ internal class TrackerExporterNetworkHandlerImpl(
             lastUpdatedStartDate = query.lastUpdatedStr,
             includeDeleted = true,
         )
-        return apiPayload.mapItems(NewTrackedEntityDTO::toDomain)
+        val defaultCategoryOptionComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryOptionComboUid()
+        return apiPayload.mapItems { it.toDomain(defaultCategoryOptionComboUid) }
     }
 
     override suspend fun getTrackedEntityEntityCall(
@@ -92,7 +95,7 @@ internal class TrackerExporterNetworkHandlerImpl(
             programStartDate = programStartDate,
             includeDeleted = true,
         )
-        return apiDto.toDomain()
+        return apiDto.toDomain(defaultCategoryComboManager.suspendGetDefaultCategoryOptionComboUid())
     }
 
     override suspend fun getTrackedEntityRelationshipEntityCall(
@@ -108,7 +111,8 @@ internal class TrackerExporterNetworkHandlerImpl(
             programStartDate = null,
             includeDeleted = true,
         )
-        return PayloadJson(listOf(apiPayload.toDomain()))
+        val defaultCategoryOptionComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryOptionComboUid()
+        return PayloadJson(listOf(apiPayload.toDomain(defaultCategoryOptionComboUid)))
     }
 
     override suspend fun getEventQueryCall(
@@ -183,14 +187,15 @@ internal class TrackerExporterNetworkHandlerImpl(
             page = query.page.takeIf { query.paging },
             pageSize = query.pageSize.takeIf { query.paging },
         )
-        return apiPayload.mapItems(NewTrackedEntityDTO::toDomain)
+        val defaultCategoryOptionComboUid = defaultCategoryComboManager.suspendGetDefaultCategoryOptionComboUid()
+        return apiPayload.mapItems { it.toDomain(defaultCategoryOptionComboUid) }
     }
 
     override suspend fun getEnrollmentRelationshipEntityCall(item: RelationshipItemRelative): Enrollment {
         val apiPayload = service.getEnrollmentSingle(
             enrollmentUid = item.itemUid,
         )
-        return apiPayload.toDomain()
+        return apiPayload.toDomain(defaultCategoryComboManager.suspendGetDefaultCategoryOptionComboUid())
     }
 
     override suspend fun getEventCollectionCall(eventQuery: TrackerAPIQuery): Payload<Event> {

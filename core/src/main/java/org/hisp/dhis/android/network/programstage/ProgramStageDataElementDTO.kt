@@ -52,7 +52,7 @@ internal data class ProgramStageDataElementDTO(
     val programStage: ObjectWithUidDTO?,
     val renderType: ValueTypeRenderingDTO?,
 ) : BaseIdentifiableObjectDTO {
-    fun toDomain(sortOrder: Int): ProgramStageDataElement {
+    fun toDomain(sortOrder: Int, defaultCategoryComboUid: String?): ProgramStageDataElement {
         return ProgramStageDataElement.builder()
             .applyBaseIdentifiableFields(this)
             .displayInReports(displayInReports)
@@ -63,7 +63,7 @@ internal data class ProgramStageDataElementDTO(
             .dataElement(dataElement?.let { ObjectWithUidDTO(it.id).toDomain() })
             .programStage(programStage?.toDomain())
             .renderType(renderType?.toDomain())
-            .fullDataElement(dataElement?.toDomain())
+            .fullDataElement(dataElement?.toDomain(defaultCategoryComboUid))
             .build()
     }
 }

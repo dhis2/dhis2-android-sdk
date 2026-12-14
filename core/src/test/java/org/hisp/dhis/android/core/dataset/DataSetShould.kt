@@ -46,7 +46,7 @@ internal class DataSetShould : CoreObjectShould<DataSetDTO>("dataset/data_set.js
     @Test
     override fun map_from_json_string() {
         val dataSetDTO = deserialize()
-        val dataSet = dataSetDTO.toDomain()
+        val dataSet = dataSetDTO.toDomain(defaultCategoryComboUid)
 
         assertThat(dataSet.code()).isEqualTo("DS_394131")
         assertThat(dataSet.lastUpdated()).isEqualTo(
@@ -99,7 +99,7 @@ internal class DataSetShould : CoreObjectShould<DataSetDTO>("dataset/data_set.js
 
     @Test
     fun map_custom_form_from_json_string() {
-        val dataSet = deserialize().toDomain()
+        val dataSet = deserialize().toDomain(defaultCategoryComboUid)
 
         assertThat(dataSet.formType()).isEqualTo(FormType.CUSTOM)
         assertThat(dataSet.dataEntryForm()).isEqualTo(ObjectWithUid.create("DiszpKrYNg8"))

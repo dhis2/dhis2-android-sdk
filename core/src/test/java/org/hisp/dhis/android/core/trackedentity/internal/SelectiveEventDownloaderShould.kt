@@ -46,7 +46,6 @@ import org.hisp.dhis.android.core.program.ProgramStage
 import org.hisp.dhis.android.core.program.internal.ProgramStageStore
 import org.hisp.dhis.android.core.relationship.internal.RelationshipItemRelatives
 import org.hisp.dhis.android.core.relationship.internal.RelationshipManager
-import org.hisp.dhis.android.core.relationship.internal.RelationshipManager
 import org.hisp.dhis.android.core.settings.DownloadPeriod
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstance
 import org.hisp.dhis.android.core.tracker.TrackerPostParentCallHelper
@@ -116,9 +115,9 @@ class SelectiveEventDownloaderShould {
             CoroutineAPICallExecutorMock(),
             persistenceCallFactory,
             eventHandler,
+            relationshipManager,
             trackedEntityInstanceHandler,
             enrollmentHandler,
-            relationshipManager,
         )
     }
 
@@ -365,7 +364,7 @@ class SelectiveEventDownloaderShould {
     @Test
     fun skip_the_events_of_the_tracked_entities_and_enrollments_that_the_handlers_skip() = runTest {
         givenLocalEvents()
-        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        whenever(networkHandler.getEventsByUids(any(), any(), any())).doReturn(emptyList())
         val skippedTei = tei(enrollment("ofSkippedTei", event("a", lastUpdated = newDate)))
         val tei = tei(
             enrollment("skipped", event("b", lastUpdated = newDate)),
@@ -378,7 +377,7 @@ class SelectiveEventDownloaderShould {
 
         downloader.persist(listOf(skippedTei, tei), params(), relatives, query(TrackerEventsMode.INDEX))
 
-        verify(networkHandler).getEventsByUids(PROGRAM, listOf("c"))
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("c"), false)
     }
 
     @Test

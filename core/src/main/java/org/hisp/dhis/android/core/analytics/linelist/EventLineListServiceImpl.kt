@@ -157,6 +157,7 @@ internal class EventLineListServiceImpl(
             .byProgramStageUid().eq(params.programStage)
             .orderByTimeline(RepositoryScope.OrderByDirection.ASC)
             .byDeleted().isFalse
+            .bySyncState().notIn(State.PARTIAL)
 
         if (params.trackedEntityInstance != null) {
             repoBuilder = repoBuilder.byTrackedEntityInstanceUids(listOf(params.trackedEntityInstance))
@@ -166,7 +167,7 @@ internal class EventLineListServiceImpl(
             repoBuilder = repoBuilder.byOrganisationUnitUid().`in`(it)
         }
 
-        val events = if (params.eventDates.isNullOrEmpty()) {
+        return if (params.eventDates.isNullOrEmpty()) {
             repoBuilder.suspendGet()
         } else {
             params.eventDates.flatMap { filter ->
@@ -180,7 +181,6 @@ internal class EventLineListServiceImpl(
                 innerBuilder.suspendGet()
             }
         }
-        return events.filter { it.syncState() != State.PARTIAL }
     }
 
     private suspend fun getMetadataMap(

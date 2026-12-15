@@ -242,6 +242,19 @@ class TrackedEntityInstanceQueryFactoryShould {
     }
 
     @Test
+    fun ignore_negative_event_counts_of_the_settings() = runTest {
+        val params = ProgramDataDownloadParams(program = p1)
+        val specific = ProgramSetting.builder().uid(p1).repeatableEventsDownload(-1).build()
+        val global = ProgramSetting.builder().repeatableEventsDownload(3).build()
+        whenever(programSettings.specificSettings()).thenReturn(mapOf(p1 to specific))
+        whenever(programSettings.globalSettings()).thenReturn(global)
+
+        val eventLimits = queryFactory.getQueries(params).single().commonParams.eventLimits
+
+        assertThat(eventLimits).containsExactly(p1, TrackerEventLimits(3, null))
+    }
+
+    @Test
     fun single_query_if_tei_provided_by_user() = runTest {
         val params = ProgramDataDownloadParams(
             uids = listOf("tei_uid"),

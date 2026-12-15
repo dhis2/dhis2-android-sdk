@@ -42,10 +42,14 @@ internal data class TrackerQueryCommonParams(
     val workingListsHash: Int? = null,
     val eventLimits: Map<String, TrackerEventLimits> = emptyMap(),
 ) {
+    /**
+     * Hash of the distinct limits, regardless of the programs: a program added to the bundle or downloaded alone keeps
+     * the last sync if its limits are the same.
+     */
     val eventLimitsHash: Int?
-        get() = eventLimits.takeIf { it.isNotEmpty() }
-            ?.toSortedMap()
-            ?.map { (program, limits) -> "$program=${limits.fingerprint()}" }
+        get() = eventLimits.values.takeIf { it.isNotEmpty() }
+            ?.map { it.fingerprint() }
+            ?.toSortedSet()
             ?.joinToString(",")
             ?.hashCode()
 }

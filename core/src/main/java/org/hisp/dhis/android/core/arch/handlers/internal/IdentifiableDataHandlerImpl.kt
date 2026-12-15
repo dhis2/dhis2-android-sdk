@@ -122,6 +122,14 @@ internal abstract class IdentifiableDataHandlerImpl<O>(
         afterCollectionHandled(transformedCollection, params)
     }
 
+    /**
+     * Objects of [oCollection] that [handleMany] stores with these [params]: unless overwriting, it skips the stored
+     * objects with local changes.
+     */
+    suspend fun handleable(oCollection: Collection<O>, params: IdentifiableDataHandlerParams): Collection<O> {
+        return beforeCollectionHandled(oCollection, params)
+    }
+
     private fun relationshipTransformer(): suspend (O) -> O {
         return { o: O ->
             val currentState = store.getSyncState(o.uid())

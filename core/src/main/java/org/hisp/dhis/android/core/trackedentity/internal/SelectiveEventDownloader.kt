@@ -34,6 +34,7 @@ import org.hisp.dhis.android.core.common.DataColumns
 import org.hisp.dhis.android.core.common.IdentifiableColumns
 import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.enrollment.Enrollment
+import org.hisp.dhis.android.core.enrollment.internal.EnrollmentHandler
 import org.hisp.dhis.android.core.enrollment.internal.EnrollmentStore
 import org.hisp.dhis.android.core.event.Event
 import org.hisp.dhis.android.core.event.EventStatus
@@ -74,6 +75,8 @@ internal class SelectiveEventDownloader(
     private val persistenceCallFactory: TrackedEntityInstancePersistenceCallFactory,
     private val eventHandler: EventHandler,
     private val relationshipManager: RelationshipManager,
+    private val trackedEntityInstanceHandler: TrackedEntityInstanceHandler,
+    private val enrollmentHandler: EnrollmentHandler,
 ) {
 
     suspend fun eventsMode(program: String?, eventLimits: TrackerEventLimits?): TrackerEventsMode {
@@ -110,25 +113,40 @@ internal class SelectiveEventDownloader(
         query: TrackerAPIQuery,
     ) {
         val program = requireNotNull(query.commonParams.program) { "Events are only downloaded apart by program" }
-        val enrollments = items
-            .flatMap { it.enrollments().orEmpty() }
-            .filter { it.program() == program && it.deleted() != true }
+        val childParams = IdentifiableDataHandlerParams(
+            hasAllAttributes = false,
+            overwrite = params.overwrite,
+            asRelationship = false,
+        )
+        // Before persisting, while the stored states still tell which ones have local changes
+        val enrollments = handleableEnrollments(items, program, params, childParams)
 
         // The index events are incomplete: they must never reach the EventHandler (it would delete the data values).
         // Without events, the enrollment handler does not run the event orphan cleaner either.
         persistenceCallFactory.persistTEIs(items.map { withoutEvents(it) }, params, relatives)
 
-        val eventParams = IdentifiableDataHandlerParams(
-            hasAllAttributes = false,
-            overwrite = params.overwrite,
-            asRelationship = false,
-        )
         if (query.eventsMode == TrackerEventsMode.NONE) {
-            downloadAllEvents(program, enrollments.map { it.uid() }, eventParams, relatives)
+            downloadAllEvents(program, enrollments.map { it.uid() }, childParams, relatives)
         } else {
-            downloadChangedEvents(program, enrollments, eventParams, relatives, query.eventLimits)
+            downloadChangedEvents(program, enrollments, childParams, relatives, query.eventLimits)
         }
         refreshMissingOrganisationUnits(enrollments.map { it.uid() })
+    }
+
+    /**
+     * Enrollments of the [program] that the handlers store: unless overwriting, those with local changes or of tracked
+     * entities with local changes are skipped, and so are their events.
+     */
+    private suspend fun handleableEnrollments(
+        items: List<TrackedEntityInstance>,
+        program: String,
+        params: IdentifiableDataHandlerParams,
+        enrollmentParams: IdentifiableDataHandlerParams,
+    ): List<Enrollment> {
+        val enrollments = trackedEntityInstanceHandler.handleable(items, params)
+            .flatMap { it.enrollments().orEmpty() }
+            .filter { it.program() == program && it.deleted() != true }
+        return enrollmentHandler.handleable(enrollments, enrollmentParams).toList()
     }
 
     /**

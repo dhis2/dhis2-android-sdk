@@ -35,6 +35,8 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.takeFrom
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpHeaders
+import io.ktor.http.URLBuilder
+import io.ktor.http.isSecure
 import io.ktor.http.takeFrom
 import org.hisp.dhis.android.core.arch.api.HttpServiceClient.Companion.IS_ABSOLUTE_URL_ATTRIBUTE_KEY
 
@@ -46,7 +48,7 @@ internal object ServerURLVersionRedirectionPlugin {
         on(Send) { request ->
             var call = proceed(request)
 
-            while (call.response.status.isRedirection() && redirects <= MAX_REDIRECTS) {
+            while (call.response.status.isRedirection() && redirects <= MAX_REDIRECTS && !isHttpsDowngrade(call)) {
                 redirects++
                 if (isInternal(request)) {
                     updateServerUrl(call.response)
@@ -60,6 +62,15 @@ internal object ServerURLVersionRedirectionPlugin {
 
     private fun isInternal(request: HttpRequestBuilder): Boolean {
         return !request.attributes.contains(IS_ABSOLUTE_URL_ATTRIBUTE_KEY)
+    }
+
+    /**
+     * A redirection from https to http is not followed, and the redirection response is returned instead.
+     */
+    private fun isHttpsDowngrade(call: HttpClientCall): Boolean {
+        val location = call.response.headers[HttpHeaders.Location] ?: return false
+        val target = URLBuilder(call.request.url).takeFrom(location)
+        return call.request.url.protocol.isSecure() && !target.protocol.isSecure()
     }
 
     private fun updateServerUrl(response: HttpResponse) {

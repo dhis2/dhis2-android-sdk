@@ -252,7 +252,7 @@ internal class TrackerQueryFactoryCommonHelper(
 
     /**
      * Event limits of the programs that have them. Each limit comes from the [params], else from the program setting,
-     * else from the global one.
+     * else from the global one. Negative counts are ignored.
      */
     fun getEventLimits(
         params: ProgramDataDownloadParams,
@@ -263,9 +263,11 @@ internal class TrackerQueryFactoryCommonHelper(
         return programs.associateWith { program ->
             val specific = programSettings?.specificSettings()?.get(program)
             TrackerEventLimits(
-                perProgramStage = params.repeatableEventsDownload
-                    ?: specific?.repeatableEventsDownload()
-                    ?: global?.repeatableEventsDownload(),
+                perProgramStage = listOfNotNull(
+                    params.repeatableEventsDownload,
+                    specific?.repeatableEventsDownload(),
+                    global?.repeatableEventsDownload(),
+                ).firstOrNull { it >= 0 },
                 period = params.repeatableEventDateDownload
                     ?: specific?.repeatableEventDateDownload()
                     ?: global?.repeatableEventDateDownload(),

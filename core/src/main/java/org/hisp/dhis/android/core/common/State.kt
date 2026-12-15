@@ -68,7 +68,8 @@ enum class State {
 
     /** Event outside the event limits of the program settings. It only has the stage, org unit, dates and status,
      * without data values, notes or relationships. It cannot be modified or uploaded; downloading it by uid
-     * completes it.
+     * completes it. Event indicators with data values and event line lists leave it out, but enrollment indicators
+     * and the stage repetitions of tracked entity line lists see it without values.
      */
     PARTIAL,
 

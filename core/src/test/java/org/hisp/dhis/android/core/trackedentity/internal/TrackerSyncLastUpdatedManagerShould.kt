@@ -167,6 +167,16 @@ class TrackerSyncLastUpdatedManagerShould {
         assertThat(teiManager.getLastUpdatedStr(createBundle(workingListsHash))).isNotNull()
     }
 
+    @Test
+    fun return_last_updated_when_only_the_programs_with_the_same_event_limits_change() = runTest {
+        val limits = TrackerEventLimits(5, null)
+        val stored = createBundle(workingListsHash, eventLimits = mapOf(program to limits, "other" to limits))
+        val teiManager = prepareTeiManager(createSync(workingListsHash, stored.commonParams.eventLimitsHash))
+
+        val bundle = createBundle(workingListsHash, eventLimits = mapOf(program to limits))
+        assertThat(teiManager.getLastUpdatedStr(bundle)).isNotNull()
+    }
+
     private suspend fun prepareTeiManager(sync: TrackedEntityInstanceSync): TrackedEntityInstanceLastUpdatedManager {
         whenever(teiStore.selectAll()).thenReturn(listOf(sync))
         return TrackedEntityInstanceLastUpdatedManager(teiStore).apply { prepare(null, params) }

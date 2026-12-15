@@ -33,6 +33,7 @@ import org.hisp.dhis.android.core.category.CategoryOptionCombo
 import org.hisp.dhis.android.core.common.AggregationType
 import org.hisp.dhis.android.core.common.FormType
 import org.hisp.dhis.android.core.common.ObjectWithUid
+import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.common.ValueType
 import org.hisp.dhis.android.core.data.user.UserSamples
 import org.hisp.dhis.android.core.dataelement.DataElement
@@ -184,6 +185,7 @@ object EventLineListSamples {
             .organisationUnit(organisationUnit1.uid())
             .attributeOptionCombo(categoryOptionCombo.uid())
             .deleted(false)
+            .syncState(State.SYNCED)
             .build()
     }
 
@@ -197,6 +199,7 @@ object EventLineListSamples {
             .organisationUnit(organisationUnit1.uid())
             .attributeOptionCombo(categoryOptionCombo.uid())
             .deleted(false)
+            .syncState(State.SYNCED)
             .build()
     }
 }

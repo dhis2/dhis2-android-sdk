@@ -35,6 +35,7 @@ import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
 import org.hisp.dhis.android.core.arch.handlers.internal.IdentifiableDataHandlerParams
 import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.enrollment.Enrollment
+import org.hisp.dhis.android.core.enrollment.internal.EnrollmentHandler
 import org.hisp.dhis.android.core.enrollment.internal.EnrollmentStore
 import org.hisp.dhis.android.core.event.Event
 import org.hisp.dhis.android.core.event.EventStatus
@@ -79,6 +80,8 @@ class SelectiveEventDownloaderShould {
     private val networkHandler: TrackerExporterNetworkHandler = mock()
     private val persistenceCallFactory: TrackedEntityInstancePersistenceCallFactory = mock()
     private val eventHandler: EventHandler = mock()
+    private val trackedEntityInstanceHandler: TrackedEntityInstanceHandler = mock()
+    private val enrollmentHandler: EnrollmentHandler = mock()
     private val relatives = RelationshipItemRelatives()
 
     private val oldDate = Date(1_000)
@@ -94,6 +97,10 @@ class SelectiveEventDownloaderShould {
         whenever(programStageStore.selectWhere(any<String>())).doReturn(
             listOf(stage(REPEATABLE, repeatable = true), stage(NON_REPEATABLE, repeatable = false)),
         )
+        whenever(trackedEntityInstanceHandler.handleable(any(), any())).thenAnswer {
+            it.getArgument<Collection<TrackedEntityInstance>>(0)
+        }
+        whenever(enrollmentHandler.handleable(any(), any())).thenAnswer { it.getArgument<Collection<Enrollment>>(0) }
         downloader = SelectiveEventDownloader(
             parentCallHelper,
             enrollmentStore,
@@ -104,6 +111,8 @@ class SelectiveEventDownloaderShould {
             CoroutineAPICallExecutorMock(),
             persistenceCallFactory,
             eventHandler,
+            trackedEntityInstanceHandler,
+            enrollmentHandler,
         )
     }
 
@@ -328,6 +337,25 @@ class SelectiveEventDownloaderShould {
 
         verify(networkHandler).getEventsByUids(PROGRAM, listOf("a", "b", "c"))
         verify(networkHandler, never()).getEventsOfEnrollments(any(), any(), any(), any())
+    }
+
+    @Test
+    fun skip_the_events_of_the_tracked_entities_and_enrollments_that_the_handlers_skip() = runTest {
+        givenLocalEvents()
+        whenever(networkHandler.getEventsByUids(any(), any())).doReturn(emptyList())
+        val skippedTei = tei(enrollment("ofSkippedTei", event("a", lastUpdated = newDate)))
+        val tei = tei(
+            enrollment("skipped", event("b", lastUpdated = newDate)),
+            enrollment("handled", event("c", lastUpdated = newDate)),
+        )
+        whenever(trackedEntityInstanceHandler.handleable(any(), any())).doReturn(listOf(tei))
+        whenever(enrollmentHandler.handleable(any(), any())).thenAnswer {
+            it.getArgument<Collection<Enrollment>>(0).filter { enrollment -> enrollment.uid() != "skipped" }
+        }
+
+        downloader.persist(listOf(skippedTei, tei), params(), relatives, query(TrackerEventsMode.INDEX))
+
+        verify(networkHandler).getEventsByUids(PROGRAM, listOf("c"))
     }
 
     @Test

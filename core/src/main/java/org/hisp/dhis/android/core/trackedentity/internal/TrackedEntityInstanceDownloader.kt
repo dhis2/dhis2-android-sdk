@@ -141,12 +141,17 @@ class TrackedEntityInstanceDownloader internal constructor(
 
     /**
      * Downloads with their data values only the [limit] most recent events of each repeatable program stage, instead
-     * of the number in the program settings. The rest are stored as partial events, unless they already have data.
+     * of the number in the program settings. The rest are stored as partial events, unless they already have data: with
+     * 0, all of them.
+     *
+     * @throws IllegalArgumentException if [limit] is negative
      */
-    fun limitRepeatableEvents(limit: Int): TrackedEntityInstanceDownloader =
-        connectorFactory.eqConnector<Int> { limit ->
+    fun limitRepeatableEvents(limit: Int): TrackedEntityInstanceDownloader {
+        require(limit >= 0) { "The limit of repeatable events cannot be negative: $limit" }
+        return connectorFactory.eqConnector<Int> { limit ->
             params.copy(repeatableEventsDownload = limit)
         }.eq(limit)
+    }
 
     /**
      * Like [limitRepeatableEvents], but for the events within the [period] instead of the one in the program settings.

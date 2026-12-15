@@ -59,4 +59,8 @@ interface DatabaseImportExport {
 
     @Throws(D2Error::class)
     suspend fun exportLoggedUserDatabaseToPath(): Path
+
+    companion object {
+        const val EXPORT_DIRECTORY = "sdk_export"
+    }
 }

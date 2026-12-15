@@ -45,5 +45,6 @@ d2.userModule().suspendLogIn("username", "password", "serverUrl")
 The export process encrypts the database using ZIP encryption, so the database file can't be read unless the right user credentials are provided. 
 
 Things to consider:
+- The exported file is written to the `DatabaseImportExport.EXPORT_DIRECTORY` folder (`sdk_export`) inside the app's files directory. To share it through a `FileProvider`, add only that folder to its paths: `<files-path name="export" path="sdk_export/" />`.
 - The exported file only contains the database, it does not contain file resources (images, icons, files,...).
 - The receiver device must run an **SDK version that is equal or higher** than the SDK version used to export the database.

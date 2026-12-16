@@ -42,6 +42,7 @@ internal class TrackerQueryBundleInternalFactory(
     val trackedEntityInstanceFilterCollectionRepository: TrackedEntityInstanceFilterCollectionRepository,
 ) : TrackerQueryInternalFactory<TrackerQueryBundle>(commonHelper, params, programSettings) {
 
+    @Suppress("LongMethod")
     override suspend fun queryInternal(
         programs: List<String>,
         programUid: String?,
@@ -96,7 +97,8 @@ internal class TrackerQueryBundleInternalFactory(
             ?: trackedEntityInstanceFiltersSettings
 
         val workingListsHash = WorkingListsHashHelper.calculateHashFromObjects(finalFilters, finalWorkingLists)
-        val commonParamsWithHash = commonParams.copy(workingListsHash = workingListsHash)
+        val eventLimits = commonHelper.getEventLimits(params, programSettings, programs)
+        val commonParamsWithHash = commonParams.copy(workingListsHash = workingListsHash, eventLimits = eventLimits)
 
         val orgUnitBundles = commonHelper.divideByOrgUnits(
             commonParams.orgUnitsBeforeDivision,

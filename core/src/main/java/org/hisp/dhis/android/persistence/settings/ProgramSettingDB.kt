@@ -58,6 +58,8 @@ internal data class ProgramSettingDB(
     val enrollmentDateDownload: String?,
     val enrollmentDateDBTrimming: String?,
     val imageSettings: ImageSettingsDB?,
+    val repeatableEventsDownload: Int?,
+    val repeatableEventDateDownload: String?,
 ) : EntityDB<ProgramSetting> {
 
     override fun toDomain(): ProgramSetting {
@@ -81,6 +83,8 @@ internal data class ProgramSettingDB(
             enrollmentDateDownload?.let { enrollmentDateDownload(DownloadPeriod.valueOf(it)) }
             enrollmentDateDBTrimming?.let { enrollmentDateDBTrimming(DownloadPeriod.valueOf(it)) }
             imageSettings(imageSettings?.toDomain())
+            repeatableEventsDownload(repeatableEventsDownload)
+            repeatableEventDateDownload?.let { repeatableEventDateDownload(DownloadPeriod.valueOf(it)) }
         }.build()
     }
 }
@@ -106,5 +110,7 @@ internal fun ProgramSetting.toDB(): ProgramSettingDB {
         enrollmentDateDownload = enrollmentDateDownload()?.name,
         enrollmentDateDBTrimming = enrollmentDateDBTrimming()?.name,
         imageSettings = imageSettings()?.toImageSettingsDB(),
+        repeatableEventsDownload = repeatableEventsDownload(),
+        repeatableEventDateDownload = repeatableEventDateDownload()?.name,
     )
 }

@@ -316,69 +316,86 @@ internal abstract class TrackerDownloadCall<T, Q : BaseTrackerQueryBundle>(
         downloadFileResources: Boolean,
         relatives: RelationshipItemRelatives,
     ): ItemsWithPagingResult {
-        var downloadedItemsForCombination = 0
-        var exhaustedProgram = false
-
-        val callPages: List<TrackerDownloadCallPage<T>> =
-            if (query.uids.isNotEmpty()) {
-                val targetQueries = query.uids.drop(downloadedCount)
-                val uidChunks = targetQueries.chunked(query.pageSize)
-
-                uidChunks.map { uidChunk ->
-                    val pageQuery = query.copy(
-                        uids = uidChunk,
-                        pageSize = uidChunk.size,
-                        page = 1,
-                    )
-
-                    TrackerDownloadCallPage(pageQuery)
-                }
-            } else {
-                val pagingList = ApiPagingEngine.getPaginationList(query.pageSize, combinationLimit, downloadedCount)
-
-                pagingList.map { paging ->
-                    val pageQuery = query.copy(
-                        pageSize = paging.pageSize,
-                        page = paging.page,
-                    )
-
-                    TrackerDownloadCallPage(pageQuery) { list -> getItemsToPersist(paging, list) }
-                }
-            }
-
-        for (callPage in callPages) {
+        val callPages = initialCallPages(query, combinationLimit, downloadedCount)
+        var downloaded = 0
+        while (callPages.isNotEmpty()) {
+            val callPage = callPages.removeFirst()
             val items = getItems(callPage.query)
-
-            val itemsToPersist = callPage.itemsToPersist(items)
-
-            val persistParams = IdentifiableDataHandlerParams(
-                hasAllAttributes = true,
-                overwrite = overwrite,
-                asRelationship = false,
-                program = callPage.query.commonParams.program,
-            )
-
-            persistItems(itemsToPersist, persistParams, relatives)
-
-            downloadFileResourcesIfEnabled(
-                enabled = downloadFileResources,
-                items = itemsToPersist,
-                program = callPage.query.commonParams.program,
-            )
-
-            downloadedItemsForCombination += itemsToPersist.size
-
+            downloaded += persistPage(callPage, items, overwrite, downloadFileResources, relatives)
             if (items.size < callPage.query.pageSize) {
-                exhaustedProgram = true
-                break
+                return ItemsWithPagingResult(downloaded, true, null, exhaustedProgram = true)
+            }
+            if (query.uids.isEmpty()) {
+                val offset = downloadedCount + downloaded
+                resizedCallPages(query, callPage.query, items, offset, combinationLimit - downloaded)?.let {
+                    callPages.clear()
+                    callPages.addAll(it)
+                }
             }
         }
+        return ItemsWithPagingResult(downloaded, true, null, exhaustedProgram = downloaded < combinationLimit)
+    }
 
-        if (downloadedItemsForCombination < combinationLimit) {
-            exhaustedProgram = true
+    /**
+     * Pages to download: one per chunk of the query uids, or the pages of the [combinationLimit] items after the
+     * [downloadedCount] ones.
+     */
+    private fun initialCallPages(
+        query: TrackerAPIQuery,
+        combinationLimit: Int,
+        downloadedCount: Int,
+    ): ArrayDeque<TrackerDownloadCallPage<T>> {
+        return if (query.uids.isNotEmpty()) {
+            ArrayDeque(
+                query.uids.drop(downloadedCount).chunked(query.pageSize).map { uidChunk ->
+                    TrackerDownloadCallPage<T>(query.copy(uids = uidChunk, pageSize = uidChunk.size, page = 1))
+                },
+            )
+        } else {
+            ArrayDeque(getCallPages(query, query.pageSize, combinationLimit, downloadedCount))
         }
+    }
 
-        return ItemsWithPagingResult(downloadedItemsForCombination, true, null, exhaustedProgram)
+    /**
+     * Stores the items of the [callPage] and their file resources, and returns how many it stores.
+     */
+    private suspend fun persistPage(
+        callPage: TrackerDownloadCallPage<T>,
+        items: List<T>,
+        overwrite: Boolean,
+        downloadFileResources: Boolean,
+        relatives: RelationshipItemRelatives,
+    ): Int {
+        val itemsToPersist = callPage.itemsToPersist(items)
+        val program = callPage.query.commonParams.program
+        val persistParams = IdentifiableDataHandlerParams(
+            hasAllAttributes = true,
+            overwrite = overwrite,
+            asRelationship = false,
+            program = program,
+        )
+        persistItems(itemsToPersist, persistParams, relatives, callPage.query)
+        downloadFileResourcesIfEnabled(enabled = downloadFileResources, items = itemsToPersist, program = program)
+        return itemsToPersist.size
+    }
+
+    /**
+     * Pages of the [remaining] items after [offset] with the size preferred after the [items] of [lastQuery], or null
+     * if that size does not change.
+     */
+    private fun resizedCallPages(
+        query: TrackerAPIQuery,
+        lastQuery: TrackerAPIQuery,
+        items: List<T>,
+        offset: Int,
+        remaining: Int,
+    ): List<TrackerDownloadCallPage<T>>? {
+        val pageSize = alignedPageSize(nextPageSize(lastQuery, items), lastQuery.pageSize, offset)
+        return if (pageSize != lastQuery.pageSize && remaining > 0) {
+            getCallPages(query, pageSize, remaining, offset)
+        } else {
+            null
+        }
     }
 
     /**
@@ -396,6 +413,37 @@ internal abstract class TrackerDownloadCall<T, Q : BaseTrackerQueryBundle>(
                 getFileResourceDownloadParams(items, program),
             )
         }
+    }
+
+    private fun getCallPages(
+        query: TrackerAPIQuery,
+        pageSize: Int,
+        itemsCount: Int,
+        skippedCount: Int,
+    ): List<TrackerDownloadCallPage<T>> {
+        return ApiPagingEngine.getPaginationList(pageSize, itemsCount, skippedCount).map { paging ->
+            val pageQuery = query.copy(
+                pageSize = paging.pageSize,
+                page = paging.page,
+            )
+
+            TrackerDownloadCallPage(pageQuery) { list -> getItemsToPersist(paging, list) }
+        }
+    }
+
+    /**
+     * Doubles or halves [current] towards [desired], keeping a size that divides [offset]: the next page then starts
+     * right after the downloaded items.
+     */
+    private fun alignedPageSize(desired: Int, current: Int, offset: Int): Int {
+        var size = current
+        while (size < desired && offset % (size * 2) == 0) {
+            size *= 2
+        }
+        while (size > desired && size % 2 == 0 && offset % (size / 2) == 0) {
+            size /= 2
+        }
+        return size
     }
 
     private fun getItemsToPersist(paging: Paging, pageItems: List<T>): List<T> {
@@ -471,7 +519,13 @@ internal abstract class TrackerDownloadCall<T, Q : BaseTrackerQueryBundle>(
         items: List<T>,
         params: IdentifiableDataHandlerParams,
         relatives: RelationshipItemRelatives,
+        query: TrackerAPIQuery?,
     )
+
+    /**
+     * Preferred size of the page after [items], downloaded with [query]. By default the pages keep the query size.
+     */
+    protected open fun nextPageSize(query: TrackerAPIQuery, items: List<T>): Int = query.pageSize
 
     protected abstract suspend fun updateLastUpdated(bundle: Q, syncDate: Date)
 

@@ -39,6 +39,7 @@ internal data class TrackedEntityInstanceSyncDB(
     val downloadLimit: Int,
     val lastUpdated: String,
     val workingListsHash: Int?,
+    val eventLimitsHash: Int?,
 ) : EntityDB<TrackedEntityInstanceSync> {
     override fun toDomain(): TrackedEntityInstanceSync {
         return TrackedEntityInstanceSync.builder()
@@ -46,6 +47,7 @@ internal data class TrackedEntityInstanceSyncDB(
             .organisationUnitIdsHash(organisationUnitIdsHash)
             .downloadLimit(downloadLimit)
             .workingListsHash(workingListsHash)
+            .eventLimitsHash(eventLimitsHash)
             .lastUpdated(lastUpdated.toJavaDateNonNull())
             .build()
     }
@@ -57,6 +59,7 @@ internal fun TrackedEntityInstanceSync.toDB(): TrackedEntityInstanceSyncDB {
         organisationUnitIdsHash = organisationUnitIdsHash(),
         downloadLimit = downloadLimit(),
         workingListsHash = workingListsHash(),
+        eventLimitsHash = eventLimitsHash(),
         lastUpdated = lastUpdated().dateFormatNonNull(),
     )
 }

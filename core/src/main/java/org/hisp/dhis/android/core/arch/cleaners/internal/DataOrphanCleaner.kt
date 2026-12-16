@@ -48,7 +48,7 @@ internal open class DataOrphanCleaner<P : ObjectWithUidInterface, C : ObjectWith
         val clause = (
             parentColumn + "='" + parent.uid() + "'" +
                 " AND " +
-                stateColumn + " IN ('" + State.SYNCED + "','" + State.SYNCED_VIA_SMS + "')" +
+                stateColumn + " IN ('" + State.SYNCED + "','" + State.SYNCED_VIA_SMS + "','" + State.PARTIAL + "')" +
                 " AND " +
                 IdentifiableColumns.UID + " NOT IN (" + childrenUids + ");"
             )

@@ -38,6 +38,8 @@ import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.category.CategoryDataDimensionType
 import org.hisp.dhis.android.core.common.AggregationType
 import org.hisp.dhis.android.core.common.AnalyticsType
+import org.hisp.dhis.android.core.common.DataColumns
+import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.parser.internal.expression.CommonExpressionVisitor
 import org.hisp.dhis.android.core.parser.internal.expression.CommonParser
 import org.hisp.dhis.android.core.parser.internal.expression.QueryMods
@@ -134,6 +136,10 @@ internal object ProgramIndicatorEvaluatorHelper {
                     appendOrIsNullValue(EventTableInfo.Columns.DELETED)
                 }.build(),
             )
+            if (usesDataValues(programIndicator)) {
+                // Partial events lack their data values: they would count as events with missing values
+                appendKeyOperatorValue(DataColumns.SYNC_STATE, "IS NOT", "'${State.PARTIAL.name}'")
+            }
             appendInSubQuery(
                 EventTableInfo.Columns.PROGRAM_STAGE,
                 "SELECT ${ProgramStageTableInfo.Columns.UID} " +
@@ -178,6 +184,10 @@ internal object ProgramIndicatorEvaluatorHelper {
                 }
             }
         }.build()
+    }
+
+    private fun usesDataValues(programIndicator: ProgramIndicator): Boolean {
+        return listOfNotNull(programIndicator.expression(), programIndicator.filter()).any { it.contains("#{") }
     }
 
     @Suppress("LongParameterList")

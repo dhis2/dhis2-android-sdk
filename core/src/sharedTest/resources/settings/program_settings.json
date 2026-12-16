@@ -43,6 +43,8 @@
       "eventDateDBTrimming": "LAST_MONTH",
       "enrollmentDateDownload": "ANY",
       "enrollmentDateDBTrimming": "LAST_MONTH",
+      "repeatableEventsDownload": 5,
+      "repeatableEventDateDownload": "LAST_12_MONTHS",
       "imageSettings": {
         "aJK3Dfn45Ol": {
           "uploadQuality": "ORIGINAL"

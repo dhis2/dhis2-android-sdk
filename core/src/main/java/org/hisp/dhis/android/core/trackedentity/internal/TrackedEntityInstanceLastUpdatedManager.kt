@@ -27,6 +27,7 @@
  */
 package org.hisp.dhis.android.core.trackedentity.internal
 
+import org.hisp.dhis.android.core.tracker.exporter.BaseTrackerQueryBundle
 import org.koin.core.annotation.Singleton
 import java.util.Date
 
@@ -41,8 +42,16 @@ internal class TrackedEntityInstanceLastUpdatedManager(
             .organisationUnitIdsHash(trackerQuery.orgUnitUids.toSet().hashCode())
             .downloadLimit(trackerQuery.commonParams.limit)
             .workingListsHash(trackerQuery.commonParams.workingListsHash)
+            .eventLimitsHash(trackerQuery.commonParams.eventLimitsHash)
             .lastUpdated(syncDate)
             .build()
         super.update(sync)
+    }
+
+    /**
+     * Changing the event limits downloads every tracked entity again, so that the new limits apply to all of them.
+     */
+    override fun isValidFor(sync: TrackedEntityInstanceSync, bundle: BaseTrackerQueryBundle): Boolean {
+        return sync.eventLimitsHash() == bundle.commonParams.eventLimitsHash
     }
 }

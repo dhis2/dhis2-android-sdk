@@ -28,6 +28,7 @@
 package org.hisp.dhis.android.core.trackedentity.internal
 
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnitMode
+import org.hisp.dhis.android.core.tracker.exporter.TrackerEventLimits
 
 internal data class TrackerQueryCommonParams(
     val uids: List<String>,
@@ -39,4 +40,16 @@ internal data class TrackerQueryCommonParams(
     val orgUnitsBeforeDivision: List<String>,
     val limit: Int,
     val workingListsHash: Int? = null,
-)
+    val eventLimits: Map<String, TrackerEventLimits> = emptyMap(),
+) {
+    /**
+     * Hash of the distinct limits, regardless of the programs: a program added to the bundle or downloaded alone keeps
+     * the last sync if its limits are the same.
+     */
+    val eventLimitsHash: Int?
+        get() = eventLimits.values.takeIf { it.isNotEmpty() }
+            ?.map { it.fingerprint() }
+            ?.toSortedSet()
+            ?.joinToString(",")
+            ?.hashCode()
+}

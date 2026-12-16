@@ -143,3 +143,12 @@ The active path is controlled by `TrackerImporterVersion` in sync settings.
 
 - Make the smallest change that delivers the task, as long as functionality, backward compatibility and security are guaranteed. Do not add improvements, refactors, abstractions or extra hardening beyond what the task asks; suggest them as follow-ups instead.
 - Prefer extending existing files over creating new ones: every new file has a high maintenance cost. If a new file (production or test code) is needed, ask the user first and explain why.
+
+## Function Design
+
+- Write small functions that do one thing at one level of abstraction (Composed Method). A function that coordinates work reads as a list of calls with intention-revealing names; each step lives in its own private function.
+- Extract a private function when a block has a name of its own: a branch of a loop, a rule (e.g. which events are within the limits), a request with its paging. Don't extract code that would only move without gaining a name.
+- A function either returns a result or changes state (Command-Query Separation). Don't mutate arguments: return an immutable result and let the caller apply it.
+- Write each rule once: if a condition appears twice, give it a name and reuse it.
+- Group parameters that always travel together in a small private data class.
+- This applies to the code the task writes or changes. Refactoring untouched code is a follow-up (see Change Scope).

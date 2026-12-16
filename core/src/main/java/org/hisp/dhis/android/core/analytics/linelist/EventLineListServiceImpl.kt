@@ -33,6 +33,7 @@ import org.hisp.dhis.android.core.analytics.aggregated.internal.AnalyticsOrganis
 import org.hisp.dhis.android.core.arch.repositories.scope.RepositoryScope
 import org.hisp.dhis.android.core.common.DateFilterPeriodHelper
 import org.hisp.dhis.android.core.common.OrganisationUnitFilter
+import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.dataelement.DataElementCollectionRepository
 import org.hisp.dhis.android.core.event.Event
 import org.hisp.dhis.android.core.event.EventCollectionRepository
@@ -156,6 +157,7 @@ internal class EventLineListServiceImpl(
             .byProgramStageUid().eq(params.programStage)
             .orderByTimeline(RepositoryScope.OrderByDirection.ASC)
             .byDeleted().isFalse
+            .bySyncState().notIn(State.PARTIAL)
 
         if (params.trackedEntityInstance != null) {
             repoBuilder = repoBuilder.byTrackedEntityInstanceUids(listOf(params.trackedEntityInstance))

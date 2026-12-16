@@ -32,6 +32,7 @@ import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext.koi
 import org.hisp.dhis.android.core.common.AggregationType
 import org.hisp.dhis.android.core.common.AnalyticsType
 import org.hisp.dhis.android.core.common.ObjectWithUid
+import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.enrollment.Enrollment
 import org.hisp.dhis.android.core.enrollment.EnrollmentStatus
 import org.hisp.dhis.android.core.enrollment.internal.EnrollmentStore
@@ -98,10 +99,12 @@ open class BaseTrackerDataIntegrationHelper(
         lastUpdated: Date? = null,
         status: EventStatus? = EventStatus.ACTIVE,
         attributeOptionCombo: String? = null,
+        syncState: State? = null,
     ) {
         val event = Event.builder().uid(eventUid).enrollment(enrollmentUid).created(created).lastUpdated(lastUpdated)
             .program(programUid).programStage(programStageUid).organisationUnit(orgunitUid)
-            .eventDate(eventDate).deleted(deleted).status(status).attributeOptionCombo(attributeOptionCombo).build()
+            .eventDate(eventDate).deleted(deleted).status(status).attributeOptionCombo(attributeOptionCombo)
+            .syncState(syncState).build()
         koin.get<EventStore>().insert(event)
     }
 
@@ -117,6 +120,7 @@ open class BaseTrackerDataIntegrationHelper(
         lastUpdated: Date? = null,
         status: EventStatus? = EventStatus.ACTIVE,
         attributeOptionCombo: String? = null,
+        syncState: State? = null,
     ) {
         createEvent(
             eventUid = eventUid,
@@ -130,6 +134,7 @@ open class BaseTrackerDataIntegrationHelper(
             eventDate = eventDate,
             status = status,
             attributeOptionCombo = attributeOptionCombo,
+            syncState = syncState,
         )
     }
 

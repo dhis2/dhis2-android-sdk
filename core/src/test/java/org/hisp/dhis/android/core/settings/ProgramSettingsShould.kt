@@ -63,6 +63,8 @@ internal class ProgramSettingsShould : CoreObjectShould<ProgramSettingsDTO>(
         assertThat(global.eventDateDBTrimming()).isEqualTo(DownloadPeriod.ANY)
         assertThat(global.enrollmentDateDownload()).isEqualTo(DownloadPeriod.ANY)
         assertThat(global.enrollmentDateDBTrimming()).isEqualTo(DownloadPeriod.ANY)
+        assertThat(global.repeatableEventsDownload()).isNull()
+        assertThat(global.repeatableEventDateDownload()).isNull()
 
         val childProgramme = programSettings.specificSettings()["IpHINAT79UW"]
         assertThat(childProgramme).isNotNull()
@@ -88,6 +90,8 @@ internal class ProgramSettingsShould : CoreObjectShould<ProgramSettingsDTO>(
         assertThat(childProgramme.enrollmentDateDownload()).isEqualTo(DownloadPeriod.ANY)
         assertThat(childProgramme.enrollmentDateDBTrimming())
             .isEqualTo(DownloadPeriod.LAST_MONTH)
+        assertThat(childProgramme.repeatableEventsDownload()).isEqualTo(5)
+        assertThat(childProgramme.repeatableEventDateDownload()).isEqualTo(DownloadPeriod.LAST_12_MONTHS)
         assertThat(childProgramme.imageSettings()).isEqualTo(
             mapOf(
                 "aJK3Dfn45Ol" to mapOf("uploadQuality" to UploadQuality.ORIGINAL),

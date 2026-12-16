@@ -28,8 +28,11 @@
 package org.hisp.dhis.android.core.tracker.exporter
 
 import org.hisp.dhis.android.core.arch.call.queries.internal.BaseQuery
+import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.enrollment.EnrollmentStatus
+import org.hisp.dhis.android.core.settings.DownloadPeriod
 import org.hisp.dhis.android.core.trackedentity.internal.TrackerQueryCommonParams
+import java.util.Date
 
 internal data class TrackerAPIQuery(
     val commonParams: TrackerQueryCommonParams,
@@ -37,6 +40,7 @@ internal data class TrackerAPIQuery(
     val uids: Collection<String> = emptyList(),
     val programStatus: EnrollmentStatus? = null,
     val lastUpdatedStr: String? = null,
+    val eventsMode: TrackerEventsMode = TrackerEventsMode.FULL,
     override val page: Int = 1,
     override val pageSize: Int = DEFAULT_PAGE_SIZE,
     override val paging: Boolean = true,
@@ -45,6 +49,9 @@ internal data class TrackerAPIQuery(
     pageSize,
     paging,
 ) {
+    val eventLimits: TrackerEventLimits?
+        get() = commonParams.program?.let { commonParams.eventLimits[it] }
+
     fun getUidStr(): String? {
         return if (uids.isEmpty()) null else uids.joinToString(";")
     }
@@ -73,4 +80,37 @@ internal data class TrackerAPIQuery(
             else -> null
         }
     }
+}
+
+/**
+ * How the events nested in the tracked entities are requested.
+ */
+internal enum class TrackerEventsMode {
+    /** Complete events (legacy exporter, or several programs at once). */
+    FULL,
+
+    /** Index of the events (uid, updatedAt, deleted) to diff it against the local database. */
+    INDEX,
+
+    /** No events: there is nothing local to diff, so they are downloaded apart by enrollment. */
+    NONE,
+}
+
+/**
+ * Limits of the events of repeatable program stages that are downloaded with their data. The rest are stored as
+ * [org.hisp.dhis.android.core.common.State.PARTIAL], unless they are already stored with their data.
+ */
+internal data class TrackerEventLimits(
+    val perProgramStage: Int?,
+    val period: DownloadPeriod?,
+) {
+    val isActive: Boolean
+        get() = perProgramStage != null || period?.months != null
+
+    fun occurredAfter(): Date? = period?.months?.let { DateUtils.addMonths(Date(), -it) }
+
+    /**
+     * Unlike [hashCode], it does not change between runs: the hash of an enum is its identity.
+     */
+    fun fingerprint(): String = "$perProgramStage:${period?.name}"
 }

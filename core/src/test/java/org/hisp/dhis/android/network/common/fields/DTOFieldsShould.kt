@@ -127,6 +127,7 @@ internal class DTOFieldsShould {
         "NewEnrollmentDTO without children" to fieldsOf<NewEnrollmentDTO>(NewEnrollmentDTO.CHILDREN),
         "NewEventDTO" to fieldsOf<NewEventDTO>(),
         "NewEventDTO without children" to fieldsOf<NewEventDTO>(NewEventDTO.CHILDREN),
+        "NewEventDTO without relationships" to fieldsOf<NewEventDTO>(NewEventDTO.RELATIONSHIPS),
         "NewEventTrackedEntityDTO" to fieldsOf<NewEventTrackedEntityDTO>(),
         "NewTrackedEntityDTO" to fieldsOf<NewTrackedEntityDTO>(),
         "NewTrackedEntityDTO for search" to fieldsOf<NewTrackedEntityDTO>(NewTrackedEntityDTO.SEARCH_EXCLUDED),
@@ -270,6 +271,11 @@ internal class DTOFieldsShould {
             "deleted,event,enrollment,createdAt,updatedAt,createdAtClient,updatedAtClient,program,programStage," +
             "orgUnit,occurredAt,status,geometry[type,coordinates],completedAt,completedBy,scheduledAt," +
             "attributeOptionCombo,assignedUser[uid],trackedEntity",
+        "NewEventDTO without relationships" to
+            "deleted,event,enrollment,createdAt,updatedAt,createdAtClient,updatedAtClient,program,programStage," +
+            "orgUnit,occurredAt,status,geometry[type,coordinates],completedAt,completedBy,scheduledAt," +
+            "attributeOptionCombo,assignedUser[uid],notes[deleted,note,value,storedBy,storedAt],dataValues[createdAt," +
+            "updatedAt,dataElement,createdBy[uid,username,firstName,surname],value,providedElsewhere],trackedEntity",
         "NewEventTrackedEntityDTO" to "event,trackedEntity",
         "NewTrackedEntityDTO" to
             "deleted,trackedEntity,createdAt,updatedAt,createdAtClient,updatedAtClient,orgUnit,trackedEntityType," +

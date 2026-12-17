@@ -30,18 +30,25 @@ package org.hisp.dhis.android.core.arch.db.access.internal
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import okio.IOException
 import okio.Path
 import okio.fakefilesystem.FakeFileSystem
 import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
+import org.hisp.dhis.android.core.arch.db.access.DatabaseExportMetadata
 import org.hisp.dhis.android.core.arch.file.internal.ArchiveHelper
 import org.hisp.dhis.android.core.arch.file.internal.FakePlatformDirectories
+import org.hisp.dhis.android.core.arch.json.internal.KotlinxJsonParser
 import org.hisp.dhis.android.core.arch.storage.internal.Credentials
 import org.hisp.dhis.android.core.arch.storage.internal.CredentialsSecureStore
 import org.hisp.dhis.android.core.configuration.internal.DatabaseAccount
 import org.hisp.dhis.android.core.configuration.internal.MultiUserDatabaseManager
 import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.maintenance.D2ErrorCode
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
+import org.hisp.dhis.android.core.period.clock.internal.createFixed
+import org.hisp.dhis.android.core.period.clock.internal.reset
+import org.hisp.dhis.android.core.period.clock.internal.setFixed
 import org.hisp.dhis.android.core.user.UserModule
 import org.junit.After
 import org.junit.Before
@@ -52,7 +59,6 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
-import java.util.Date
 
 @RunWith(JUnit4::class)
 class DatabaseImportExportImplShould {
@@ -65,6 +71,7 @@ class DatabaseImportExportImplShould {
     private val credentialsStore: CredentialsSecureStore = mock()
     private val databaseExport: BaseDatabaseExport = mock()
     private val databaseAdapter: DatabaseAdapter = mock()
+    private val clockProvider = ClockProviderFactory.createFixed()
 
     private val importExport = DatabaseImportExportImpl(
         fileSystem,
@@ -75,6 +82,7 @@ class DatabaseImportExportImplShould {
         credentialsStore,
         databaseExport,
         databaseAdapter,
+        clockProvider,
     )
 
     @Before
@@ -92,6 +100,18 @@ class DatabaseImportExportImplShould {
     @After
     fun tearDown() {
         fileSystem.checkNoOpenFiles()
+        ClockProviderFactory.reset()
+    }
+
+    @Test
+    fun date_each_error_when_it_is_thrown() = runTest {
+        whenever(userModule.suspendIsLogged()).thenReturn(false)
+        ClockProviderFactory.setFixed()
+
+        val error = runCatching { importExport.exportLoggedUserDatabaseToPath() }.exceptionOrNull() as D2Error
+
+        assertThat(error.errorCode()).isEqualTo(D2ErrorCode.DATABASE_EXPORT_LOGIN_FIRST)
+        assertThat(error.created).isEqualTo(ClockProviderFactory.clockProvider.clock.now())
     }
 
     @Test
@@ -115,6 +135,23 @@ class DatabaseImportExportImplShould {
         assertThat(fileSystem.list(platformDirectories.filesDir)).isEmpty()
     }
 
+    @Test
+    fun name_the_archive_and_date_its_metadata_with_the_clock() = runTest {
+        whenever(multiUserDatabaseManager.getAccount(any(), any())).thenReturn(account(encrypted = false))
+        var metadataJson = ""
+        doAnswer {
+            metadataJson = fileSystem.read(it.getArgument<List<Path>>(0).first()) { readUtf8() }
+            writeFile(it.getArgument(1))
+        }.whenever(archiveHelper).zip(any(), any())
+
+        val zipFile = importExport.exportLoggedUserDatabaseToPath()
+
+        assertThat(zipFile.name).isEqualTo("$USERNAME-20191210-103000--database.zip")
+        assertThat(metadataJson).contains("\"2019-12-10\"")
+        assertThat(KotlinxJsonParser.instance.decodeFromString<DatabaseExportMetadata>(metadataJson).date)
+            .isEqualTo(LocalDate(2019, 12, 10))
+    }
+
     private suspend fun assertExportFails() {
         val error = runCatching { importExport.exportLoggedUserDatabaseToPath() }.exceptionOrNull()
 
@@ -132,7 +169,7 @@ class DatabaseImportExportImplShould {
             .serverUrl(SERVER_URL)
             .databaseName(DATABASE_NAME)
             .encrypted(encrypted)
-            .databaseCreationDate(Date())
+            .databaseCreationDate(clockProvider.clock.now())
             .build()
     }
 

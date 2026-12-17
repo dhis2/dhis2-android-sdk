@@ -28,13 +28,14 @@
 
 package org.hisp.dhis.android.core.arch.db.access
 
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import org.hisp.dhis.android.core.common.AuthorizationType
 
 @Serializable
 data class DatabaseExportMetadata(
     val version: Int,
-    val date: String,
+    val date: LocalDate,
     val serverUrl: String,
     val username: String,
     val encrypted: Boolean,

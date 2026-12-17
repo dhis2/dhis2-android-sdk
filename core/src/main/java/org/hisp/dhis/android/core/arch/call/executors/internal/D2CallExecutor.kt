@@ -41,9 +41,8 @@ internal class D2CallExecutor(
     private val databaseAdapter: DatabaseAdapter,
     private val errorStore: D2ErrorStore,
 ) : D2CallExecutorInterface {
-    private val exceptionBuilder: D2Error.Builder = D2Error
-        .builder()
-        .errorComponent(D2ErrorComponent.SDK)
+    private val exceptionBuilder: D2Error.Builder
+        get() = D2Error.builder().errorComponent(D2ErrorComponent.SDK)
 
     @Throws(D2Error::class)
     @Suppress("TooGenericExceptionCaught")

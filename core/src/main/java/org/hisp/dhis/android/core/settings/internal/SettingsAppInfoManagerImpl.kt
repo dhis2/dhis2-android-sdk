@@ -38,10 +38,11 @@ internal class SettingsAppInfoManagerImpl(
 
     private var settingsAppVersion: SettingsAppVersion? = null
 
-    private val dataStoreEmpty = D2Error.builder()
-        .errorCode(D2ErrorCode.SETTINGS_APP_NOT_SUPPORTED)
-        .errorDescription("The dataStore is empty")
-        .build()
+    private val dataStoreEmpty: D2Error
+        get() = D2Error.builder()
+            .errorCode(D2ErrorCode.SETTINGS_APP_NOT_SUPPORTED)
+            .errorDescription("The dataStore is empty")
+            .build()
 
     override suspend fun getDataStoreVersion(): SettingsAppDataStoreVersion {
         return when (val getOrUpdateAppVersion = getOrUpdateAppVersion()) {

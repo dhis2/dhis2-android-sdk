@@ -31,7 +31,6 @@ package org.hisp.dhis.android.core.data.maintenance
 import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.maintenance.D2ErrorCode
 import org.hisp.dhis.android.core.maintenance.D2ErrorComponent
-import java.util.Date
 
 object D2ErrorSamples {
 
@@ -42,7 +41,6 @@ object D2ErrorSamples {
             .errorComponent(D2ErrorComponent.Server)
             .errorCode(D2ErrorCode.API_RESPONSE_PROCESS_ERROR)
             .errorDescription("Error processing response")
-            .created(Date())
             .build()
     }
 }

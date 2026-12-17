@@ -31,19 +31,18 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import androidx.core.content.edit
 import okio.IOException
 import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.maintenance.D2ErrorCode
 import org.hisp.dhis.android.core.maintenance.D2ErrorComponent
 import java.security.GeneralSecurityException
 import java.security.KeyStore
-import java.util.Date
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import kotlin.io.encoding.Base64
-import androidx.core.content.edit
 
 /**
  * Values are encrypted with AES-256-GCM using a key of the Android Keystore. The name of each entry is bound
@@ -140,7 +139,6 @@ class AndroidSecureStore(context: Context) : SecureStore {
             .errorCode(d2ErrorCode)
             .errorDescription(ex.message ?: "KeyStore error")
             .originalException(ex)
-            .created(Date())
             .build()
     }
 

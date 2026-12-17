@@ -5,7 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 import org.hisp.dhis.android.core.maintenance.ForeignKeyViolation
 import org.hisp.dhis.android.core.util.dateFormat
-import org.hisp.dhis.android.core.util.toJavaDate
+import org.hisp.dhis.android.core.util.toKtxInstant
 import org.hisp.dhis.android.persistence.common.EntityDB
 
 @Entity(
@@ -34,7 +34,7 @@ internal data class ForeignKeyViolationDB(
             .notFoundValue(notFoundValue)
             .fromObjectUid(fromObjectUid)
             .fromObjectRow(fromObjectRow)
-            .created(created.toJavaDate())
+            .created(created.toKtxInstant())
             .build()
     }
 }
@@ -48,6 +48,6 @@ internal fun ForeignKeyViolation.toDB(): ForeignKeyViolationDB {
         notFoundValue = notFoundValue(),
         fromObjectUid = fromObjectUid(),
         fromObjectRow = fromObjectRow(),
-        created = created().dateFormat(),
+        created = created.dateFormat(),
     )
 }

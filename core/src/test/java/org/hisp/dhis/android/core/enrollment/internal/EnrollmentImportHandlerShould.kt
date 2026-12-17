@@ -36,6 +36,8 @@ import org.hisp.dhis.android.core.enrollment.Enrollment
 import org.hisp.dhis.android.core.event.internal.EventImportHandler
 import org.hisp.dhis.android.core.imports.ImportStatus
 import org.hisp.dhis.android.core.imports.internal.*
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
+import org.hisp.dhis.android.core.period.clock.internal.createFixed
 import org.hisp.dhis.android.core.tracker.importer.internal.JobReportEnrollmentHandler
 import org.junit.Before
 import org.junit.Test
@@ -81,6 +83,7 @@ class EnrollmentImportHandlerShould {
             trackerImportConflictParser,
             jobReportEnrollmentHandler,
             dataStatePropagator,
+            ClockProviderFactory.createFixed(),
         )
 
         whenever(enrollment.trackedEntityInstance()).thenReturn("tei_uid")

@@ -29,6 +29,7 @@ package org.hisp.dhis.android.testapp.tracker.importer
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
 import org.hisp.dhis.android.core.tracker.importer.internal.JobValidationError
 import org.hisp.dhis.android.core.tracker.importer.internal.TrackerConflictHelper
 import org.hisp.dhis.android.core.tracker.importer.internal.TrackerImporterObjectType
@@ -42,6 +43,7 @@ class TrackerConflictHelperMockIntegrationShould : BaseMockIntegrationTestFullDi
         val trackerImportConflict = TrackerConflictHelper(
             LocaleTestUtils.createEnglishContext(d2.context()),
             objects.d2DIComponent.interpreterSelector,
+            ClockProviderFactory.clockProvider,
         ).getConflictBuilder(errorReport).build()
         assertThat(trackerImportConflict.displayDescription())
             .isEqualTo(
@@ -55,6 +57,7 @@ class TrackerConflictHelperMockIntegrationShould : BaseMockIntegrationTestFullDi
         val trackerImportConflict = TrackerConflictHelper(
             LocaleTestUtils.createEnglishContext(d2.context()),
             objects.d2DIComponent.interpreterSelector,
+            ClockProviderFactory.clockProvider,
         ).getConflictBuilder(wrongCodeErrorReport).build()
         assertThat(trackerImportConflict.displayDescription())
             .isEqualTo("Event: `event1`, Enrollment value is NULL.")
@@ -65,6 +68,7 @@ class TrackerConflictHelperMockIntegrationShould : BaseMockIntegrationTestFullDi
         val trackerImportConflict = TrackerConflictHelper(
             LocaleTestUtils.createEnglishContext(d2.context()),
             objects.d2DIComponent.interpreterSelector,
+            ClockProviderFactory.clockProvider,
         ).getConflictBuilder(errorReportE1000).build()
         assertThat(trackerImportConflict.displayDescription())
             .isEqualTo("You do not have access to Ngelehun CHC")

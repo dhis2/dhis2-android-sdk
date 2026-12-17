@@ -38,6 +38,8 @@ import org.hisp.dhis.android.core.imports.internal.EventImportSummary
 import org.hisp.dhis.android.core.imports.internal.ImportCount
 import org.hisp.dhis.android.core.imports.internal.TrackerImportConflictParser
 import org.hisp.dhis.android.core.imports.internal.TrackerImportConflictStore
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
+import org.hisp.dhis.android.core.period.clock.internal.createFixed
 import org.hisp.dhis.android.core.tracker.importer.internal.JobReportEventHandler
 import org.junit.Before
 import org.junit.Test
@@ -79,6 +81,7 @@ class EventImportHandlerShould {
             trackerImportConflictParser,
             jobReportEventHandler,
             dataStatePropagator,
+            ClockProviderFactory.createFixed(),
         )
     }
 

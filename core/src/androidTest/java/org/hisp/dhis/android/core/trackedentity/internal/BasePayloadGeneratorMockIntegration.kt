@@ -44,6 +44,7 @@ import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.maintenance.internal.ForeignKeyCleanerImpl
 import org.hisp.dhis.android.core.maintenance.internal.ForeignKeyViolationStore
 import org.hisp.dhis.android.core.organisationunit.internal.OrganisationUnitStore
+import org.hisp.dhis.android.core.period.clock.internal.ClockProvider
 import org.hisp.dhis.android.core.program.internal.ProgramStageStore
 import org.hisp.dhis.android.core.program.internal.ProgramStore
 import org.hisp.dhis.android.core.relationship.RelationshipConstraintType
@@ -253,7 +254,7 @@ open class BasePayloadGeneratorMockIntegration : BaseMockIntegrationTestMetadata
                     .relationshipItemType(RelationshipConstraintType.TO)
                     .build(),
             )
-            ForeignKeyCleanerImpl(databaseAdapter, koin.get<ForeignKeyViolationStore>())
+            ForeignKeyCleanerImpl(databaseAdapter, koin.get<ForeignKeyViolationStore>(), koin.get<ClockProvider>())
                 .cleanForeignKeyErrors()
         }
     }

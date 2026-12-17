@@ -29,9 +29,12 @@
 package org.hisp.dhis.android.core.datavalue
 
 import org.hisp.dhis.android.annotations.ModelBuilder
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
 import org.hisp.dhis.android.core.common.CoreObject
 import org.hisp.dhis.android.core.imports.ImportStatus
 import java.util.Date
+import kotlin.time.Instant
 
 @Suppress("TooManyFunctions")
 @ModelBuilder
@@ -46,7 +49,7 @@ data class DataValueConflict(
     val errorCode: String?,
     val displayDescription: String?,
     val status: ImportStatus?,
-    val created: Date?,
+    val created: Instant?,
 ) : CoreObject {
 
     fun conflict(): String? = conflict
@@ -59,7 +62,8 @@ data class DataValueConflict(
     fun errorCode(): String? = errorCode
     fun displayDescription(): String? = displayDescription
     fun status(): ImportStatus? = status
-    fun created(): Date? = created
+    @Deprecated("Use the created property (Instant). " + JAVA_DATE_DEPRECATION, ReplaceWith("created"))
+    fun created(): Date? = created?.toJavaDate()
 
     fun toBuilder(): Builder = DataValueConflictBuilder.from(this)
 

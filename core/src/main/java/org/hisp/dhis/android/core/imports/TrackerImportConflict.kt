@@ -29,8 +29,11 @@
 package org.hisp.dhis.android.core.imports
 
 import org.hisp.dhis.android.annotations.ModelBuilder
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
 import org.hisp.dhis.android.core.common.CoreObject
 import java.util.Date
+import kotlin.time.Instant
 
 @Suppress("TooManyFunctions")
 @ModelBuilder
@@ -46,7 +49,7 @@ data class TrackerImportConflict(
     val errorCode: String?,
     val displayDescription: String?,
     val status: ImportStatus?,
-    val created: Date?,
+    val created: Instant?,
 ) : CoreObject {
 
     fun conflict(): String? = conflict
@@ -60,7 +63,8 @@ data class TrackerImportConflict(
     fun errorCode(): String? = errorCode
     fun displayDescription(): String? = displayDescription
     fun status(): ImportStatus? = status
-    fun created(): Date? = created
+    @Deprecated("Use the created property (Instant). " + JAVA_DATE_DEPRECATION, ReplaceWith("created"))
+    fun created(): Date? = created?.toJavaDate()
 
     fun toBuilder(): Builder = TrackerImportConflictBuilder.from(this)
 

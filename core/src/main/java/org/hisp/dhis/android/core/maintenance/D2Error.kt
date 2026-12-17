@@ -29,8 +29,12 @@
 package org.hisp.dhis.android.core.maintenance
 
 import org.hisp.dhis.android.annotations.ModelBuilder
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
 import org.hisp.dhis.android.core.common.CoreObject
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
 import java.util.Date
+import kotlin.time.Instant
 
 @ModelBuilder
 data class D2Error(
@@ -40,7 +44,7 @@ data class D2Error(
     val errorDescription: String,
     val httpErrorCode: Int?,
     val originalException: Exception?,
-    val created: Date?,
+    val created: Instant?,
 ) : Exception(), CoreObject {
 
     fun url(): String? = url
@@ -49,7 +53,8 @@ data class D2Error(
     fun errorDescription(): String = errorDescription
     fun httpErrorCode(): Int? = httpErrorCode
     fun originalException(): Exception? = originalException
-    fun created(): Date? = created
+    @Deprecated("Use the created property (Instant). " + JAVA_DATE_DEPRECATION, ReplaceWith("created"))
+    fun created(): Date? = created?.toJavaDate()
 
     val isOffline: Boolean
         get() = errorCode == D2ErrorCode.SOCKET_TIMEOUT ||
@@ -64,6 +69,6 @@ data class D2Error(
         @JvmStatic
         fun builder(): Builder = Builder()
             .errorCode(D2ErrorCode.UNEXPECTED)
-            .created(Date())
+            .created(ClockProviderFactory.clockProvider.clock.now())
     }
 }

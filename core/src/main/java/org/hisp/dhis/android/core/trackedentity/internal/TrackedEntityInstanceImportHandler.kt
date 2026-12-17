@@ -38,11 +38,11 @@ import org.hisp.dhis.android.core.imports.internal.TEIImportSummary
 import org.hisp.dhis.android.core.imports.internal.TEIWebResponseHandlerSummary
 import org.hisp.dhis.android.core.imports.internal.TrackerImportConflictParser
 import org.hisp.dhis.android.core.imports.internal.TrackerImportConflictStore
+import org.hisp.dhis.android.core.period.clock.internal.ClockProvider
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstance
 import org.hisp.dhis.android.core.tracker.importer.internal.JobReportTrackedEntityHandler
 import org.hisp.dhis.android.persistence.trackedentity.TrackedEntityInstanceTableInfo
 import org.koin.core.annotation.Singleton
-import java.util.Date
 
 @Singleton
 internal class TrackedEntityInstanceImportHandler internal constructor(
@@ -52,6 +52,7 @@ internal class TrackedEntityInstanceImportHandler internal constructor(
     private val trackerImportConflictParser: TrackerImportConflictParser,
     private val dataStatePropagator: DataStatePropagator,
     private val jobReportTrackedEntityHandler: JobReportTrackedEntityHandler,
+    private val clockProvider: ClockProvider,
 ) {
 
     private val alreadyDeletedInServerRegex =
@@ -186,6 +187,6 @@ internal class TrackedEntityInstanceImportHandler internal constructor(
             .trackedEntityInstance(teiImportSummary.reference)
             .tableReference(TrackedEntityInstanceTableInfo.TABLE_INFO.name())
             .status(teiImportSummary.status)
-            .created(Date())
+            .created(clockProvider.clock.now())
     }
 }

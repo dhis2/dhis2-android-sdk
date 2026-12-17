@@ -36,6 +36,7 @@ import org.hisp.dhis.android.core.utils.runner.D2JunitRunner
 import org.hisp.dhis.android.persistence.maintenance.ForeignKeyViolationStoreImpl
 import org.hisp.dhis.android.persistence.maintenance.ForeignKeyViolationTableInfo
 import org.junit.runner.RunWith
+import kotlin.time.Instant
 
 @RunWith(D2JunitRunner::class)
 class ForeignKeyViolationStoreIntegrationShould : ObjectStoreAbstractIntegrationShould<ForeignKeyViolation>(
@@ -56,7 +57,7 @@ class ForeignKeyViolationStoreIntegrationShould : ObjectStoreAbstractIntegration
             .notFoundValue(null)
             .fromObjectUid(null)
             .fromObjectRow(null)
-            .created(null)
+            .created(null as Instant?)
             .build()
     }
 }

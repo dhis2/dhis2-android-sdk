@@ -28,10 +28,8 @@
 
 package org.hisp.dhis.android.core.data.maintenance
 
-import org.hisp.dhis.android.core.common.BaseIdentifiableObject
 import org.hisp.dhis.android.core.maintenance.ForeignKeyViolation
-import java.text.ParseException
-import java.util.Date
+import org.hisp.dhis.android.core.util.toKtxInstant
 
 object ForeignKeyViolationSamples {
 
@@ -45,16 +43,7 @@ object ForeignKeyViolationSamples {
             .notFoundValue("value")
             .fromObjectUid("uid")
             .fromObjectRow("from_object_row")
-            .created(getDate("2017-11-29T11:27:46.935"))
+            .created("2017-11-29T11:27:46.935".toKtxInstant())
             .build()
-    }
-
-    private fun getDate(dateStr: String): Date? {
-        return try {
-            BaseIdentifiableObject.DATE_FORMAT.parse(dateStr)
-        } catch (e: ParseException) {
-            e.printStackTrace()
-            null
-        }
     }
 }

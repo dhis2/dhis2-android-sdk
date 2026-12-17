@@ -29,6 +29,7 @@ package org.hisp.dhis.android.testapp.tracker.importer
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
 import org.hisp.dhis.android.core.tracker.importer.internal.ImporterError
 import org.hisp.dhis.android.core.tracker.importer.internal.JobValidationError
 import org.hisp.dhis.android.core.tracker.importer.internal.TrackerConflictHelper
@@ -59,6 +60,7 @@ internal abstract class BaseTrackerConflictMockIntegrationShould : BaseMockInteg
         val trackerConflictHelper = TrackerConflictHelper(
             LocaleTestUtils.createEnglishContext(d2.context()),
             objects.d2DIComponent.interpreterSelector,
+            ClockProviderFactory.clockProvider,
         )
         val trackerImportConflict = trackerConflictHelper.getConflictBuilder(errorReport).build()
         assertThat(trackerImportConflict.displayDescription()).isEqualTo(expectedDescription)

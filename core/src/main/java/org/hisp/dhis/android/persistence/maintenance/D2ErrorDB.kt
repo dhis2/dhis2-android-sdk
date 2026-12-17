@@ -7,7 +7,7 @@ import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.maintenance.D2ErrorCode
 import org.hisp.dhis.android.core.maintenance.D2ErrorComponent
 import org.hisp.dhis.android.core.util.dateFormat
-import org.hisp.dhis.android.core.util.toJavaDate
+import org.hisp.dhis.android.core.util.toKtxInstant
 import org.hisp.dhis.android.persistence.common.EntityDB
 
 @Entity(tableName = "D2Error")
@@ -32,7 +32,7 @@ internal data class D2ErrorDB(
             errorCode?.let { errorCode(D2ErrorCode.valueOf(it)) }
             errorDescription(errorDescription ?: "Unknown error")
             httpErrorCode(httpErrorCode)
-            created(created.toJavaDate())
+            created(created.toKtxInstant())
         }.build()
     }
 }
@@ -46,6 +46,6 @@ internal fun D2Error.toDB(): D2ErrorDB {
         errorCode = errorCode().name,
         errorDescription = errorDescription(),
         httpErrorCode = httpErrorCode(),
-        created = created().dateFormat(),
+        created = created.dateFormat(),
     )
 }

@@ -35,6 +35,7 @@ import org.hisp.dhis.android.core.utils.runner.D2JunitRunner
 import org.hisp.dhis.android.persistence.imports.TrackerImportConflictStoreImpl
 import org.hisp.dhis.android.persistence.imports.TrackerImportConflictTableInfo
 import org.junit.runner.RunWith
+import kotlin.time.Instant
 
 @RunWith(D2JunitRunner::class)
 class TrackerImportConflictStoreIntegrationShould :
@@ -57,7 +58,7 @@ class TrackerImportConflictStoreIntegrationShould :
             .tableReference(null)
             .errorCode(null)
             .status(null)
-            .created(null)
+            .created(null as Instant?)
             .displayDescription(null)
             .build()
     }

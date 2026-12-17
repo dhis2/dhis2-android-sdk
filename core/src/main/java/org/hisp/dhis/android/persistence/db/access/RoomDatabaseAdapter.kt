@@ -83,6 +83,10 @@ internal class RoomDatabaseAdapter(
         databaseName = ""
     }
 
+    /**
+     * Leaves the database open: Room 3 closes connections still in use, which crashes a sync running
+     * during logout (ANDROSDK-2202). An unreachable database is released by the garbage collector.
+     */
     override fun deactivate() {
         database = null
         databaseName = ""

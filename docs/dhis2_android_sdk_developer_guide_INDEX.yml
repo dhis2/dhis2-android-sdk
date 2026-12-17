@@ -16,6 +16,7 @@
 - Direct database interaction: "@github(dhis2/dhis2-android-sdk, docs/content/developer/db-interaction.md, master"
 - Web API interaction: "@github(dhis2/dhis2-android-sdk, docs/content/developer/web-api-interaction.md, master)"
 - Public API: "@github(dhis2/dhis2-android-sdk, docs/content/developer/public-api.md, master)"
+- Dates migration: "@github(dhis2/dhis2-android-sdk, docs/content/developer/dates-migration.md, master)"
 - Program rule engine: "@github(dhis2/dhis2-android-sdk, docs/content/developer/program-rule-engine.md, master)"
 - Program indicator engine: "@github(dhis2/dhis2-android-sdk, docs/content/developer/program-indicator-engine.md, master)"
 - Validation rule engine: "@github(dhis2/dhis2-android-sdk, docs/content/developer/validation-rule-engine.md, master)"

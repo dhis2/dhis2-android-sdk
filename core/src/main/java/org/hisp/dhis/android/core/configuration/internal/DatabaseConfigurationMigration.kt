@@ -35,12 +35,12 @@ import org.hisp.dhis.android.BuildConfig
 import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
 import org.hisp.dhis.android.core.arch.db.access.DatabaseManager
 import org.hisp.dhis.android.core.arch.file.internal.PlatformDirectories
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.arch.storage.internal.CredentialsSecureStore
 import org.hisp.dhis.android.core.arch.storage.internal.InsecureStore
 import org.hisp.dhis.android.core.configuration.internal.migration.DatabaseConfigurationInsecureStoreOld
 import org.hisp.dhis.android.core.configuration.internal.migration.Migration260
 import org.hisp.dhis.android.core.configuration.internal.migration.Migration301
+import org.hisp.dhis.android.core.util.toKtxInstantNonNull
 import org.hisp.dhis.android.persistence.configuration.ConfigurationStoreImpl
 import org.koin.core.annotation.Singleton
 
@@ -135,7 +135,7 @@ internal class DatabaseConfigurationMigration(
                     DatabaseAccount.builder().username(userConf.username)
                         .serverUrl(ServerUrlParser.removeTrailingApi(serverConf.serverUrl))
                         .databaseName(userConf.databaseName)
-                        .databaseCreationDate(DateUtils.DATE_FORMAT.parse(userConf.databaseCreationDate))
+                        .databaseCreationDate(userConf.databaseCreationDate.toKtxInstantNonNull())
                         .encrypted(userConf.encrypted).build()
                 }
             }

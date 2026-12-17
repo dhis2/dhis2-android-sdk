@@ -253,8 +253,8 @@ class Migration301IntegrationShould {
             .serverUrl(url)
             .databaseName(dbName)
             .encrypted(encrypted)
-            .databaseCreationDate(DateUtils.SIMPLE_DATE_FORMAT.parse(creationDate))
-            .lastAccessDate(DateUtils.SIMPLE_DATE_FORMAT.parse(creationDate))
+            .databaseCreationDate(DateUtils.SIMPLE_DATE_FORMAT.parseInstant(creationDate))
+            .lastAccessDate(DateUtils.SIMPLE_DATE_FORMAT.parseInstant(creationDate))
             .importDB(importDB)
             .build()
     }

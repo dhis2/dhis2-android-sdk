@@ -118,7 +118,7 @@ class Migration301Should {
             .serverUrl(SERVER_URL)
             .databaseName(OLD_DB_NAME)
             .encrypted(false)
-            .databaseCreationDate(DateUtils.SIMPLE_DATE_FORMAT.parse("2024-01-01"))
+            .databaseCreationDate(DateUtils.SIMPLE_DATE_FORMAT.parseInstant("2024-01-01"))
             .build()
         databaseConfigurationStore.set(DatabasesConfiguration.builder().accounts(listOf(account)).build())
 

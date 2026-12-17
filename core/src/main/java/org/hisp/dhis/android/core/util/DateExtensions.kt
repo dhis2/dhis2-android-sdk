@@ -83,6 +83,10 @@ internal fun String?.toKtxInstant(): Instant? {
     return this?.let { DateUtils.DATE_FORMAT.parseInstant(it) }
 }
 
+internal fun String.toKtxInstantNonNull(): Instant {
+    return DateUtils.DATE_FORMAT.parseInstant(this)
+}
+
 /**
  * `yyyy-MM-dd'T'HH:mm:ss.SSS`, with or without a `Z`, `±hhmm` or `±hh:mm` offset. Without one, the device time zone
  * is used.
@@ -104,6 +108,10 @@ internal fun String?.toKtxSimpleDate(): LocalDate? {
 
 internal fun Instant?.dateFormat(): String? {
     return this?.let { DateUtils.DATE_FORMAT.format(it) }
+}
+
+internal fun Instant.dateFormatNonNull(): String {
+    return DateUtils.DATE_FORMAT.format(this)
 }
 
 internal fun LocalDateTime?.dateFormat(): String? {

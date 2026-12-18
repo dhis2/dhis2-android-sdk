@@ -33,6 +33,7 @@ import org.hisp.dhis.android.core.event.Event
 import org.hisp.dhis.android.core.relationship.RelationshipConstraintType
 import org.hisp.dhis.android.core.relationship.RelationshipTypeCollectionRepository
 import org.hisp.dhis.android.core.relationship.internal.RelationshipItemRelative
+import org.hisp.dhis.android.core.relationship.internal.RelationshipManager
 import org.hisp.dhis.android.core.trackedentity.TrackedEntityInstance
 import org.hisp.dhis.android.core.trackedentity.search.TrackedEntityInstanceQueryErrorCatcher
 import org.hisp.dhis.android.core.trackedentity.search.TrackedEntityInstanceQueryOnline
@@ -46,10 +47,24 @@ internal class NewTrackedEntityEndpointCallFactory(
     private val networkHandler: TrackerExporterNetworkHandler,
     private val coroutineAPICallExecutor: CoroutineAPICallExecutor,
     private val relationshipTypeRepository: RelationshipTypeCollectionRepository,
+    private val relationshipManager: RelationshipManager,
 ) : TrackedEntityEndpointCallFactory {
 
     override suspend fun getCollectionCall(query: TrackerAPIQuery): Payload<TrackedEntityInstance> {
-        return networkHandler.getTrackedEntityCollectionCall(query)
+        return networkHandler.getTrackedEntityCollectionCall(withAvailableRelationships(query))
+    }
+
+    /**
+     * The tracked entities and their enrollments are requested with their relationships only if some relationship type
+     * is available for them: the server loads them with one query per tracked entity and per enrollment. Without a
+     * program, they are always requested.
+     */
+    private suspend fun withAvailableRelationships(query: TrackerAPIQuery): TrackerAPIQuery {
+        val program = query.commonParams.program ?: return query
+        return query.copy(
+            trackedEntityRelationships = relationshipManager.isTypeAvailableForTrackedEntitiesOf(program),
+            enrollmentRelationships = relationshipManager.isTypeAvailableForEnrollmentsOf(program),
+        )
     }
 
     override suspend fun getEntityCall(uid: String, query: TrackerAPIQuery): TrackedEntityInstance {

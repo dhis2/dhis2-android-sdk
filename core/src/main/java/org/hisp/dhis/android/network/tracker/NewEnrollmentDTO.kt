@@ -93,6 +93,17 @@ internal data class NewEnrollmentDTO(
          * Nested collections left out when only the enrollment itself is needed, e.g. as a relationship item.
          */
         val CHILDREN = setOf("events", "notes", "relationships")
+
+        /**
+         * Nested events, left out when they are downloaded apart by enrollment.
+         */
+        val EVENTS = setOf("events")
+
+        /**
+         * Nested relationships, left out when no relationship type is available for the enrollments of the program:
+         * the server loads them with one query per enrollment.
+         */
+        val RELATIONSHIPS = setOf("relationships")
     }
 }
 

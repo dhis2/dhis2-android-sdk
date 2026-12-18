@@ -107,4 +107,58 @@ class RelationshipTypeCollectionRepositoryHelperShould {
                 "AND uid IN (SELECT relationshipType FROM RelationshipConstraint WHERE $constraint))",
         )
     }
+
+    @Test
+    fun create_program_events_raw_query() {
+        val programUid = "program_uid"
+
+        val rawQuery = RelationshipTypeCollectionRepositoryHelper.availableForProgramEventsRawQuery(programUid)
+
+        val constraint = "relationshipEntity = 'PROGRAM_STAGE_INSTANCE' " +
+            "AND (program = '$programUid' " +
+            "OR programStage IN (SELECT uid FROM ProgramStage WHERE program = '$programUid'))"
+
+        assertThat(rawQuery).isEqualTo(
+            "SELECT DISTINCT uid FROM RelationshipType " +
+                "WHERE uid IN (SELECT relationshipType FROM RelationshipConstraint " +
+                "WHERE constraintType = 'FROM' AND $constraint) " +
+                "OR (bidirectional = 1 " +
+                "AND uid IN (SELECT relationshipType FROM RelationshipConstraint WHERE $constraint))",
+        )
+    }
+
+    @Test
+    fun create_program_tracked_entities_raw_query() {
+        val programUid = "program_uid"
+
+        val rawQuery = RelationshipTypeCollectionRepositoryHelper.availableForProgramTrackedEntitiesRawQuery(programUid)
+
+        val constraint = "relationshipEntity = 'TRACKED_ENTITY_INSTANCE' " +
+            "AND trackedEntityType IN (SELECT trackedEntityType FROM Program WHERE uid = '$programUid')"
+
+        assertThat(rawQuery).isEqualTo(
+            "SELECT DISTINCT uid FROM RelationshipType " +
+                "WHERE uid IN (SELECT relationshipType FROM RelationshipConstraint " +
+                "WHERE constraintType = 'FROM' AND $constraint) " +
+                "OR (bidirectional = 1 " +
+                "AND uid IN (SELECT relationshipType FROM RelationshipConstraint WHERE $constraint))",
+        )
+    }
+
+    @Test
+    fun create_program_enrollments_raw_query() {
+        val programUid = "program_uid"
+
+        val rawQuery = RelationshipTypeCollectionRepositoryHelper.availableForProgramEnrollmentsRawQuery(programUid)
+
+        val constraint = "relationshipEntity = 'PROGRAM_INSTANCE' AND program = '$programUid'"
+
+        assertThat(rawQuery).isEqualTo(
+            "SELECT DISTINCT uid FROM RelationshipType " +
+                "WHERE uid IN (SELECT relationshipType FROM RelationshipConstraint " +
+                "WHERE constraintType = 'FROM' AND $constraint) " +
+                "OR (bidirectional = 1 " +
+                "AND uid IN (SELECT relationshipType FROM RelationshipConstraint WHERE $constraint))",
+        )
+    }
 }

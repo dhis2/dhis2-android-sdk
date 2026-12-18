@@ -29,6 +29,7 @@ package org.hisp.dhis.android.core.relationship.internal
 
 import org.hisp.dhis.android.core.arch.helpers.CollectionsHelper
 import org.hisp.dhis.android.core.arch.helpers.internal.runBlockingOnIO
+import org.hisp.dhis.android.core.common.IdentifiableColumns
 import org.hisp.dhis.android.core.relationship.Relationship
 import org.hisp.dhis.android.core.relationship.RelationshipConstraintType
 import org.hisp.dhis.android.core.relationship.RelationshipItem
@@ -39,6 +40,7 @@ internal class RelationshipManager(
     private var relationshipStore: RelationshipStore,
     private val relationshipItemStore: RelationshipItemStore,
     private val relationshipVersionManager: RelationshipDHISVersionManager,
+    private val relationshipTypeStore: RelationshipTypeStore,
 ) {
 
     fun blockingGetByItem(
@@ -91,5 +93,33 @@ internal class RelationshipManager(
         } else {
             relationships
         }
+    }
+
+    /**
+     * Whether some relationship type is available for the events of the [program]: the server only returns, in the
+     * relationships of an event, those of types that the event owns or that are bidirectional.
+     */
+    internal suspend fun isTypeAvailableForEventsOf(program: String): Boolean {
+        return existsAny(RelationshipTypeCollectionRepositoryHelper.availableForProgramEventsRawQuery(program))
+    }
+
+    /**
+     * Whether some relationship type is available for the tracked entities of the type of the [program], with the same
+     * rule as [isTypeAvailableForEventsOf].
+     */
+    internal suspend fun isTypeAvailableForTrackedEntitiesOf(program: String): Boolean {
+        return existsAny(RelationshipTypeCollectionRepositoryHelper.availableForProgramTrackedEntitiesRawQuery(program))
+    }
+
+    /**
+     * Whether some relationship type is available for the enrollments of the [program], with the same rule as
+     * [isTypeAvailableForEventsOf].
+     */
+    internal suspend fun isTypeAvailableForEnrollmentsOf(program: String): Boolean {
+        return existsAny(RelationshipTypeCollectionRepositoryHelper.availableForProgramEnrollmentsRawQuery(program))
+    }
+
+    private suspend fun existsAny(availableTypes: String): Boolean {
+        return relationshipTypeStore.exists("${IdentifiableColumns.UID} IN ($availableTypes)")
     }
 }

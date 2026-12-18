@@ -34,6 +34,8 @@ import org.hisp.dhis.android.core.relationship.RelationshipEntityType
 import org.hisp.dhis.android.persistence.common.querybuilders.WhereClauseBuilder
 import org.hisp.dhis.android.persistence.enrollment.EnrollmentTableInfo
 import org.hisp.dhis.android.persistence.event.EventTableInfo
+import org.hisp.dhis.android.persistence.program.ProgramStageTableInfo
+import org.hisp.dhis.android.persistence.program.ProgramTableInfo
 import org.hisp.dhis.android.persistence.relationship.RelationshipConstraintTableInfo
 import org.hisp.dhis.android.persistence.relationship.RelationshipConstraintTableInfo.Columns
 import org.hisp.dhis.android.persistence.relationship.RelationshipTypeTableInfo
@@ -125,6 +127,77 @@ object RelationshipTypeCollectionRepositoryHelper {
                     )
                     .build(),
             )
+        }
+
+        relationshipTypeInConstraint(whereClause.build())
+    }
+
+    /**
+     * Relationship types available for the events of a program, like [availableForEventRawQuery] for each of them.
+     */
+    internal fun availableForProgramEventsRawQuery(programUid: String): String {
+        return availableForItemRawQuery(programUid, availableForProgramEvents)
+    }
+
+    private val availableForProgramEvents = { programUid: String, type: RelationshipConstraintType? ->
+        val whereClause = WhereClauseBuilder().apply {
+            type?.let { appendKeyStringValue(Columns.CONSTRAINT_TYPE, type.name) }
+            appendKeyStringValue(Columns.RELATIONSHIP_ENTITY, RelationshipEntityType.PROGRAM_STAGE_INSTANCE)
+            appendComplexQuery(
+                WhereClauseBuilder()
+                    .appendKeyStringValue(Columns.PROGRAM, programUid)
+                    .appendOrInSubQuery(
+                        Columns.PROGRAM_STAGE,
+                        "SELECT ${IdentifiableColumns.UID} FROM ${ProgramStageTableInfo.TABLE_INFO.name()} WHERE " +
+                            WhereClauseBuilder()
+                                .appendKeyStringValue(ProgramStageTableInfo.Columns.PROGRAM, programUid)
+                                .build(),
+                    )
+                    .build(),
+            )
+        }
+
+        relationshipTypeInConstraint(whereClause.build())
+    }
+
+    /**
+     * Relationship types available for the tracked entities of the type of a program, whatever the programs of their
+     * constraints: the tracked entities downloaded for a program can be enrolled in others.
+     */
+    internal fun availableForProgramTrackedEntitiesRawQuery(programUid: String): String {
+        return availableForItemRawQuery(programUid, availableForProgramTrackedEntities)
+    }
+
+    private val availableForProgramTrackedEntities = { programUid: String, type: RelationshipConstraintType? ->
+        val whereClause = WhereClauseBuilder().apply {
+            type?.let { appendKeyStringValue(Columns.CONSTRAINT_TYPE, type.name) }
+            appendKeyStringValue(Columns.RELATIONSHIP_ENTITY, RelationshipEntityType.TRACKED_ENTITY_INSTANCE)
+            appendInSubQuery(
+                Columns.TRACKED_ENTITY_TYPE,
+                selectColumnByUid(
+                    ProgramTableInfo.TABLE_INFO.name(),
+                    ProgramTableInfo.Columns.TRACKED_ENTITY_TYPE,
+                    programUid,
+                ),
+            )
+        }
+
+        relationshipTypeInConstraint(whereClause.build())
+    }
+
+    /**
+     * Relationship types available for the enrollments of a program, like [availableForEnrollmentRawQuery] for each of
+     * them.
+     */
+    internal fun availableForProgramEnrollmentsRawQuery(programUid: String): String {
+        return availableForItemRawQuery(programUid, availableForProgramEnrollments)
+    }
+
+    private val availableForProgramEnrollments = { programUid: String, type: RelationshipConstraintType? ->
+        val whereClause = WhereClauseBuilder().apply {
+            type?.let { appendKeyStringValue(Columns.CONSTRAINT_TYPE, type.name) }
+            appendKeyStringValue(Columns.RELATIONSHIP_ENTITY, RelationshipEntityType.PROGRAM_INSTANCE)
+            appendKeyStringValue(Columns.PROGRAM, programUid)
         }
 
         relationshipTypeInConstraint(whereClause.build())

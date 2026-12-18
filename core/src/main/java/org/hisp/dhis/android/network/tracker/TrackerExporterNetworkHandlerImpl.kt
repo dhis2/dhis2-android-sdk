@@ -65,17 +65,9 @@ internal class TrackerExporterNetworkHandlerImpl(
         val programStatus = query.getProgramStatus()
         val programStartDate = query.getProgramStartDate()
 
-        val select = when (query.eventsMode) {
-            TrackerEventsMode.FULL -> emptyMap()
-            TrackerEventsMode.INDEX -> when (query.eventLimits) {
-                null -> NewTrackedEntityDTO.EVENT_INDEX
-                else -> NewTrackedEntityDTO.EVENT_LIMITS_INDEX
-            }
-            TrackerEventsMode.NONE -> NewTrackedEntityDTO.WITHOUT_EVENTS
-        }
-
         val apiPayload = service.getTrackedEntityInstances(
-            select = select,
+            exclude = trackedEntityExclusions(query),
+            select = eventSelection(query) + enrollmentSelection(query),
             trackedEntityInstances = parameterManager.getTrackedEntitiesParameter(query.uids),
             orgUnits = parameterManager.getOrgunitsParameter(getOrgunits(query)),
             orgUnitMode = parameterManager.getOrgunitModeParameter(query.commonParams.ouMode),
@@ -213,6 +205,7 @@ internal class TrackerExporterNetworkHandlerImpl(
 
     override suspend fun getEventCollectionCall(eventQuery: TrackerAPIQuery): Payload<Event> {
         val apiPayload = service.getEvents<NewEventPayload, NewEventDTO>(
+            exclude = eventExclusions(eventQuery.eventRelationships),
             orgUnit = eventQuery.orgUnit,
             orgUnitMode = parameterManager.getOrgunitModeParameter(eventQuery.commonParams.ouMode),
             program = eventQuery.commonParams.program,
@@ -227,8 +220,13 @@ internal class TrackerExporterNetworkHandlerImpl(
         return apiPayload.mapItems(NewEventDTO::toDomain)
     }
 
-    override suspend fun getEventsByUids(program: String, uids: Collection<String>): List<Event> {
+    override suspend fun getEventsByUids(
+        program: String,
+        uids: Collection<String>,
+        withRelationships: Boolean,
+    ): List<Event> {
         val apiPayload = service.getEvents<NewEventPayload, NewEventDTO>(
+            exclude = eventExclusions(withRelationships),
             orgUnit = null,
             orgUnitMode = parameterManager.getOrgunitModeParameter(OrganisationUnitMode.ACCESSIBLE),
             program = program,
@@ -247,8 +245,10 @@ internal class TrackerExporterNetworkHandlerImpl(
         enrollmentUids: Collection<String>,
         page: Int,
         pageSize: Int,
+        withRelationships: Boolean,
     ): EventsPage {
         val apiPayload = service.getEvents<NewEventPayload, NewEventDTO>(
+            exclude = eventExclusions(withRelationships),
             orgUnit = null,
             orgUnitMode = parameterManager.getOrgunitModeParameter(OrganisationUnitMode.ACCESSIBLE),
             program = program,
@@ -271,5 +271,34 @@ internal class TrackerExporterNetworkHandlerImpl(
             orgUnitMode = parameterManager.getOrgunitModeParameter(OrganisationUnitMode.ACCESSIBLE),
         )
         return apiPayload.mapItems(NewEventDTO::toDomain)
+    }
+
+    private fun eventExclusions(withRelationships: Boolean): Set<String> {
+        return if (withRelationships) emptySet() else NewEventDTO.RELATIONSHIPS
+    }
+
+    private fun trackedEntityExclusions(query: TrackerAPIQuery): Set<String> {
+        return if (query.trackedEntityRelationships) emptySet() else NewTrackedEntityDTO.RELATIONSHIPS
+    }
+
+    private fun eventSelection(query: TrackerAPIQuery): Map<String, Set<String>> {
+        return when (query.eventsMode) {
+            TrackerEventsMode.FULL, TrackerEventsMode.NONE -> emptyMap()
+            TrackerEventsMode.INDEX -> when (query.eventLimits) {
+                null -> NewTrackedEntityDTO.EVENT_INDEX
+                else -> NewTrackedEntityDTO.EVENT_LIMITS_INDEX
+            }
+        }
+    }
+
+    /**
+     * Enrollments without their events in [TrackerEventsMode.NONE], which downloads them apart, and without their
+     * relationships when they are not requested.
+     */
+    private fun enrollmentSelection(query: TrackerAPIQuery): Map<String, Set<String>> {
+        val events = if (query.eventsMode == TrackerEventsMode.NONE) NewEnrollmentDTO.EVENTS else emptySet()
+        val relationships = if (query.enrollmentRelationships) emptySet() else NewEnrollmentDTO.RELATIONSHIPS
+        val excluded = events + relationships
+        return if (excluded.isEmpty()) emptyMap() else NewTrackedEntityDTO.enrollmentsWithout(excluded)
     }
 }

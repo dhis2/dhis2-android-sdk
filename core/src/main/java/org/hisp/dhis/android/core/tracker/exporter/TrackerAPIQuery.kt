@@ -41,6 +41,12 @@ internal data class TrackerAPIQuery(
     val programStatus: EnrollmentStatus? = null,
     val lastUpdatedStr: String? = null,
     val eventsMode: TrackerEventsMode = TrackerEventsMode.FULL,
+    /** Whether the events of the collection call are requested with their relationships. */
+    val eventRelationships: Boolean = true,
+    /** Whether the tracked entities of the collection call are requested with their relationships. */
+    val trackedEntityRelationships: Boolean = true,
+    /** Whether the enrollments of the collection call are requested with their relationships. */
+    val enrollmentRelationships: Boolean = true,
     override val page: Int = 1,
     override val pageSize: Int = DEFAULT_PAGE_SIZE,
     override val paging: Boolean = true,

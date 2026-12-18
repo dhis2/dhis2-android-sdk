@@ -102,11 +102,17 @@ internal data class NewTrackedEntityDTO(
         val EVENT_LIMITS_INDEX = mapOf("enrollments.events" to NewEventDTO.LIMITS_INDEX)
 
         /**
-         * Enrollments without their events, which are downloaded apart by enrollment.
+         * Nested relationships, left out when no relationship type is available for the tracked entities of the
+         * program: the server loads them with one query per tracked entity.
          */
-        val WITHOUT_EVENTS = mapOf(
-            "enrollments" to NewEnrollmentDTO.serializer().descriptor.elementNames.toSet() - "events",
-        )
+        val RELATIONSHIPS = setOf("relationships")
+
+        /**
+         * Enrollments without the [excluded] properties, like [NewEnrollmentDTO.EVENTS].
+         */
+        fun enrollmentsWithout(excluded: Set<String>): Map<String, Set<String>> {
+            return mapOf("enrollments" to NewEnrollmentDTO.serializer().descriptor.elementNames.toSet() - excluded)
+        }
     }
 }
 

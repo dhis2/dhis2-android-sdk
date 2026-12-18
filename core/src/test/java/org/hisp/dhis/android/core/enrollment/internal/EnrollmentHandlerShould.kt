@@ -53,6 +53,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 
 @RunWith(JUnit4::class)
@@ -143,5 +144,20 @@ class EnrollmentHandlerShould {
         verify(eventHandler, times(1)).handleMany(any(), any(), any())
         verify(eventCleaner, times(1)).deleteOrphan(any(), any())
         verify(noteHandler, times(1)).handleMany(any())
+    }
+
+    @Test
+    fun keep_the_stored_relationships_of_an_enrollment_downloaded_without_them() = runTest {
+        whenever(enrollment.deleted()).doReturn(false)
+        whenever(enrollment.relationships()).doReturn(null)
+        whenever(enrollmentStore.updateOrInsert(any<Enrollment>())).doReturn(HandleAction.Update)
+        whenever(noteUniquenessManager.buildUniqueCollection(any(), any(), any())).doReturn(setOf(note))
+
+        val params = IdentifiableDataHandlerParams(hasAllAttributes = false, overwrite = false, asRelationship = false)
+        enrollmentHandler.handleMany(listOf(enrollment), params, relationshipItemRelatives)
+
+        verify(enrollmentStore, times(1)).updateOrInsert(any<Enrollment>())
+        verify(relationshipVersionManager, never()).getOwnedRelationships(any(), any())
+        verifyNoInteractions(relationshipOrphanCleaner)
     }
 }

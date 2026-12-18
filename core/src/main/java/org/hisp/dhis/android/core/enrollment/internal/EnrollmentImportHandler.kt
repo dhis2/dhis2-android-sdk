@@ -40,10 +40,10 @@ import org.hisp.dhis.android.core.imports.internal.EnrollmentImportSummary
 import org.hisp.dhis.android.core.imports.internal.TEIWebResponseHandlerSummary
 import org.hisp.dhis.android.core.imports.internal.TrackerImportConflictParser
 import org.hisp.dhis.android.core.imports.internal.TrackerImportConflictStore
+import org.hisp.dhis.android.core.period.clock.internal.ClockProvider
 import org.hisp.dhis.android.core.tracker.importer.internal.JobReportEnrollmentHandler
 import org.hisp.dhis.android.persistence.enrollment.EnrollmentTableInfo
 import org.koin.core.annotation.Singleton
-import java.util.*
 
 @Singleton
 internal class EnrollmentImportHandler(
@@ -53,6 +53,7 @@ internal class EnrollmentImportHandler(
     private val trackerImportConflictParser: TrackerImportConflictParser,
     private val jobReportEnrollmentHandler: JobReportEnrollmentHandler,
     private val dataStatePropagator: DataStatePropagator,
+    private val clockProvider: ClockProvider,
 ) {
 
     @Suppress("NestedBlockDepth")
@@ -192,6 +193,6 @@ internal class EnrollmentImportHandler(
             .enrollment(enrollmentImportSummary.reference)
             .tableReference(EnrollmentTableInfo.TABLE_INFO.name())
             .status(enrollmentImportSummary.status)
-            .created(Date())
+            .created(clockProvider.clock.now())
     }
 }

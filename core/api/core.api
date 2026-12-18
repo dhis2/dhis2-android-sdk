@@ -5787,31 +5787,31 @@ public final class org/hisp/dhis/android/core/configuration/internal/Configurati
 
 public final class org/hisp/dhis/android/core/configuration/internal/DatabaseAccount {
 	public static final field Companion Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;ZLorg/hisp/dhis/android/core/common/State;Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;Lorg/hisp/dhis/android/core/server/LoginConfig;Lorg/hisp/dhis/android/core/common/AuthorizationType;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;Lkotlin/time/Instant;ZLorg/hisp/dhis/android/core/common/State;Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;Lorg/hisp/dhis/android/core/server/LoginConfig;Lorg/hisp/dhis/android/core/common/AuthorizationType;)V
 	public final fun authorizationType ()Lorg/hisp/dhis/android/core/common/AuthorizationType;
 	public static final fun builder ()Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Lorg/hisp/dhis/android/core/common/AuthorizationType;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()Ljava/util/Date;
-	public final fun component5 ()Ljava/util/Date;
+	public final fun component4 ()Lkotlin/time/Instant;
+	public final fun component5 ()Lkotlin/time/Instant;
 	public final fun component6 ()Z
 	public final fun component7 ()Lorg/hisp/dhis/android/core/common/State;
 	public final fun component8 ()Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;
 	public final fun component9 ()Lorg/hisp/dhis/android/core/server/LoginConfig;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;ZLorg/hisp/dhis/android/core/common/State;Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;Lorg/hisp/dhis/android/core/server/LoginConfig;Lorg/hisp/dhis/android/core/common/AuthorizationType;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;ZLorg/hisp/dhis/android/core/common/State;Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;Lorg/hisp/dhis/android/core/server/LoginConfig;Lorg/hisp/dhis/android/core/common/AuthorizationType;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;Lkotlin/time/Instant;ZLorg/hisp/dhis/android/core/common/State;Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;Lorg/hisp/dhis/android/core/server/LoginConfig;Lorg/hisp/dhis/android/core/common/AuthorizationType;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;Lkotlin/time/Instant;ZLorg/hisp/dhis/android/core/common/State;Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;Lorg/hisp/dhis/android/core/server/LoginConfig;Lorg/hisp/dhis/android/core/common/AuthorizationType;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount;
 	public final fun databaseCreationDate ()Ljava/util/Date;
 	public final fun databaseName ()Ljava/lang/String;
 	public final fun encrypted ()Z
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAuthorizationType ()Lorg/hisp/dhis/android/core/common/AuthorizationType;
-	public final fun getDatabaseCreationDate ()Ljava/util/Date;
+	public final fun getDatabaseCreationDate ()Lkotlin/time/Instant;
 	public final fun getDatabaseName ()Ljava/lang/String;
 	public final fun getEncrypted ()Z
 	public final fun getImportDB ()Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;
-	public final fun getLastAccessDate ()Ljava/util/Date;
+	public final fun getLastAccessDate ()Lkotlin/time/Instant;
 	public final fun getLoginConfig ()Lorg/hisp/dhis/android/core/server/LoginConfig;
 	public final fun getServerUrl ()Ljava/lang/String;
 	public final fun getSyncState ()Lorg/hisp/dhis/android/core/common/State;
@@ -5837,7 +5837,7 @@ public final class org/hisp/dhis/android/core/configuration/internal/DatabaseAcc
 
 public class org/hisp/dhis/android/core/configuration/internal/DatabaseAccountBuilder {
 	public static final field Companion Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountBuilder$Companion;
-	protected field databaseCreationDate Ljava/util/Date;
+	protected field databaseCreationDate Lkotlin/time/Instant;
 	protected field databaseName Ljava/lang/String;
 	protected field serverUrl Ljava/lang/String;
 	protected field username Ljava/lang/String;
@@ -5845,28 +5845,30 @@ public class org/hisp/dhis/android/core/configuration/internal/DatabaseAccountBu
 	public final fun authorizationType (Lorg/hisp/dhis/android/core/common/AuthorizationType;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
 	public fun build ()Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount;
 	public final fun databaseCreationDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
+	public final fun databaseCreationDate (Lkotlin/time/Instant;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
 	public final fun databaseName (Ljava/lang/String;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
 	public final fun encrypted (Z)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
 	protected final fun getAuthorizationType ()Lorg/hisp/dhis/android/core/common/AuthorizationType;
-	protected final fun getDatabaseCreationDate ()Ljava/util/Date;
+	protected final fun getDatabaseCreationDate ()Lkotlin/time/Instant;
 	protected final fun getDatabaseName ()Ljava/lang/String;
 	protected final fun getEncrypted ()Z
 	protected final fun getImportDB ()Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;
-	protected final fun getLastAccessDate ()Ljava/util/Date;
+	protected final fun getLastAccessDate ()Lkotlin/time/Instant;
 	protected final fun getLoginConfig ()Lorg/hisp/dhis/android/core/server/LoginConfig;
 	protected final fun getServerUrl ()Ljava/lang/String;
 	protected final fun getSyncState ()Lorg/hisp/dhis/android/core/common/State;
 	protected final fun getUsername ()Ljava/lang/String;
 	public final fun importDB (Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
 	public final fun lastAccessDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
+	public final fun lastAccessDate (Lkotlin/time/Instant;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
 	public final fun loginConfig (Lorg/hisp/dhis/android/core/server/LoginConfig;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
 	public final fun serverUrl (Ljava/lang/String;)Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccount$Builder;
 	protected final fun setAuthorizationType (Lorg/hisp/dhis/android/core/common/AuthorizationType;)V
-	protected final fun setDatabaseCreationDate (Ljava/util/Date;)V
+	protected final fun setDatabaseCreationDate (Lkotlin/time/Instant;)V
 	protected final fun setDatabaseName (Ljava/lang/String;)V
 	protected final fun setEncrypted (Z)V
 	protected final fun setImportDB (Lorg/hisp/dhis/android/core/configuration/internal/DatabaseAccountImport;)V
-	protected final fun setLastAccessDate (Ljava/util/Date;)V
+	protected final fun setLastAccessDate (Lkotlin/time/Instant;)V
 	protected final fun setLoginConfig (Lorg/hisp/dhis/android/core/server/LoginConfig;)V
 	protected final fun setServerUrl (Ljava/lang/String;)V
 	protected final fun setSyncState (Lorg/hisp/dhis/android/core/common/State;)V
@@ -8327,13 +8329,13 @@ public final class org/hisp/dhis/android/core/datavalue/DataValueCollectionRepos
 
 public final class org/hisp/dhis/android/core/datavalue/DataValueConflict : org/hisp/dhis/android/core/common/CoreObject {
 	public static final field Companion Lorg/hisp/dhis/android/core/datavalue/DataValueConflict$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Ljava/util/Date;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Lkotlin/time/Instant;)V
 	public final fun attributeOptionCombo ()Ljava/lang/String;
 	public static final fun builder ()Lorg/hisp/dhis/android/core/datavalue/DataValueConflict$Builder;
 	public final fun categoryOptionCombo ()Ljava/lang/String;
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Lorg/hisp/dhis/android/core/imports/ImportStatus;
-	public final fun component11 ()Ljava/util/Date;
+	public final fun component11 ()Lkotlin/time/Instant;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
@@ -8343,8 +8345,8 @@ public final class org/hisp/dhis/android/core/datavalue/DataValueConflict : org/
 	public final fun component8 ()Ljava/lang/String;
 	public final fun component9 ()Ljava/lang/String;
 	public final fun conflict ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Ljava/util/Date;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/datavalue/DataValueConflict;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Ljava/util/Date;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Lkotlin/time/Instant;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/datavalue/DataValueConflict;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Lkotlin/time/Instant;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict;
 	public final fun created ()Ljava/util/Date;
 	public final fun dataElement ()Ljava/lang/String;
 	public final fun displayDescription ()Ljava/lang/String;
@@ -8353,7 +8355,7 @@ public final class org/hisp/dhis/android/core/datavalue/DataValueConflict : org/
 	public final fun getAttributeOptionCombo ()Ljava/lang/String;
 	public final fun getCategoryOptionCombo ()Ljava/lang/String;
 	public final fun getConflict ()Ljava/lang/String;
-	public final fun getCreated ()Ljava/util/Date;
+	public final fun getCreated ()Lkotlin/time/Instant;
 	public final fun getDataElement ()Ljava/lang/String;
 	public final fun getDisplayDescription ()Ljava/lang/String;
 	public final fun getErrorCode ()Ljava/lang/String;
@@ -8391,13 +8393,14 @@ public class org/hisp/dhis/android/core/datavalue/DataValueConflictBuilder {
 	public final fun categoryOptionCombo (Ljava/lang/String;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict$Builder;
 	public final fun conflict (Ljava/lang/String;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict$Builder;
 	public final fun created (Ljava/util/Date;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict$Builder;
+	public final fun created (Lkotlin/time/Instant;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict$Builder;
 	public final fun dataElement (Ljava/lang/String;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict$Builder;
 	public final fun displayDescription (Ljava/lang/String;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict$Builder;
 	public final fun errorCode (Ljava/lang/String;)Lorg/hisp/dhis/android/core/datavalue/DataValueConflict$Builder;
 	protected final fun getAttributeOptionCombo ()Ljava/lang/String;
 	protected final fun getCategoryOptionCombo ()Ljava/lang/String;
 	protected final fun getConflict ()Ljava/lang/String;
-	protected final fun getCreated ()Ljava/util/Date;
+	protected final fun getCreated ()Lkotlin/time/Instant;
 	protected final fun getDataElement ()Ljava/lang/String;
 	protected final fun getDisplayDescription ()Ljava/lang/String;
 	protected final fun getErrorCode ()Ljava/lang/String;
@@ -8410,7 +8413,7 @@ public class org/hisp/dhis/android/core/datavalue/DataValueConflictBuilder {
 	protected final fun setAttributeOptionCombo (Ljava/lang/String;)V
 	protected final fun setCategoryOptionCombo (Ljava/lang/String;)V
 	protected final fun setConflict (Ljava/lang/String;)V
-	protected final fun setCreated (Ljava/util/Date;)V
+	protected final fun setCreated (Lkotlin/time/Instant;)V
 	protected final fun setDataElement (Ljava/lang/String;)V
 	protected final fun setDisplayDescription (Ljava/lang/String;)V
 	protected final fun setErrorCode (Ljava/lang/String;)V
@@ -10632,12 +10635,12 @@ public final class org/hisp/dhis/android/core/imports/OrgHispDhisAndroidCoreImpo
 
 public final class org/hisp/dhis/android/core/imports/TrackerImportConflict : org/hisp/dhis/android/core/common/CoreObject {
 	public static final field Companion Lorg/hisp/dhis/android/core/imports/TrackerImportConflict$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Ljava/util/Date;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Lkotlin/time/Instant;)V
 	public static final fun builder ()Lorg/hisp/dhis/android/core/imports/TrackerImportConflict$Builder;
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Ljava/lang/String;
 	public final fun component11 ()Lorg/hisp/dhis/android/core/imports/ImportStatus;
-	public final fun component12 ()Ljava/util/Date;
+	public final fun component12 ()Lkotlin/time/Instant;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
@@ -10647,8 +10650,8 @@ public final class org/hisp/dhis/android/core/imports/TrackerImportConflict : or
 	public final fun component8 ()Ljava/lang/String;
 	public final fun component9 ()Ljava/lang/String;
 	public final fun conflict ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Ljava/util/Date;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/imports/TrackerImportConflict;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Ljava/util/Date;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Lkotlin/time/Instant;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/imports/TrackerImportConflict;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/imports/ImportStatus;Lkotlin/time/Instant;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict;
 	public final fun created ()Ljava/util/Date;
 	public final fun dataElement ()Ljava/lang/String;
 	public final fun displayDescription ()Ljava/lang/String;
@@ -10657,7 +10660,7 @@ public final class org/hisp/dhis/android/core/imports/TrackerImportConflict : or
 	public final fun errorCode ()Ljava/lang/String;
 	public final fun event ()Ljava/lang/String;
 	public final fun getConflict ()Ljava/lang/String;
-	public final fun getCreated ()Ljava/util/Date;
+	public final fun getCreated ()Lkotlin/time/Instant;
 	public final fun getDataElement ()Ljava/lang/String;
 	public final fun getDisplayDescription ()Ljava/lang/String;
 	public final fun getEnrollment ()Ljava/lang/String;
@@ -10692,13 +10695,14 @@ public class org/hisp/dhis/android/core/imports/TrackerImportConflictBuilder {
 	public fun build ()Lorg/hisp/dhis/android/core/imports/TrackerImportConflict;
 	public final fun conflict (Ljava/lang/String;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict$Builder;
 	public final fun created (Ljava/util/Date;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict$Builder;
+	public final fun created (Lkotlin/time/Instant;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict$Builder;
 	public final fun dataElement (Ljava/lang/String;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict$Builder;
 	public final fun displayDescription (Ljava/lang/String;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict$Builder;
 	public final fun enrollment (Ljava/lang/String;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict$Builder;
 	public final fun errorCode (Ljava/lang/String;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict$Builder;
 	public final fun event (Ljava/lang/String;)Lorg/hisp/dhis/android/core/imports/TrackerImportConflict$Builder;
 	protected final fun getConflict ()Ljava/lang/String;
-	protected final fun getCreated ()Ljava/util/Date;
+	protected final fun getCreated ()Lkotlin/time/Instant;
 	protected final fun getDataElement ()Ljava/lang/String;
 	protected final fun getDisplayDescription ()Ljava/lang/String;
 	protected final fun getEnrollment ()Ljava/lang/String;
@@ -10710,7 +10714,7 @@ public class org/hisp/dhis/android/core/imports/TrackerImportConflictBuilder {
 	protected final fun getTrackedEntityInstance ()Ljava/lang/String;
 	protected final fun getValue ()Ljava/lang/String;
 	protected final fun setConflict (Ljava/lang/String;)V
-	protected final fun setCreated (Ljava/util/Date;)V
+	protected final fun setCreated (Lkotlin/time/Instant;)V
 	protected final fun setDataElement (Ljava/lang/String;)V
 	protected final fun setDisplayDescription (Ljava/lang/String;)V
 	protected final fun setEnrollment (Ljava/lang/String;)V
@@ -11513,7 +11517,7 @@ public final class org/hisp/dhis/android/core/legendset/ProgramIndicatorLegendSe
 
 public final class org/hisp/dhis/android/core/maintenance/D2Error : java/lang/Exception, org/hisp/dhis/android/core/common/CoreObject {
 	public static final field Companion Lorg/hisp/dhis/android/core/maintenance/D2Error$Companion;
-	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Exception;Ljava/util/Date;)V
+	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Exception;Lkotlin/time/Instant;)V
 	public static final fun builder ()Lorg/hisp/dhis/android/core/maintenance/D2Error$Builder;
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;
@@ -11521,15 +11525,15 @@ public final class org/hisp/dhis/android/core/maintenance/D2Error : java/lang/Ex
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Ljava/lang/Integer;
 	public final fun component6 ()Ljava/lang/Exception;
-	public final fun component7 ()Ljava/util/Date;
-	public final fun copy (Ljava/lang/String;Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Exception;Ljava/util/Date;)Lorg/hisp/dhis/android/core/maintenance/D2Error;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/maintenance/D2Error;Ljava/lang/String;Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Exception;Ljava/util/Date;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/maintenance/D2Error;
+	public final fun component7 ()Lkotlin/time/Instant;
+	public final fun copy (Ljava/lang/String;Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Exception;Lkotlin/time/Instant;)Lorg/hisp/dhis/android/core/maintenance/D2Error;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/maintenance/D2Error;Ljava/lang/String;Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Exception;Lkotlin/time/Instant;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/maintenance/D2Error;
 	public final fun created ()Ljava/util/Date;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun errorCode ()Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;
 	public final fun errorComponent ()Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;
 	public final fun errorDescription ()Ljava/lang/String;
-	public final fun getCreated ()Ljava/util/Date;
+	public final fun getCreated ()Lkotlin/time/Instant;
 	public final fun getErrorCode ()Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;
 	public final fun getErrorComponent ()Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;
 	public final fun getErrorDescription ()Ljava/lang/String;
@@ -11560,10 +11564,11 @@ public class org/hisp/dhis/android/core/maintenance/D2ErrorBuilder {
 	public fun <init> ()V
 	public fun build ()Lorg/hisp/dhis/android/core/maintenance/D2Error;
 	public final fun created (Ljava/util/Date;)Lorg/hisp/dhis/android/core/maintenance/D2Error$Builder;
+	public final fun created (Lkotlin/time/Instant;)Lorg/hisp/dhis/android/core/maintenance/D2Error$Builder;
 	public final fun errorCode (Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;)Lorg/hisp/dhis/android/core/maintenance/D2Error$Builder;
 	public final fun errorComponent (Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;)Lorg/hisp/dhis/android/core/maintenance/D2Error$Builder;
 	public final fun errorDescription (Ljava/lang/String;)Lorg/hisp/dhis/android/core/maintenance/D2Error$Builder;
-	protected final fun getCreated ()Ljava/util/Date;
+	protected final fun getCreated ()Lkotlin/time/Instant;
 	protected final fun getErrorCode ()Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;
 	protected final fun getErrorComponent ()Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;
 	protected final fun getErrorDescription ()Ljava/lang/String;
@@ -11572,7 +11577,7 @@ public class org/hisp/dhis/android/core/maintenance/D2ErrorBuilder {
 	protected final fun getUrl ()Ljava/lang/String;
 	public final fun httpErrorCode (Ljava/lang/Integer;)Lorg/hisp/dhis/android/core/maintenance/D2Error$Builder;
 	public final fun originalException (Ljava/lang/Exception;)Lorg/hisp/dhis/android/core/maintenance/D2Error$Builder;
-	protected final fun setCreated (Ljava/util/Date;)V
+	protected final fun setCreated (Lkotlin/time/Instant;)V
 	protected final fun setErrorCode (Lorg/hisp/dhis/android/core/maintenance/D2ErrorCode;)V
 	protected final fun setErrorComponent (Lorg/hisp/dhis/android/core/maintenance/D2ErrorComponent;)V
 	protected final fun setErrorDescription (Ljava/lang/String;)V
@@ -11686,7 +11691,7 @@ public final class org/hisp/dhis/android/core/maintenance/D2ErrorComponent : jav
 
 public final class org/hisp/dhis/android/core/maintenance/ForeignKeyViolation : org/hisp/dhis/android/core/common/CoreObject {
 	public static final field Companion Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;)V
 	public static final fun builder ()Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation$Builder;
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
@@ -11695,16 +11700,16 @@ public final class org/hisp/dhis/android/core/maintenance/ForeignKeyViolation : 
 	public final fun component5 ()Ljava/lang/String;
 	public final fun component6 ()Ljava/lang/String;
 	public final fun component7 ()Ljava/lang/String;
-	public final fun component8 ()Ljava/util/Date;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation;
+	public final fun component8 ()Lkotlin/time/Instant;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation;
 	public final fun created ()Ljava/util/Date;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun fromColumn ()Ljava/lang/String;
 	public final fun fromObjectRow ()Ljava/lang/String;
 	public final fun fromObjectUid ()Ljava/lang/String;
 	public final fun fromTable ()Ljava/lang/String;
-	public final fun getCreated ()Ljava/util/Date;
+	public final fun getCreated ()Lkotlin/time/Instant;
 	public final fun getFromColumn ()Ljava/lang/String;
 	public final fun getFromObjectRow ()Ljava/lang/String;
 	public final fun getFromObjectUid ()Ljava/lang/String;
@@ -11733,11 +11738,12 @@ public class org/hisp/dhis/android/core/maintenance/ForeignKeyViolationBuilder {
 	public fun <init> ()V
 	public fun build ()Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation;
 	public final fun created (Ljava/util/Date;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation$Builder;
+	public final fun created (Lkotlin/time/Instant;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation$Builder;
 	public final fun fromColumn (Ljava/lang/String;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation$Builder;
 	public final fun fromObjectRow (Ljava/lang/String;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation$Builder;
 	public final fun fromObjectUid (Ljava/lang/String;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation$Builder;
 	public final fun fromTable (Ljava/lang/String;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation$Builder;
-	protected final fun getCreated ()Ljava/util/Date;
+	protected final fun getCreated ()Lkotlin/time/Instant;
 	protected final fun getFromColumn ()Ljava/lang/String;
 	protected final fun getFromObjectRow ()Ljava/lang/String;
 	protected final fun getFromObjectUid ()Ljava/lang/String;
@@ -11746,7 +11752,7 @@ public class org/hisp/dhis/android/core/maintenance/ForeignKeyViolationBuilder {
 	protected final fun getToColumn ()Ljava/lang/String;
 	protected final fun getToTable ()Ljava/lang/String;
 	public final fun notFoundValue (Ljava/lang/String;)Lorg/hisp/dhis/android/core/maintenance/ForeignKeyViolation$Builder;
-	protected final fun setCreated (Ljava/util/Date;)V
+	protected final fun setCreated (Lkotlin/time/Instant;)V
 	protected final fun setFromColumn (Ljava/lang/String;)V
 	protected final fun setFromObjectRow (Ljava/lang/String;)V
 	protected final fun setFromObjectUid (Ljava/lang/String;)V

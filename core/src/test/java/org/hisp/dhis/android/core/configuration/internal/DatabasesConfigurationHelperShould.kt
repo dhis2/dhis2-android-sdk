@@ -28,9 +28,13 @@
 package org.hisp.dhis.android.core.configuration.internal
 
 import com.google.common.truth.Truth.assertThat
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import org.hisp.dhis.android.core.common.AuthorizationType
 import org.hisp.dhis.android.core.configuration.internal.DatabasesConfigurationUtil.buildUserConfiguration
+import org.hisp.dhis.android.core.period.clock.internal.FixedClockProvider
 import org.junit.Test
 
 class DatabasesConfigurationHelperShould {
@@ -48,8 +52,8 @@ class DatabasesConfigurationHelperShould {
         .serverUrl(url1)
         .databaseName(dbName11)
         .encrypted(false)
-        .databaseCreationDate(DateUtils.DATE_FORMAT.parse(DATE))
-        .lastAccessDate(DateUtils.DATE_FORMAT.parse(DATE))
+        .databaseCreationDate(NOW)
+        .lastAccessDate(NOW)
         .authorizationType(AuthorizationType.BASIC)
         .build()
 
@@ -58,8 +62,8 @@ class DatabasesConfigurationHelperShould {
         .serverUrl(url1)
         .databaseName(dbName12)
         .encrypted(false)
-        .databaseCreationDate(DateUtils.DATE_FORMAT.parse(DATE))
-        .lastAccessDate(DateUtils.DATE_FORMAT.parse(DATE))
+        .databaseCreationDate(NOW)
+        .lastAccessDate(NOW)
         .authorizationType(AuthorizationType.BASIC)
         .build()
 
@@ -68,8 +72,8 @@ class DatabasesConfigurationHelperShould {
         .serverUrl(url2)
         .databaseName(dbName22)
         .encrypted(false)
-        .databaseCreationDate(DateUtils.DATE_FORMAT.parse(DATE))
-        .lastAccessDate(DateUtils.DATE_FORMAT.parse(DATE))
+        .databaseCreationDate(NOW)
+        .lastAccessDate(NOW)
         .authorizationType(AuthorizationType.BASIC)
         .build()
 
@@ -91,9 +95,7 @@ class DatabasesConfigurationHelperShould {
 
     private val helper = DatabaseConfigurationHelper(
         nameGenerator,
-        object : DateProvider {
-            override val dateStr: String = DATE
-        },
+        FixedClockProvider(DATE),
     )
 
     @Test
@@ -394,7 +396,7 @@ class DatabasesConfigurationHelperShould {
             .serverUrl(serverUrl)
             .databaseName(nameGenerator.getDatabaseName(serverUrl, username1, false))
             .encrypted(false)
-            .databaseCreationDate(DateUtils.DATE_FORMAT.parse(DATE))
+            .databaseCreationDate(NOW)
             .build()
 
         return DatabasesConfiguration.builder()
@@ -403,8 +405,9 @@ class DatabasesConfigurationHelperShould {
     }
 
     companion object {
-        private const val DATE = "2014-06-06T20:44:21.375"
-        private val SHORT_DATE = DateUtils.SIMPLE_DATE_FORMAT.parse("2024-01-01")
+        private val DATE = LocalDateTime(2014, 6, 6, 20, 44, 21, 375_000_000)
+        private val NOW = FixedClockProvider(DATE).clock.now()
+        private val SHORT_DATE = LocalDate(2024, 1, 1).atStartOfDayIn(TimeZone.currentSystemDefault())
         private const val URL_WITH_SLASHES = "https://play.im.dhis2.org/stable-2-42-2"
         private const val URL_WITH_BACKSLASHES = "https://play.im.dhis2.org\\stable-2-42-2"
     }

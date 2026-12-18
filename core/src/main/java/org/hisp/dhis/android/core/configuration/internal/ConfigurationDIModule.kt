@@ -27,20 +27,9 @@
  */
 package org.hisp.dhis.android.core.configuration.internal
 
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Module
-import org.koin.core.annotation.Singleton
-import java.util.Date
 
 @Module
 @ComponentScan
-internal class ConfigurationDIModule {
-    @Singleton
-    fun dateProvider(): DateProvider {
-        return object : DateProvider {
-            override val dateStr: String
-                get() = DateUtils.DATE_FORMAT.format(Date())
-        }
-    }
-}
+internal class ConfigurationDIModule

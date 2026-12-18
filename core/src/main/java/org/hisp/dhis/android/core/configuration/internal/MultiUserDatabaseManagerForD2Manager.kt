@@ -30,14 +30,15 @@ package org.hisp.dhis.android.core.configuration.internal
 import org.hisp.dhis.android.core.arch.api.internal.ServerURLWrapper
 import org.hisp.dhis.android.core.arch.db.access.DatabaseManager
 import org.hisp.dhis.android.core.arch.storage.internal.Credentials
+import org.hisp.dhis.android.core.period.clock.internal.ClockProvider
 import org.koin.core.annotation.Singleton
-import java.util.Date
 
 @Singleton
 internal class MultiUserDatabaseManagerForD2Manager(
     private val migration: DatabaseConfigurationMigration,
     private val databaseManager: DatabaseManager,
     private val databaseConfigurationStore: DatabaseConfigurationInsecureStore,
+    private val clockProvider: ClockProvider,
 ) {
     fun loadIfLogged(credentials: Credentials?) {
         val databaseConfiguration = databaseConfigurationStore.get()
@@ -58,7 +59,7 @@ internal class MultiUserDatabaseManagerForD2Manager(
             .encrypted(encrypt)
             .username(username)
             .serverUrl(serverUrl)
-            .databaseCreationDate(Date())
+            .databaseCreationDate(clockProvider.clock.now())
             .build()
         ServerURLWrapper.setServerUrl(serverUrl)
         databaseManager.createOrOpenDatabase(config)

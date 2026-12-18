@@ -32,6 +32,8 @@ import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.arch.storage.internal.Credentials
 import org.hisp.dhis.android.core.common.AuthorizationType
 import org.hisp.dhis.android.core.common.BaseCallShould
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
+import org.hisp.dhis.android.core.period.clock.internal.createFixed
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,8 +57,8 @@ class MultiUserDatabaseManagerForD2ManagerUnitShould : BaseCallShould() {
         .username(username)
         .serverUrl(serverUrl)
         .encrypted(false)
-        .databaseCreationDate(DateUtils.DATE_FORMAT.parse(DATE))
-        .lastAccessDate(DateUtils.DATE_FORMAT.parse(DATE))
+        .databaseCreationDate(DateUtils.DATE_FORMAT.parseInstant(DATE))
+        .lastAccessDate(DateUtils.DATE_FORMAT.parseInstant(DATE))
         .authorizationType(AuthorizationType.BASIC)
         .build()
 
@@ -74,6 +76,7 @@ class MultiUserDatabaseManagerForD2ManagerUnitShould : BaseCallShould() {
             migration,
             databaseManager,
             databaseConfigurationStore,
+            ClockProviderFactory.createFixed(),
         )
         whenever(databaseConfigurationStore.get()).doReturn(databasesConfiguration)
     }

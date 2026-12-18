@@ -30,6 +30,11 @@ package org.hisp.dhis.android.core.settings.internal
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
+import org.hisp.dhis.android.core.maintenance.D2Error
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
+import org.hisp.dhis.android.core.period.clock.internal.reset
+import org.hisp.dhis.android.core.period.clock.internal.setFixed
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,6 +58,21 @@ class SettingsAppInfoManagerShould {
             }
             manager = SettingsAppInfoManagerImpl(settingsAppInfoCall)
         }
+    }
+
+    @After
+    fun tearDown() {
+        ClockProviderFactory.reset()
+    }
+
+    @Test
+    fun date_the_data_store_empty_error_when_it_is_thrown() = runTest {
+        settingsAppInfoCall.stub { onBlocking { fetch() } doReturn SettingsAppVersion.DataStoreEmpty }
+        ClockProviderFactory.setFixed()
+
+        val error = runCatching { manager.getDataStoreVersion() }.exceptionOrNull() as D2Error
+
+        assertThat(error.created).isEqualTo(ClockProviderFactory.clockProvider.clock.now())
     }
 
     @Test

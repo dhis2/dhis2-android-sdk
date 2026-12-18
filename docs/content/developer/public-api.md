@@ -28,3 +28,5 @@ val modified = event.toBuilder().status(EventStatus.COMPLETED).build()
 ## Binary compatibility { #android_sdk_binary_compatibility }
 
 The public API surface is tracked in a dump file (`core/api/core.api`) that is validated on every build, so unintended breaking changes are caught before a release. Deprecated members are kept for at least one minor release cycle and are annotated with a `ReplaceWith` hint that Android Studio can apply automatically.
+
+The members that move from `java.util.Date` to the multiplatform date types are listed in [Dates migration](#android_sdk_dates_migration).

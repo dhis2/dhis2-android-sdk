@@ -30,6 +30,8 @@ package org.hisp.dhis.android.core.tracker.importer
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
+import org.hisp.dhis.android.core.period.clock.internal.createFixed
 import org.hisp.dhis.android.core.tracker.importer.internal.JobValidationError
 import org.hisp.dhis.android.core.tracker.importer.internal.TrackerConflictHelper
 import org.hisp.dhis.android.core.tracker.importer.internal.TrackerImporterObjectType
@@ -57,14 +59,15 @@ class TrackerConflictHelperShould {
 
     @Test
     fun `Should return the import error display description when passing a valid ErrorCode`() = runTest {
-        val trackerImportConflict = TrackerConflictHelper(context, selector).getConflictBuilder(errorReport).build()
+        val trackerImportConflict = TrackerConflictHelper(context, selector, ClockProviderFactory.createFixed())
+            .getConflictBuilder(errorReport).build()
         assertThat(trackerImportConflict.displayDescription())
             .isEqualTo("The Antenatal care visiting event was not found in the server. (Event: PXi7gfVIk1p)")
     }
 
     @Test
     fun `Should return the error message display description when passing a wrong ErrorCode`() = runTest {
-        val trackerImportConflict = TrackerConflictHelper(context, selector)
+        val trackerImportConflict = TrackerConflictHelper(context, selector, ClockProviderFactory.createFixed())
             .getConflictBuilder(wrongCodeErrorReport).build()
         assertThat(trackerImportConflict.displayDescription())
             .isEqualTo("Event: `PXi7gfVIk1p`, do not exist.")

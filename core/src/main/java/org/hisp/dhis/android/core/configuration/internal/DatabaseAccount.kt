@@ -28,10 +28,13 @@
 package org.hisp.dhis.android.core.configuration.internal
 
 import org.hisp.dhis.android.annotations.ModelBuilder
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
 import org.hisp.dhis.android.core.common.AuthorizationType
 import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.server.LoginConfig
 import java.util.Date
+import kotlin.time.Instant
 
 @Suppress("TooManyFunctions")
 @ModelBuilder
@@ -39,8 +42,8 @@ data class DatabaseAccount(
     val username: String,
     val serverUrl: String,
     val databaseName: String,
-    val databaseCreationDate: Date,
-    val lastAccessDate: Date?,
+    val databaseCreationDate: Instant,
+    val lastAccessDate: Instant?,
     val encrypted: Boolean,
     val syncState: State?,
     val importDB: DatabaseAccountImport?,
@@ -50,8 +53,13 @@ data class DatabaseAccount(
     fun username(): String = username
     fun serverUrl(): String = serverUrl
     fun databaseName(): String = databaseName
-    fun databaseCreationDate(): Date = databaseCreationDate
-    fun lastAccessDate(): Date? = lastAccessDate
+    @Deprecated(
+        "Use the databaseCreationDate property (Instant). " + JAVA_DATE_DEPRECATION,
+        ReplaceWith("databaseCreationDate"),
+    )
+    fun databaseCreationDate(): Date = databaseCreationDate.toJavaDate()
+    @Deprecated("Use the lastAccessDate property (Instant). " + JAVA_DATE_DEPRECATION, ReplaceWith("lastAccessDate"))
+    fun lastAccessDate(): Date? = lastAccessDate?.toJavaDate()
     fun encrypted(): Boolean = encrypted
     fun syncState(): State? = syncState
     fun importDB(): DatabaseAccountImport? = importDB

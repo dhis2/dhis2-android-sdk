@@ -29,12 +29,13 @@
 package org.hisp.dhis.android.persistence.configuration
 
 import kotlinx.serialization.Serializable
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.common.AuthorizationType
 import org.hisp.dhis.android.core.common.State
 import org.hisp.dhis.android.core.configuration.internal.DatabaseAccount
 import org.hisp.dhis.android.core.util.dateFormat
 import org.hisp.dhis.android.core.util.dateFormatNonNull
+import org.hisp.dhis.android.core.util.toKtxInstant
+import org.hisp.dhis.android.core.util.toKtxInstantNonNull
 import org.hisp.dhis.android.persistence.common.EntityDB
 import org.hisp.dhis.android.persistence.server.LoginConfigDB
 import org.hisp.dhis.android.persistence.server.toDB
@@ -58,8 +59,8 @@ internal data class DatabaseAccountDB(
             username(username)
             serverUrl(serverUrl)
             databaseName(databaseName)
-            databaseCreationDate(DateUtils.DATE_FORMAT.parse(databaseCreationDate))
-            lastAccessDate?.let { lastAccessDate(DateUtils.DATE_FORMAT.parse(it)) }
+            databaseCreationDate(databaseCreationDate.toKtxInstantNonNull())
+            lastAccessDate(lastAccessDate.toKtxInstant())
             encrypted(encrypted)
             syncState(syncState?.let { State.valueOf(it) })
             importDB(importDB?.toDomain())
@@ -74,8 +75,8 @@ internal fun DatabaseAccount.toDB(): DatabaseAccountDB {
         username = username(),
         serverUrl = serverUrl(),
         databaseName = databaseName(),
-        databaseCreationDate = databaseCreationDate().dateFormatNonNull(),
-        lastAccessDate = lastAccessDate().dateFormat(),
+        databaseCreationDate = databaseCreationDate.dateFormatNonNull(),
+        lastAccessDate = lastAccessDate.dateFormat(),
         encrypted = encrypted(),
         syncState = syncState()?.name,
         importDB = importDB()?.toDB(),

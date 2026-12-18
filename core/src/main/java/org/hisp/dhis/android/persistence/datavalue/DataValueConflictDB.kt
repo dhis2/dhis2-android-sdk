@@ -4,7 +4,7 @@ import androidx.room3.Entity
 import org.hisp.dhis.android.core.datavalue.DataValueConflict
 import org.hisp.dhis.android.core.imports.ImportStatus
 import org.hisp.dhis.android.core.util.dateFormat
-import org.hisp.dhis.android.core.util.toJavaDate
+import org.hisp.dhis.android.core.util.toKtxInstant
 import org.hisp.dhis.android.persistence.common.EntityDB
 
 @Entity(
@@ -36,7 +36,7 @@ internal data class DataValueConflictDB(
             orgUnit(orgUnit)
             errorCode(errorCode)
             status?.let { status(ImportStatus.valueOf(it)) }
-            created(created.toJavaDate())
+            created(created.toKtxInstant())
             displayDescription(displayDescription)
         }.build()
     }
@@ -53,7 +53,7 @@ internal fun DataValueConflict.toDB(): DataValueConflictDB {
         orgUnit = orgUnit(),
         errorCode = errorCode(),
         status = status()?.name,
-        created = created().dateFormat(),
+        created = created.dateFormat(),
         displayDescription = displayDescription(),
     )
 }

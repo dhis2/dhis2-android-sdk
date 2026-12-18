@@ -7,7 +7,7 @@ import androidx.room3.PrimaryKey
 import org.hisp.dhis.android.core.imports.ImportStatus
 import org.hisp.dhis.android.core.imports.TrackerImportConflict
 import org.hisp.dhis.android.core.util.dateFormat
-import org.hisp.dhis.android.core.util.toJavaDate
+import org.hisp.dhis.android.core.util.toKtxInstant
 import org.hisp.dhis.android.persistence.common.EntityDB
 import org.hisp.dhis.android.persistence.enrollment.EnrollmentDB
 import org.hisp.dhis.android.persistence.event.EventDB
@@ -67,7 +67,7 @@ internal data class TrackerImportConflictDB(
             tableReference(tableReference)
             errorCode(errorCode)
             status?.let { status(ImportStatus.valueOf(it)) }
-            created(created.toJavaDate())
+            created(created.toKtxInstant())
             displayDescription(displayDescription)
             trackedEntityAttribute(trackedEntityAttribute)
             dataElement(dataElement)
@@ -85,7 +85,7 @@ internal fun TrackerImportConflict.toDB(): TrackerImportConflictDB {
         tableReference = tableReference(),
         errorCode = errorCode(),
         status = status()?.name,
-        created = created().dateFormat(),
+        created = created.dateFormat(),
         displayDescription = displayDescription(),
         trackedEntityAttribute = trackedEntityAttribute(),
         dataElement = dataElement(),

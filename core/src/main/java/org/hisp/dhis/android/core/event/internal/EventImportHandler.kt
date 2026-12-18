@@ -39,10 +39,10 @@ import org.hisp.dhis.android.core.imports.internal.EventImportSummary
 import org.hisp.dhis.android.core.imports.internal.TEIWebResponseHandlerSummary
 import org.hisp.dhis.android.core.imports.internal.TrackerImportConflictParser
 import org.hisp.dhis.android.core.imports.internal.TrackerImportConflictStore
+import org.hisp.dhis.android.core.period.clock.internal.ClockProvider
 import org.hisp.dhis.android.core.tracker.importer.internal.JobReportEventHandler
 import org.hisp.dhis.android.persistence.event.EventTableInfo
 import org.koin.core.annotation.Singleton
-import java.util.*
 
 @Singleton
 internal class EventImportHandler(
@@ -52,6 +52,7 @@ internal class EventImportHandler(
     private val trackerImportConflictParser: TrackerImportConflictParser,
     private val jobReportEventHandler: JobReportEventHandler,
     private val dataStatePropagator: DataStatePropagator,
+    private val clockProvider: ClockProvider,
 ) {
 
     @Suppress("NestedBlockDepth")
@@ -162,6 +163,6 @@ internal class EventImportHandler(
             .event(eventImportSummary.reference)
             .tableReference(EventTableInfo.TABLE_INFO.name())
             .status(eventImportSummary.status)
-            .created(Date())
+            .created(clockProvider.clock.now())
     }
 }

@@ -36,7 +36,8 @@ import org.hisp.dhis.android.core.arch.db.access.DatabaseExportMetadata
 import org.hisp.dhis.android.core.arch.db.access.DatabaseImportExport
 import org.hisp.dhis.android.core.arch.file.internal.ArchiveHelper
 import org.hisp.dhis.android.core.arch.file.internal.PlatformDirectories
-import org.hisp.dhis.android.core.arch.helpers.DateUtils.getCurrentTimeAndDate
+import org.hisp.dhis.android.core.arch.helpers.DateUtils
+import org.hisp.dhis.android.core.arch.helpers.DateUtils.formatCompactDateTime
 import org.hisp.dhis.android.core.arch.json.internal.KotlinxJsonParser
 import org.hisp.dhis.android.core.arch.storage.internal.CredentialsSecureStore
 import org.hisp.dhis.android.core.configuration.internal.DatabaseAccount
@@ -44,12 +45,11 @@ import org.hisp.dhis.android.core.configuration.internal.MultiUserDatabaseManage
 import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.maintenance.D2ErrorCode
 import org.hisp.dhis.android.core.maintenance.D2ErrorComponent
+import org.hisp.dhis.android.core.period.clock.internal.ClockProvider
 import org.hisp.dhis.android.core.user.UserModule
 import org.hisp.dhis.android.core.util.copyTo
 import org.hisp.dhis.android.core.util.deleteIfExists
-import org.hisp.dhis.android.core.util.simpleDateFormatNonNull
 import org.koin.core.annotation.Singleton
-import java.util.Date
 
 @Singleton
 internal class DatabaseImportExportImpl(
@@ -61,6 +61,7 @@ internal class DatabaseImportExportImpl(
     private val credentialsStore: CredentialsSecureStore,
     private val databaseExport: BaseDatabaseExport,
     private val databaseAdapter: DatabaseAdapter,
+    private val clockProvider: ClockProvider,
 ) : DatabaseImportExport {
 
     companion object {
@@ -70,8 +71,8 @@ internal class DatabaseImportExportImpl(
         const val ExportZip = "-database.zip"
     }
 
-    private val d2ErrorBuilder = D2Error.builder()
-        .errorComponent(D2ErrorComponent.SDK)
+    private val d2ErrorBuilder: D2Error.Builder
+        get() = D2Error.builder().errorComponent(D2ErrorComponent.SDK)
 
     @Suppress("TooGenericExceptionCaught")
     override suspend fun suspendImportDatabase(file: Path): DatabaseExportMetadata {
@@ -196,7 +197,7 @@ internal class DatabaseImportExportImpl(
 
         val metadata = DatabaseExportMetadata(
             version = AppDatabase.VERSION,
-            date = Date().simpleDateFormatNonNull(),
+            date = DateUtils.SIMPLE_DATE_FORMAT.format(clockProvider.today()),
             serverUrl = userConfiguration.serverUrl(),
             username = userConfiguration.username(),
             encrypted = userConfiguration.encrypted(),
@@ -207,7 +208,7 @@ internal class DatabaseImportExportImpl(
             writeUtf8(KotlinxJsonParser.instance.encodeToString(DatabaseExportMetadata.serializer(), metadata))
         }
 
-        val zipName = credentials.username + '-' + getCurrentTimeAndDate() + '-' + ExportZip
+        val zipName = credentials.username + '-' + formatCompactDateTime(clockProvider.clock.now()) + '-' + ExportZip
         val zipFile = workingFile(zipName)
 
         archiveHelper.zip(

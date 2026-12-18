@@ -27,16 +27,16 @@
  */
 package org.hisp.dhis.android.core.configuration.internal
 
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.arch.storage.internal.ObjectKeyValueStore
 import org.hisp.dhis.android.core.common.AuthorizationType
+import org.hisp.dhis.android.core.period.clock.internal.ClockProvider
 import org.hisp.dhis.android.core.server.LoginConfig
 import org.koin.core.annotation.Singleton
 
 @Singleton
 internal class DatabaseConfigurationHelper(
     private val databaseNameGenerator: DatabaseNameGenerator,
-    private val dateProvider: DateProvider,
+    private val clockProvider: ClockProvider,
 ) {
 
     fun changeEncryption(serverUrl: String?, account: DatabaseAccount): DatabaseAccount {
@@ -69,13 +69,14 @@ internal class DatabaseConfigurationHelper(
                 .protectedDbName("$dbName.protected")
                 .build()
         }
+        val now = clockProvider.clock.now()
         val newAccount = DatabaseAccount.builder()
             .username(username)
             .serverUrl(serverUrl)
             .databaseName(dbName)
             .encrypted(encrypt)
-            .databaseCreationDate(DateUtils.DATE_FORMAT.parse(dateProvider.dateStr))
-            .lastAccessDate(DateUtils.DATE_FORMAT.parse(dateProvider.dateStr))
+            .databaseCreationDate(now)
+            .lastAccessDate(now)
             .loginConfig(loginConfig)
             .importDB(importDb)
             .authorizationType(authorizationType)
@@ -118,7 +119,7 @@ internal class DatabaseConfigurationHelper(
         val account = getAccount(configuration, serverUrl, username) ?: return configuration
 
         val updatedAccount = account.toBuilder()
-            .lastAccessDate(DateUtils.DATE_FORMAT.parse(dateProvider.dateStr))
+            .lastAccessDate(clockProvider.clock.now())
             .build()
 
         return addOrUpdateAccount(configuration, updatedAccount)
@@ -161,7 +162,7 @@ internal class DatabaseConfigurationHelper(
             val listSize = accounts.size
             return if (listSize > keepAccounts) {
                 accounts
-                    .sortedByDescending { it.databaseCreationDate() }
+                    .sortedByDescending { it.databaseCreationDate }
                     .subList(keepAccounts, listSize)
             } else {
                 emptyList()

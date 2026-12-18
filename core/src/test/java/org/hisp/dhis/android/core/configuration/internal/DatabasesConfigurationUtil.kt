@@ -43,8 +43,8 @@ object DatabasesConfigurationUtil {
             .serverUrl(serverUrl)
             .databaseName("database$username")
             .encrypted(false)
-            .databaseCreationDate(DateUtils.DATE_FORMAT.parse(creationDate))
-            .lastAccessDate(DateUtils.DATE_FORMAT.parse(creationDate))
+            .databaseCreationDate(DateUtils.DATE_FORMAT.parseInstant(creationDate))
+            .lastAccessDate(DateUtils.DATE_FORMAT.parseInstant(creationDate))
             .authorizationType(authorizationType)
             .build()
     }

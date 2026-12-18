@@ -29,8 +29,11 @@
 package org.hisp.dhis.android.core.maintenance
 
 import org.hisp.dhis.android.annotations.ModelBuilder
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
 import org.hisp.dhis.android.core.common.CoreObject
 import java.util.Date
+import kotlin.time.Instant
 
 @ModelBuilder
 data class ForeignKeyViolation(
@@ -41,7 +44,7 @@ data class ForeignKeyViolation(
     val notFoundValue: String?,
     val fromObjectUid: String?,
     val fromObjectRow: String?,
-    val created: Date?,
+    val created: Instant?,
 ) : CoreObject {
 
     fun fromTable(): String? = fromTable
@@ -51,7 +54,8 @@ data class ForeignKeyViolation(
     fun notFoundValue(): String? = notFoundValue
     fun fromObjectUid(): String? = fromObjectUid
     fun fromObjectRow(): String? = fromObjectRow
-    fun created(): Date? = created
+    @Deprecated("Use the created property (Instant). " + JAVA_DATE_DEPRECATION, ReplaceWith("created"))
+    fun created(): Date? = created?.toJavaDate()
 
     fun toBuilder(): Builder = ForeignKeyViolationBuilder.from(this)
 

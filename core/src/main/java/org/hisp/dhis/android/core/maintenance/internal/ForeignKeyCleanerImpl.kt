@@ -32,14 +32,15 @@ import org.hisp.dhis.android.core.arch.helpers.CollectionsHelper.commaAndSpaceSe
 import org.hisp.dhis.android.core.arch.helpers.internal.D2Logger
 import org.hisp.dhis.android.core.common.IdentifiableColumns
 import org.hisp.dhis.android.core.maintenance.ForeignKeyViolation
+import org.hisp.dhis.android.core.period.clock.internal.ClockProvider
 import org.koin.core.annotation.Singleton
-import java.util.Date
 
 @Suppress("MagicNumber")
 @Singleton
 internal class ForeignKeyCleanerImpl(
     private val databaseAdapter: DatabaseAdapter,
     private val foreignKeyViolationStore: ForeignKeyViolationStore,
+    private val clockProvider: ClockProvider,
 ) : ForeignKeyCleaner {
 
     override suspend fun cleanForeignKeyErrors(): Int {
@@ -172,7 +173,7 @@ internal class ForeignKeyCleanerImpl(
             ForeignKeyViolation.builder().fromTable(fromTable).toTable(toTable).fromColumn(foreignKeyEntry.fromColumn)
                 .toColumn(foreignKeyEntry.toColumn).notFoundValue(map[foreignKeyEntry.fromColumn]?.toString() ?: "NULL")
                 .fromObjectRow(commaAndSpaceSeparatedArrayValues(columnAndValues.toTypedArray())).fromObjectUid(uid)
-                .created(Date()).build()
+                .created(clockProvider.clock.now()).build()
         }
     }
 }

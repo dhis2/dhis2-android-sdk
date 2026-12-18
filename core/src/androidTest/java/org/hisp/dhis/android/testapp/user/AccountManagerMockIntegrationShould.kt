@@ -28,7 +28,9 @@
 package org.hisp.dhis.android.testapp.user
 
 import com.google.common.truth.Truth.assertThat
+import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext.koin
 import org.hisp.dhis.android.core.common.State
+import org.hisp.dhis.android.core.configuration.internal.DatabaseConfigurationInsecureStore
 import org.hisp.dhis.android.core.configuration.internal.MultiUserDatabaseManager
 import org.hisp.dhis.android.core.maintenance.D2Error
 import org.hisp.dhis.android.core.maintenance.D2ErrorCode
@@ -40,6 +42,8 @@ import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Date
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 @RunWith(D2JunitRunner::class)
 class AccountManagerMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueable() {
@@ -245,18 +249,14 @@ class AccountManagerMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueabl
         dhis2MockServer.enqueueLoginResponses()
         d2.userModule().blockingLogIn(user1, pass1, dhis2MockServer.baseEndpoint)
 
-        val initialAccount = d2.userModule().accountManager().blockingGetCurrentAccount()
-        val initialLastAccessDate = initialAccount?.lastAccessDate()
-        assertThat(initialLastAccessDate).isNotNull()
-
-        Thread.sleep(1000)
+        setLastAccessDate(user1, PAST)
 
         val accounts = d2.userModule().accountManager().blockingGetAccounts()
         val updatedAccount = accounts.find { it.username() == user1 }
-        val updatedLastAccessDate = updatedAccount?.lastAccessDate()
+        val updatedLastAccessDate = updatedAccount?.lastAccessDate
 
         assertThat(updatedLastAccessDate).isNotNull()
-        assertThat(updatedLastAccessDate).isNotEqualTo(initialLastAccessDate)
+        assertThat(updatedLastAccessDate).isGreaterThan(PAST)
 
         loginAndDeleteAccount(user1, pass1, dhis2MockServer)
     }
@@ -270,17 +270,13 @@ class AccountManagerMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueabl
         dhis2MockServer.enqueueLoginResponses()
         d2.userModule().blockingLogIn(user1, pass1, dhis2MockServer.baseEndpoint)
 
-        val initialAccount = d2.userModule().accountManager().blockingGetCurrentAccount()
-        val initialLastAccessDate = initialAccount?.lastAccessDate()
-        assertThat(initialLastAccessDate).isNotNull()
-
-        Thread.sleep(1000)
+        setLastAccessDate(user1, PAST)
 
         val updatedAccount = d2.userModule().accountManager().blockingGetCurrentAccount()
-        val updatedLastAccessDate = updatedAccount?.lastAccessDate()
+        val updatedLastAccessDate = updatedAccount?.lastAccessDate
 
         assertThat(updatedLastAccessDate).isNotNull()
-        assertThat(updatedLastAccessDate).isNotEqualTo(initialLastAccessDate)
+        assertThat(updatedLastAccessDate).isGreaterThan(PAST)
 
         loginAndDeleteAccount(user1, pass1, dhis2MockServer)
     }
@@ -296,21 +292,18 @@ class AccountManagerMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueabl
         d2.userModule().blockingLogIn(user1, pass1, dhis2MockServer.baseEndpoint)
         d2.userModule().blockingLogOut()
 
-        Thread.sleep(300)
-
         // Login with user2 (newer account by creation date)
         val server2 = Dhis2MockServer(0)
         server2.enqueueLoginResponses()
         d2.userModule().blockingLogIn(user2, pass2, server2.baseEndpoint)
         d2.userModule().blockingLogOut()
 
-        Thread.sleep(300)
+        setLastAccessDate(user1, PAST)
+        setLastAccessDate(user2, PAST + 1.hours)
 
         // Login again with user1 (should have most recent lastAccessDate now)
         dhis2MockServer.enqueueLoginResponses()
         d2.userModule().blockingLogIn(user1, pass1, dhis2MockServer.baseEndpoint)
-
-        Thread.sleep(300)
 
         // Get accounts and verify user1 (logged) has more recent lastAccessDate than user2
         // despite user1 being older by creation date
@@ -320,13 +313,22 @@ class AccountManagerMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueabl
 
         assertThat(account1).isNotNull()
         assertThat(account2).isNotNull()
-        assertThat(account1?.lastAccessDate()).isNotNull()
-        assertThat(account2?.lastAccessDate()).isNotNull()
-        assertThat(account1?.lastAccessDate()).isGreaterThan(account2?.lastAccessDate())
+        assertThat(account1?.lastAccessDate).isNotNull()
+        assertThat(account2?.lastAccessDate).isNotNull()
+        assertThat(account1?.lastAccessDate).isGreaterThan(account2?.lastAccessDate)
 
         d2.userModule().blockingLogOut()
         loginAndDeleteAccount(user1, pass1, dhis2MockServer)
         loginAndDeleteAccount(user2, pass2, server2)
+    }
+
+    private fun setLastAccessDate(username: String, lastAccessDate: Instant) {
+        val store = koin.get<DatabaseConfigurationInsecureStore>()
+        val configuration = store.get()!!
+        val accounts = configuration.accounts().map { account ->
+            if (account.username() == username) account.toBuilder().lastAccessDate(lastAccessDate).build() else account
+        }
+        store.set(configuration.toBuilder().accounts(accounts).build())
     }
 
     private fun addDataValue() {
@@ -363,6 +365,8 @@ class AccountManagerMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueabl
     }
 
     companion object {
+        private val PAST = Instant.parse("2019-01-01T00:00:00Z")
+
         @JvmStatic
         @BeforeClass
         fun setUpTestClass() {

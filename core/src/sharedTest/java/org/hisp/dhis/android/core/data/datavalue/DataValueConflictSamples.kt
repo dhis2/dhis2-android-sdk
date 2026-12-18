@@ -28,11 +28,9 @@
 
 package org.hisp.dhis.android.core.data.datavalue
 
-import org.hisp.dhis.android.core.common.BaseIdentifiableObject
 import org.hisp.dhis.android.core.datavalue.DataValueConflict
 import org.hisp.dhis.android.core.imports.ImportStatus
-import java.text.ParseException
-import java.util.Date
+import org.hisp.dhis.android.core.util.toKtxInstant
 
 object DataValueConflictSamples {
 
@@ -41,20 +39,11 @@ object DataValueConflictSamples {
             .value("KKK")
             .attributeOptionCombo("bRowv6yZOF2")
             .categoryOptionCombo("Gmbgme7z9BF")
-            .created(getDate("021-06-02T12:38:53.743"))
+            .created("2021-06-02T12:38:53.743".toKtxInstant())
             .dataElement("g9eOBujte1U")
             .period("202101")
             .status(ImportStatus.SUCCESS)
             .displayDescription("display_description")
             .orgUnit("DiszpKrYNg8").build()
-    }
-
-    private fun getDate(dateStr: String): Date? {
-        return try {
-            BaseIdentifiableObject.DATE_FORMAT.parse(dateStr)
-        } catch (e: ParseException) {
-            e.printStackTrace()
-            null
-        }
     }
 }

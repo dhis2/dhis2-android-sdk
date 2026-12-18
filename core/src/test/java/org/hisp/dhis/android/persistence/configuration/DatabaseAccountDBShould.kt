@@ -48,8 +48,8 @@ class DatabaseAccountDBShould {
             .serverUrl("https://dhis2.org")
             .databaseName("user.db")
             .encrypted(false)
-            .databaseCreationDate(DateUtils.DATE_FORMAT.parse(DATE))
-            .lastAccessDate(DateUtils.DATE_FORMAT.parse(DATE))
+            .databaseCreationDate(DateUtils.DATE_FORMAT.parseInstant(DATE))
+            .lastAccessDate(DateUtils.DATE_FORMAT.parseInstant(DATE))
             .authorizationType(authorizationType)
             .build()
 
@@ -79,6 +79,16 @@ class DatabaseAccountDBShould {
         val db = account(null).toDB()
 
         assertThat(db.authorizationType).isEqualTo(AuthorizationType.BASIC)
+    }
+
+    @Test
+    fun keep_the_dates_through_toDB_and_toDomain() {
+        val account = account(AuthorizationType.BASIC)
+        val db = account.toDB()
+
+        assertThat(db.databaseCreationDate).isEqualTo(DATE)
+        assertThat(db.lastAccessDate).isEqualTo(DATE)
+        assertThat(db.toDomain()).isEqualTo(account)
     }
 
     @Test

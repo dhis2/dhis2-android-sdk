@@ -50,6 +50,7 @@ import org.hisp.dhis.android.persistence.option.OptionTableInfo
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.time.Instant
 
 @RunWith(AndroidJUnit4::class)
 class ForeignKeyCleanerShould : BaseMockIntegrationTestEmptyDispatcher() {
@@ -82,7 +83,7 @@ class ForeignKeyCleanerShould : BaseMockIntegrationTestEmptyDispatcher() {
             .fromObjectUid("option_uid")
             .build()
         val violationWithoutId = foreignKeyViolation.toBuilder()
-            .created(null)
+            .created(null as Instant?)
             .fromObjectRow(null)
             .build()
         assertThat(expectedViolation).isEqualTo(violationWithoutId)

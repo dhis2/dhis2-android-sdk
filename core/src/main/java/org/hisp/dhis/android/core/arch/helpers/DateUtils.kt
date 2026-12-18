@@ -33,14 +33,12 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.format.char
-import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import org.hisp.dhis.android.core.arch.dateformat.internal.SafeDateFormat
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
 import java.util.Date
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 @Suppress("TooManyFunctions")
@@ -66,6 +64,16 @@ object DateUtils {
         second()
         char('.')
         secondFraction(MILLISECOND_DIGITS)
+    }
+
+    private val COMPACT_DATE_TIME_FORMAT = LocalDateTime.Format {
+        year()
+        monthNumber()
+        day()
+        char('-')
+        hour()
+        minute()
+        second()
     }
 
     @JvmField
@@ -138,17 +146,11 @@ object DateUtils {
 
     internal fun Int.zeroPrefixed(length: Int = 2): String = this.toString().padStart(length, '0')
 
-    internal fun getCurrentTimeAndDate(): String {
-        val dateTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-
-        val year = dateTime.year
-        val month = dateTime.month.number.zeroPrefixed()
-        val day = dateTime.day.zeroPrefixed()
-        val hour = dateTime.hour.zeroPrefixed()
-        val minute = dateTime.minute.zeroPrefixed()
-        val seconds = dateTime.second.zeroPrefixed()
-
-        return "$year$month$day-$hour$minute$seconds"
+    /**
+     * `yyyyMMdd-HHmmss` in the device time zone.
+     */
+    internal fun formatCompactDateTime(instant: Instant): String {
+        return COMPACT_DATE_TIME_FORMAT.format(instant.toLocalDateTime(TimeZone.currentSystemDefault()))
     }
 
     internal fun LocalDate.atStartOfDayInSystem(): Instant {

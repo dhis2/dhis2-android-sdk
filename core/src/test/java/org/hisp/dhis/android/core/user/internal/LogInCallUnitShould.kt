@@ -64,7 +64,7 @@ import org.junit.runners.JUnit4
 import org.mockito.*
 import org.mockito.kotlin.*
 import org.mockito.stubbing.Answer
-import java.util.Date
+import kotlin.time.Clock
 
 @RunWith(JUnit4::class)
 class LogInCallUnitShould : BaseCallShould() {
@@ -705,7 +705,7 @@ class LogInCallUnitShould : BaseCallShould() {
             .serverUrl(SERVER_URL)
             .databaseName("$USERNAME.db")
             .encrypted(false)
-            .databaseCreationDate(Date())
+            .databaseCreationDate(Clock.System.now())
             .authorizationType(authorizationType)
             .importDB(importDB)
             .build()

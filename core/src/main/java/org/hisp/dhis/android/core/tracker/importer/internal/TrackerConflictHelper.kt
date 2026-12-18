@@ -30,14 +30,15 @@ package org.hisp.dhis.android.core.tracker.importer.internal
 import android.content.Context
 import org.hisp.dhis.android.core.imports.ImportStatus
 import org.hisp.dhis.android.core.imports.TrackerImportConflict
+import org.hisp.dhis.android.core.period.clock.internal.ClockProvider
 import org.hisp.dhis.android.core.tracker.importer.internal.interpreters.InterpreterSelector
 import org.koin.core.annotation.Singleton
-import java.util.*
 
 @Singleton
 internal class TrackerConflictHelper(
     val context: Context,
     private val interpreterSelector: InterpreterSelector,
+    private val clockProvider: ClockProvider,
 ) {
 
     suspend fun getConflictBuilder(errorReport: JobValidationError): TrackerImportConflict.Builder {
@@ -47,7 +48,7 @@ internal class TrackerConflictHelper(
             .value(errorReport.uid)
             .errorCode(errorReport.errorCode)
             .status(ImportStatus.ERROR)
-            .created(Date())
+            .created(clockProvider.clock.now())
     }
 
     @Suppress("TooGenericExceptionCaught")

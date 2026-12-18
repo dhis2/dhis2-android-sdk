@@ -36,6 +36,7 @@ import org.hisp.dhis.android.persistence.option.OptionSetTableInfo
 import org.hisp.dhis.android.persistence.option.OptionTableInfo
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.time.Instant
 
 @RunWith(D2JunitRunner::class)
 class MaintenanceMockIntegrationShould : BaseMockIntegrationTestFullDispatcher() {
@@ -55,7 +56,7 @@ class MaintenanceMockIntegrationShould : BaseMockIntegrationTestFullDispatcher()
             .build()
 
         val violationsToCompare = violations.map { violation ->
-            violation.toBuilder().created(null).fromObjectRow(null).build()
+            violation.toBuilder().created(null as Instant?).fromObjectRow(null).build()
         }
 
         assertThat(violationsToCompare.contains(optionViolation)).isTrue()

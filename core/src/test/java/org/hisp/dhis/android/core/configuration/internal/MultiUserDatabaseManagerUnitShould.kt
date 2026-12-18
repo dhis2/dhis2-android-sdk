@@ -289,6 +289,6 @@ class MultiUserDatabaseManagerUnitShould : BaseCallShould() {
     }
 
     companion object {
-        private val DATE = DateUtils.DATE_FORMAT.parse("2014-06-06T20:44:21.375")
+        private val DATE = DateUtils.DATE_FORMAT.parseInstant("2014-06-06T20:44:21.375")
     }
 }

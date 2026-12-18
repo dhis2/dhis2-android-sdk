@@ -32,7 +32,7 @@ import org.hisp.dhis.android.core.datavalue.DataValue
 import org.hisp.dhis.android.core.datavalue.DataValueConflict
 import org.hisp.dhis.android.core.imports.ImportStatus
 import org.hisp.dhis.android.core.imports.internal.ImportConflict
-import java.util.Date
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
 
 internal interface DataValueImportConflictItem {
 
@@ -54,6 +54,6 @@ internal interface DataValueImportConflictItem {
             .status(ImportStatus.WARNING)
             .displayDescription(displayDescription)
             .errorCode(conflict.errorCode)
-            .created(Date())
+            .created(ClockProviderFactory.clockProvider.clock.now())
     }
 }

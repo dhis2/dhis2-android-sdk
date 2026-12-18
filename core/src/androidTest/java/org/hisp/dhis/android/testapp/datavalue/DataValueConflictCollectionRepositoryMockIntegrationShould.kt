@@ -118,7 +118,7 @@ class DataValueConflictCollectionRepositoryMockIntegrationShould :
     fun filter_by_created() {
         val dataValues = d2.dataValueModule().dataValueConflicts()
             .byCreated()
-            .eq(DateUtils.DATE_FORMAT.parse("021-06-02T12:38:53.743"))
+            .eq(DateUtils.DATE_FORMAT.parse("2021-06-02T12:38:53.743"))
             .blockingGet()
 
         assertThat(dataValues.size).isEqualTo(3)

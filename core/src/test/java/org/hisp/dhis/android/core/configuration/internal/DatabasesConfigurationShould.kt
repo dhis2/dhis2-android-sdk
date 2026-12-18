@@ -54,7 +54,7 @@ internal class DatabasesConfigurationShould : CoreObjectShould<DatabasesConfigur
         assertThat(user1.serverUrl()).isEqualTo("server1")
         assertThat(user1.databaseName()).isEqualTo("dbname1.db")
         assertThat(user1.encrypted()).isTrue()
-        assertThat(user1.databaseCreationDate()).isEqualTo(DateUtils.DATE_FORMAT.parse("2014-06-06T20:44:21.375"))
+        assertThat(user1.databaseCreationDate).isEqualTo(DateUtils.DATE_FORMAT.parseInstant("2014-06-06T20:44:21.375"))
         assertThat(user1.authorizationType()).isEqualTo(AuthorizationType.OAUTH2)
 
         val user2 = configuration.accounts()[1]

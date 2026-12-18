@@ -35,6 +35,7 @@ import org.hisp.dhis.android.core.utils.runner.D2JunitRunner
 import org.hisp.dhis.android.persistence.maintenance.D2ErrorStoreImpl
 import org.hisp.dhis.android.persistence.maintenance.D2ErrorTableInfo
 import org.junit.runner.RunWith
+import kotlin.time.Instant
 
 @RunWith(D2JunitRunner::class)
 class D2ErrorStoreIntegrationShould : ObjectStoreAbstractIntegrationShould<D2Error>(
@@ -51,7 +52,7 @@ class D2ErrorStoreIntegrationShould : ObjectStoreAbstractIntegrationShould<D2Err
             .url(null)
             .errorComponent(null)
             .httpErrorCode(null)
-            .created(null)
+            .created(null as Instant?)
             .build()
     }
 }

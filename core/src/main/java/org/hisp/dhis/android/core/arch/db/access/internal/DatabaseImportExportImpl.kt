@@ -36,6 +36,7 @@ import org.hisp.dhis.android.core.arch.db.access.DatabaseExportMetadata
 import org.hisp.dhis.android.core.arch.db.access.DatabaseImportExport
 import org.hisp.dhis.android.core.arch.file.internal.ArchiveHelper
 import org.hisp.dhis.android.core.arch.file.internal.PlatformDirectories
+import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.arch.helpers.DateUtils.formatCompactDateTime
 import org.hisp.dhis.android.core.arch.json.internal.KotlinxJsonParser
 import org.hisp.dhis.android.core.arch.storage.internal.CredentialsSecureStore
@@ -196,7 +197,7 @@ internal class DatabaseImportExportImpl(
 
         val metadata = DatabaseExportMetadata(
             version = AppDatabase.VERSION,
-            date = clockProvider.today(),
+            date = DateUtils.SIMPLE_DATE_FORMAT.format(clockProvider.today()),
             serverUrl = userConfiguration.serverUrl(),
             username = userConfiguration.username(),
             encrypted = userConfiguration.encrypted(),

@@ -30,7 +30,6 @@ package org.hisp.dhis.android.core.arch.db.access.internal
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.LocalDate
 import okio.IOException
 import okio.Path
 import okio.fakefilesystem.FakeFileSystem
@@ -149,7 +148,7 @@ class DatabaseImportExportImplShould {
         assertThat(zipFile.name).isEqualTo("$USERNAME-20191210-103000--database.zip")
         assertThat(metadataJson).contains("\"2019-12-10\"")
         assertThat(KotlinxJsonParser.instance.decodeFromString<DatabaseExportMetadata>(metadataJson).date)
-            .isEqualTo(LocalDate(2019, 12, 10))
+            .isEqualTo("2019-12-10")
     }
 
     private suspend fun assertExportFails() {

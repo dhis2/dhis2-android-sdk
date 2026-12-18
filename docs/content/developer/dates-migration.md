@@ -35,7 +35,6 @@ These changes break source compatibility and are accepted:
 | `DataValueConflict.created` | `Date?` | `Instant?` |
 | `DatabaseAccount.databaseCreationDate` | `Date` | `Instant` |
 | `DatabaseAccount.lastAccessDate` | `Date?` | `Instant?` |
-| `DatabaseExportMetadata.date` | `String` | `LocalDate` |
 
 ```kotlin
 // Before
@@ -49,5 +48,3 @@ val error = D2Error.builder().created(Instant.parse("2024-03-12T13:35:27.123Z"))
 // Still available, deprecated
 val legacyCreated: Date? = d2Error.created()
 ```
-
-`DatabaseExportMetadata` has no accessor methods, so `date` changes type with no deprecated version. The export file still stores it as `yyyy-MM-dd`, and files exported by earlier versions are still read.

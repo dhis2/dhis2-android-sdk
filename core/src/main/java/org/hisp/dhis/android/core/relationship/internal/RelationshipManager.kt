@@ -100,7 +100,26 @@ internal class RelationshipManager(
      * relationships of an event, those of types that the event owns or that are bidirectional.
      */
     internal suspend fun isTypeAvailableForEventsOf(program: String): Boolean {
-        val availableTypes = RelationshipTypeCollectionRepositoryHelper.availableForProgramEventsRawQuery(program)
+        return existsAny(RelationshipTypeCollectionRepositoryHelper.availableForProgramEventsRawQuery(program))
+    }
+
+    /**
+     * Whether some relationship type is available for the tracked entities of the type of the [program], with the same
+     * rule as [isTypeAvailableForEventsOf].
+     */
+    internal suspend fun isTypeAvailableForTrackedEntitiesOf(program: String): Boolean {
+        return existsAny(RelationshipTypeCollectionRepositoryHelper.availableForProgramTrackedEntitiesRawQuery(program))
+    }
+
+    /**
+     * Whether some relationship type is available for the enrollments of the [program], with the same rule as
+     * [isTypeAvailableForEventsOf].
+     */
+    internal suspend fun isTypeAvailableForEnrollmentsOf(program: String): Boolean {
+        return existsAny(RelationshipTypeCollectionRepositoryHelper.availableForProgramEnrollmentsRawQuery(program))
+    }
+
+    private suspend fun existsAny(availableTypes: String): Boolean {
         return relationshipTypeStore.exists("${IdentifiableColumns.UID} IN ($availableTypes)")
     }
 }

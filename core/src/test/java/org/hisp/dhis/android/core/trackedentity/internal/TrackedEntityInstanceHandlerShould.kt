@@ -52,6 +52,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 
@@ -245,5 +246,19 @@ class TrackedEntityInstanceHandlerShould {
             any(),
         )
         verifyNoMoreInteractions(trackedEntityAttributeValueStore)
+    }
+
+    @Test
+    fun keep_the_stored_relationships_of_a_tracked_entity_downloaded_without_them() = runTest {
+        whenever(trackedEntityInstance.relationships).thenReturn(null)
+        whenever(
+            trackedEntityInstanceStore.updateOrInsert(any<TrackedEntityInstance>()),
+        ).thenReturn(HandleAction.Update)
+
+        trackedEntityInstanceHandler.handleMany(listOf(trackedEntityInstance), params, relatives)
+
+        verify(trackedEntityInstanceStore, times(1)).updateOrInsert(any<TrackedEntityInstance>())
+        verify(relationshipVersionManager, never()).getOwnedRelationships(any(), any())
+        verifyNoInteractions(relationshipCleaner)
     }
 }

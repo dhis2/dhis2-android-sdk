@@ -135,8 +135,16 @@ internal class DTOFieldsShould {
             fieldsOf<NewTrackedEntityDTO>(select = NewTrackedEntityDTO.EVENT_INDEX),
         "NewTrackedEntityDTO with event limits index" to
             fieldsOf<NewTrackedEntityDTO>(select = NewTrackedEntityDTO.EVENT_LIMITS_INDEX),
+        "NewTrackedEntityDTO with event index without relationships" to fieldsOf<NewTrackedEntityDTO>(
+            NewTrackedEntityDTO.RELATIONSHIPS,
+            NewTrackedEntityDTO.EVENT_INDEX + NewTrackedEntityDTO.enrollmentsWithout(NewEnrollmentDTO.RELATIONSHIPS),
+        ),
         "NewTrackedEntityDTO without events" to
-            fieldsOf<NewTrackedEntityDTO>(select = NewTrackedEntityDTO.WITHOUT_EVENTS),
+            fieldsOf<NewTrackedEntityDTO>(select = NewTrackedEntityDTO.enrollmentsWithout(NewEnrollmentDTO.EVENTS)),
+        "NewTrackedEntityDTO without events nor relationships" to fieldsOf<NewTrackedEntityDTO>(
+            NewTrackedEntityDTO.RELATIONSHIPS,
+            NewTrackedEntityDTO.enrollmentsWithout(NewEnrollmentDTO.EVENTS + NewEnrollmentDTO.RELATIONSHIPS),
+        ),
         "NewTrackedEntityDTO without children" to fieldsOf<NewTrackedEntityDTO>(NewTrackedEntityDTO.CHILDREN),
         "OptionDTO" to fieldsOf<OptionDTO>(),
         "OptionGroupDTO" to fieldsOf<OptionGroupDTO>(),
@@ -325,6 +333,13 @@ internal class DTOFieldsShould {
             "relationships[deleted,relationship,relationshipType,relationshipName,createdAt,updatedAt," +
             "from[trackedEntity[trackedEntity],enrollment[enrollment],event[event]],to[trackedEntity[trackedEntity]," +
             "enrollment[enrollment],event[event]]]",
+        "NewTrackedEntityDTO with event index without relationships" to
+            "deleted,trackedEntity,createdAt,updatedAt,createdAtClient,updatedAtClient,orgUnit,trackedEntityType," +
+            "geometry[type,coordinates],attributes[attribute,value,createdAt,updatedAt],enrollments[deleted," +
+            "enrollment,createdAt,updatedAt,createdAtClient,updatedAtClient,orgUnit,program,enrolledAt,occurredAt," +
+            "completedAt,followUp,status,trackedEntity,geometry[type,coordinates],attributeOptionCombo," +
+            "events[deleted,event,updatedAt]," +
+            "notes[deleted,note,value,storedBy,storedAt]],programOwners[program,trackedEntity,orgUnit]",
         "NewTrackedEntityDTO without events" to
             "deleted,trackedEntity,createdAt,updatedAt,createdAtClient,updatedAtClient,orgUnit,trackedEntityType," +
             "geometry[type,coordinates],attributes[attribute,value,createdAt,updatedAt],enrollments[deleted," +
@@ -337,6 +352,12 @@ internal class DTOFieldsShould {
             "relationships[deleted,relationship,relationshipType,relationshipName,createdAt,updatedAt," +
             "from[trackedEntity[trackedEntity],enrollment[enrollment],event[event]],to[trackedEntity[trackedEntity]," +
             "enrollment[enrollment],event[event]]]",
+        "NewTrackedEntityDTO without events nor relationships" to
+            "deleted,trackedEntity,createdAt,updatedAt,createdAtClient,updatedAtClient,orgUnit,trackedEntityType," +
+            "geometry[type,coordinates],attributes[attribute,value,createdAt,updatedAt],enrollments[deleted," +
+            "enrollment,createdAt,updatedAt,createdAtClient,updatedAtClient,orgUnit,program,enrolledAt,occurredAt," +
+            "completedAt,followUp,status,trackedEntity,geometry[type,coordinates],attributeOptionCombo," +
+            "notes[deleted,note,value,storedBy,storedAt]],programOwners[program,trackedEntity,orgUnit]",
         "NewTrackedEntityDTO without children" to
             "deleted,trackedEntity,createdAt,updatedAt,createdAtClient,updatedAtClient,orgUnit,trackedEntityType," +
             "geometry[type,coordinates],attributes[attribute,value,createdAt,updatedAt]",

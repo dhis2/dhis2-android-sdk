@@ -101,6 +101,12 @@ internal data class NewEventDTO(
         val CHILDREN = setOf("notes", "dataValues", "relationships")
 
         /**
+         * Nested relationships, left out when no relationship type is available for the events of the program: the
+         * server loads them with one query per event.
+         */
+        val RELATIONSHIPS = setOf("relationships")
+
+        /**
          * Properties of the event index: enough to diff it against the local database.
          */
         val INDEX = setOf("event", "updatedAt", "deleted")

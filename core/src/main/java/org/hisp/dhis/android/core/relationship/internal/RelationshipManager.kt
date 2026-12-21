@@ -29,6 +29,7 @@ package org.hisp.dhis.android.core.relationship.internal
 
 import org.hisp.dhis.android.core.arch.helpers.CollectionsHelper
 import org.hisp.dhis.android.core.arch.helpers.internal.runBlockingOnIO
+import org.hisp.dhis.android.core.common.IdentifiableColumns
 import org.hisp.dhis.android.core.relationship.Relationship
 import org.hisp.dhis.android.core.relationship.RelationshipConstraintType
 import org.hisp.dhis.android.core.relationship.RelationshipItem
@@ -39,6 +40,7 @@ internal class RelationshipManager(
     private var relationshipStore: RelationshipStore,
     private val relationshipItemStore: RelationshipItemStore,
     private val relationshipVersionManager: RelationshipDHISVersionManager,
+    private val relationshipTypeStore: RelationshipTypeStore,
 ) {
 
     fun blockingGetByItem(
@@ -91,5 +93,14 @@ internal class RelationshipManager(
         } else {
             relationships
         }
+    }
+
+    /**
+     * Whether some relationship type is available for the events of the [program]: the server only returns, in the
+     * relationships of an event, those of types that the event owns or that are bidirectional.
+     */
+    internal suspend fun isTypeAvailableForEventsOf(program: String): Boolean {
+        val availableTypes = RelationshipTypeCollectionRepositoryHelper.availableForProgramEventsRawQuery(program)
+        return relationshipTypeStore.exists("${IdentifiableColumns.UID} IN ($availableTypes)")
     }
 }

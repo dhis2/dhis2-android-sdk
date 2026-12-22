@@ -7,7 +7,7 @@ import androidx.room3.PrimaryKey
 import org.hisp.dhis.android.core.common.ObjectWithUid
 import org.hisp.dhis.android.core.dataset.DataInputPeriod
 import org.hisp.dhis.android.core.util.dateFormat
-import org.hisp.dhis.android.core.util.toJavaDate
+import org.hisp.dhis.android.core.util.toKtxLocalDate
 import org.hisp.dhis.android.persistence.common.EntityDB
 import org.hisp.dhis.android.persistence.period.PeriodDB
 import org.hisp.dhis.android.processor.ParentColumn
@@ -45,8 +45,8 @@ internal data class DataInputPeriodDB(
         return DataInputPeriod.builder()
             .dataSet(ObjectWithUid.create(dataSet))
             .period(ObjectWithUid.create(period))
-            .openingDate(openingDate.toJavaDate())
-            .closingDate(closingDate.toJavaDate())
+            .openingDate(openingDate.toKtxLocalDate())
+            .closingDate(closingDate.toKtxLocalDate())
             .build()
     }
 }
@@ -55,7 +55,7 @@ internal fun DataInputPeriod.toDB(): DataInputPeriodDB {
     return DataInputPeriodDB(
         dataSet = dataSet()!!.uid(),
         period = period().uid(),
-        openingDate = openingDate().dateFormat(),
-        closingDate = closingDate().dateFormat(),
+        openingDate = openingDate.dateFormat(),
+        closingDate = closingDate.dateFormat(),
     )
 }

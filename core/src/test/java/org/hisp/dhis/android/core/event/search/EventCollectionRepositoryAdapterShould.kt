@@ -323,7 +323,8 @@ class EventCollectionRepositoryAdapterShould {
     }
 
     @Test
-    fun `Should apply date data filter with one millisecond margin`() = runTest {
+    fun `Should include the whole end day and exclude the next one in date data filters`() = runTest {
+        whenever(dateFilterPeriodHelper.getEndDate(period)) doReturn period.endDate()
         val filter = EventDataFilter.builder().dataItem("de").dateFilter(period).build()
         val scope = EventQueryRepositoryScope.builder().dataFilters(listOf(filter)).build()
 
@@ -331,7 +332,7 @@ class EventCollectionRepositoryAdapterShould {
 
         val connector = dataValueConnectors.getValue("de")
         verify(connector).gt(DateUtils.DATE_FORMAT.format(Date(startDate.time - 1)))
-        verify(connector).lt(DateUtils.DATE_FORMAT.format(Date(endDate.time + 1)))
+        verify(connector).lt("2021-01-21")
     }
 
     @Test

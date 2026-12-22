@@ -28,7 +28,7 @@
 package org.hisp.dhis.android.core.period.internal
 
 import com.google.common.truth.Truth.assertThat
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.period.Period
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,10 +40,20 @@ class PeriodHelperShould {
     @Test
     fun `Should return number of days in period`() {
         val january = Period.builder()
-            .startDate(DateUtils.DATE_FORMAT.parse("2019-01-01T00:00:00.000"))
-            .endDate(DateUtils.DATE_FORMAT.parse("2019-01-31T23:59:59.000"))
+            .startDate(LocalDate(2019, 1, 1))
+            .endDate(LocalDate(2019, 1, 31))
             .build()
 
         assertThat(PeriodHelper.getDays(january)).isEqualTo(31)
+    }
+
+    @Test
+    fun `Should count the days of a week that crosses a daylight saving change`() {
+        val week = Period.builder()
+            .startDate(LocalDate(2024, 10, 21))
+            .endDate(LocalDate(2024, 10, 27))
+            .build()
+
+        assertThat(PeriodHelper.getDays(week)).isEqualTo(7)
     }
 }

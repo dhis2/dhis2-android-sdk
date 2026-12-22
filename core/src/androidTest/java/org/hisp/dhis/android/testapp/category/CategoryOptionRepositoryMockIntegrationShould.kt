@@ -42,22 +42,22 @@ class CategoryOptionRepositoryMockIntegrationShould : BaseMockIntegrationTestFul
 
     @Test
     fun filter_by_start_date() {
-        val date = DateUtils.DATE_FORMAT.parse("2012-12-24T12:24:24.000")
+        val date = DateUtils.DATE_FORMAT.parse("2012-12-24T00:00:00.000")
         val options = d2.categoryModule().categoryOptions()
             .byStartDate().eq(date)
             .blockingGet()
 
-        assertThat(options.size).isEqualTo(1)
+        assertThat(options.size).isEqualTo(2)
     }
 
     @Test
     fun filter_by_end_date() {
-        val date = DateUtils.DATE_FORMAT.parse("2013-12-24T12:24:24.777")
+        val date = DateUtils.DATE_FORMAT.parse("2013-12-24T00:00:00.000")
         val options = d2.categoryModule().categoryOptions()
             .byEndDate().eq(date)
             .blockingGet()
 
-        assertThat(options.size).isEqualTo(1)
+        assertThat(options.size).isEqualTo(2)
     }
 
     @Test

@@ -54,6 +54,7 @@ import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
+import java.util.Date
 
 class EventServiceShould {
 
@@ -178,7 +179,7 @@ class EventServiceShould {
         whenever(event.enrollment()) doReturn "enrollmentUid"
         whenever(event.program()) doReturn "programUid"
         whenever(enrollment.trackedEntityInstance()) doReturn "teiUid"
-        whenever(organisationUnitService.suspendIsDateInOrgunitRange(any(), any())) doReturn true
+        whenever(organisationUnitService.suspendIsDateInOrgunitRange(any(), any<Date>())) doReturn true
         whenever(organisationUnitService.suspendIsInCaptureScope("OU1")) doReturn true
         whenever(enrollmentService.suspendIsOpen(any())) doReturn true
 
@@ -197,7 +198,7 @@ class EventServiceShould {
         whenever(event.enrollment()) doReturn "enrollmentUid"
         whenever(event.program()) doReturn "programUid"
         whenever(enrollment.trackedEntityInstance()) doReturn "teiUid"
-        whenever(organisationUnitService.suspendIsDateInOrgunitRange(any(), any())) doReturn true
+        whenever(organisationUnitService.suspendIsDateInOrgunitRange(any(), any<Date>())) doReturn true
         whenever(organisationUnitService.isInSearchScope("OU2")) doReturn false
         whenever(organisationUnitService.isInSearchScope("OU3")) doReturn false
         whenever(organisationUnitService.suspendIsInCaptureScope(any())) doReturn false

@@ -34,7 +34,7 @@ import org.hisp.dhis.android.core.common.DateFilterPeriod
 import org.hisp.dhis.android.core.common.DatePeriodType
 import org.hisp.dhis.android.core.common.RelativePeriod
 import org.hisp.dhis.android.core.util.simpleDateFormat
-import org.hisp.dhis.android.core.util.toJavaSimpleDate
+import org.hisp.dhis.android.core.util.toKtxSimpleDate
 
 @JvmInline
 internal value class DateFilterPeriodDB(
@@ -67,8 +67,8 @@ private data class DateFilterPeriodDBSerializable(
         return DateFilterPeriod.builder()
             .startBuffer(startBuffer)
             .endBuffer(endBuffer)
-            .startDate(startDate?.let { it.toJavaSimpleDate() })
-            .endDate(endDate?.let { it.toJavaSimpleDate() })
+            .startDate(startDate.toKtxSimpleDate())
+            .endDate(endDate.toKtxSimpleDate())
             .period(period?.let { RelativePeriod.valueOf(it) })
             .type(type?.let { DatePeriodType.valueOf(it) })
             .build()
@@ -79,8 +79,8 @@ private fun DateFilterPeriod.toDBSerializable(): DateFilterPeriodDBSerializable 
     return DateFilterPeriodDBSerializable(
         startBuffer = this.startBuffer(),
         endBuffer = this.endBuffer(),
-        startDate = this.startDate()?.simpleDateFormat(),
-        endDate = this.endDate()?.simpleDateFormat(),
+        startDate = this.startDate.simpleDateFormat(),
+        endDate = this.endDate.simpleDateFormat(),
         period = this.period()?.name,
         type = this.type()?.name,
     )

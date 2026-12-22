@@ -28,8 +28,8 @@
 package org.hisp.dhis.android.testapp.dataset
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.common.FormType
-import org.hisp.dhis.android.core.util.dateFormat
 import org.hisp.dhis.android.core.utils.integration.mock.BaseMockIntegrationTestFullDispatcher
 import org.hisp.dhis.android.core.utils.runner.D2JunitRunner
 import org.hisp.dhis.android.core.visualization.DisplayDensity
@@ -87,8 +87,8 @@ class DataSetModuleMockIntegrationShould : BaseMockIntegrationTestFullDispatcher
 
         val diPeriod = dataInputPeriods[0]
         assertThat(diPeriod.period().uid()).isEqualTo("2019")
-        assertThat(diPeriod.openingDate().dateFormat()).isEqualTo("2017-12-31T23:00:00.000")
-        assertThat(diPeriod.closingDate().dateFormat()).isEqualTo("2018-01-09T23:00:00.000")
+        assertThat(diPeriod.openingDate).isEqualTo(LocalDate(2017, 12, 31))
+        assertThat(diPeriod.closingDate).isEqualTo(LocalDate(2018, 1, 9))
     }
 
     @Test

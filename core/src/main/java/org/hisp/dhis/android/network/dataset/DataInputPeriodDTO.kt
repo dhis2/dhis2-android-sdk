@@ -29,8 +29,8 @@
 package org.hisp.dhis.android.network.dataset
 
 import kotlinx.serialization.Serializable
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.dataset.DataInputPeriod
+import org.hisp.dhis.android.core.util.toKtxLocalDate
 import org.hisp.dhis.android.network.common.dto.ObjectWithUidDTO
 
 @Serializable
@@ -43,8 +43,8 @@ internal data class DataInputPeriodDTO(
         return DataInputPeriod.builder().apply {
             dataSet?.let { dataSet(it.toDomain()) }
             period?.let { period(it.toDomain()) }
-            openingDate?.let { openingDate(DateUtils.DATE_FORMAT.parse(openingDate)) }
-            closingDate?.let { closingDate(DateUtils.DATE_FORMAT.parse(closingDate)) }
+            openingDate(openingDate.toKtxLocalDate())
+            closingDate(closingDate.toKtxLocalDate())
         }.build()
     }
 }

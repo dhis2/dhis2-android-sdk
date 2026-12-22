@@ -28,6 +28,7 @@
 
 package org.hisp.dhis.android.core.analytics.aggregated.internal.evaluator
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.analytics.aggregated.DimensionItem
 import org.hisp.dhis.android.core.analytics.aggregated.MetadataItem
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
@@ -36,13 +37,14 @@ import org.hisp.dhis.android.core.common.AggregationType
 import org.hisp.dhis.android.core.parser.internal.expression.QueryMods
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
-import org.hisp.dhis.android.persistence.common.querybuilders.WhereClauseBuilder
-import org.hisp.dhis.android.persistence.organisationunit.OrganisationUnitTableInfo
-import org.hisp.dhis.android.persistence.period.PeriodTableInfo
-import java.util.Date
+import org.hisp.dhis.android.core.util.dateFormat
+import org.hisp.dhis.android.core.util.endOfDayDateFormat
 import org.hisp.dhis.android.persistence.category.CategoryCategoryComboLinkTableInfo as cToCcInfo
 import org.hisp.dhis.android.persistence.category.CategoryOptionComboCategoryOptionLinkTableInfo as cocToCoInfo
 import org.hisp.dhis.android.persistence.category.CategoryOptionComboTableInfo as cocInfo
+import org.hisp.dhis.android.persistence.common.querybuilders.WhereClauseBuilder
+import org.hisp.dhis.android.persistence.organisationunit.OrganisationUnitTableInfo
+import org.hisp.dhis.android.persistence.period.PeriodTableInfo
 
 /**
  * This class includes some SQL helpers to build the where clause. Dimensions might include several items, like for
@@ -141,8 +143,8 @@ internal object AnalyticsEvaluatorHelper {
             AggregationType.LAST,
             AggregationType.LAST_AVERAGE_ORG_UNIT,
             -> {
-                val startDate = DateUtils.getStartDate(periods)
-                val endDate = DateUtils.getEndDate(periods)
+                val startDate = periods.mapNotNull { it.startDate }.minOrNull()
+                val endDate = periods.mapNotNull { it.endDate }.maxOrNull()
                 startDate?.let {
                     val earliest = DateUtils.dateWithOffset(startDate, firstLastAggrYearOffset, PeriodType.Yearly)
                     listOf(Period.builder().startDate(earliest).endDate(endDate).build())
@@ -155,21 +157,21 @@ internal object AnalyticsEvaluatorHelper {
     fun getStartDate(
         items: List<DimensionItem>,
         metadata: Map<String, MetadataItem>,
-    ): Date? {
+    ): LocalDate? {
         return items.map { it as DimensionItem.PeriodItem }
             .map { metadata[it.id] as MetadataItem.PeriodItem }
-            .map { it.item }
-            .let { DateUtils.getStartDate(it) }
+            .mapNotNull { it.item.startDate }
+            .minOrNull()
     }
 
     fun getEndDate(
         items: List<DimensionItem>,
         metadata: Map<String, MetadataItem>,
-    ): Date? {
+    ): LocalDate? {
         return items.map { it as DimensionItem.PeriodItem }
             .map { metadata[it.id] as MetadataItem.PeriodItem }
-            .map { it.item }
-            .let { DateUtils.getEndDate(it) }
+            .mapNotNull { it.item.endDate }
+            .maxOrNull()
     }
 
     fun getInPeriodsClause(periods: List<Period>): String {
@@ -201,9 +203,9 @@ internal object AnalyticsEvaluatorHelper {
     }
 
     fun getPeriodWhereClause(columnStart: String, columnEnd: String, period: Period): String {
-        return "$columnStart >= '${DateUtils.DATE_FORMAT.format(period.startDate()!!)}' " +
+        return "$columnStart >= '${period.startDate!!.dateFormat()}' " +
             "AND " +
-            "$columnEnd <= '${DateUtils.DATE_FORMAT.format(period.endDate()!!)}'"
+            "$columnEnd <= '${period.endDate!!.endOfDayDateFormat()}'"
     }
 
     private fun getOrgunitClause(orgunitUid: String): String {

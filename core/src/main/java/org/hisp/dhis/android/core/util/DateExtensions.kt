@@ -33,6 +33,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import org.hisp.dhis.android.core.arch.dateformat.internal.FixedDateFormat
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
+import org.hisp.dhis.android.core.arch.helpers.DateUtils.atEndOfDay
 import org.hisp.dhis.android.core.arch.helpers.DateUtils.toJavaDate
 import java.util.Date
 import kotlin.time.Instant
@@ -102,6 +103,13 @@ internal fun String?.toKtxLocalDateTime(): LocalDateTime? {
     return this?.let { DateUtils.DATE_FORMAT.parseLocalDateTime(it) }
 }
 
+/**
+ * The date part of `yyyy-MM-dd'T'HH:mm:ss.SSS`.
+ */
+internal fun String?.toKtxLocalDate(): LocalDate? {
+    return this?.let { DateUtils.DATE_FORMAT.parseLocalDate(it) }
+}
+
 internal fun String?.toKtxSimpleDate(): LocalDate? {
     return this?.let { DateUtils.SIMPLE_DATE_FORMAT.parseLocalDate(it) }
 }
@@ -116,6 +124,20 @@ internal fun Instant.dateFormatNonNull(): String {
 
 internal fun LocalDateTime?.dateFormat(): String? {
     return this?.let { DateUtils.DATE_FORMAT.format(it) }
+}
+
+/**
+ * `yyyy-MM-dd'T'00:00:00.000`.
+ */
+internal fun LocalDate?.dateFormat(): String? {
+    return this?.let { DateUtils.DATE_FORMAT.format(it) }
+}
+
+/**
+ * `yyyy-MM-dd'T'23:59:59.999`, the stored end of a period.
+ */
+internal fun LocalDate?.endOfDayDateFormat(): String? {
+    return this?.let { DateUtils.DATE_FORMAT.format(it.atEndOfDay()) }
 }
 
 internal fun LocalDate?.simpleDateFormat(): String? {

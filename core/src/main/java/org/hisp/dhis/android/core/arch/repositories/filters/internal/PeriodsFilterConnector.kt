@@ -72,7 +72,7 @@ class PeriodsFilterConnector<R : BaseRepository> internal constructor(
         for (period in datePeriods) {
             filters.add(
                 DateFilterPeriod.builder()
-                    .startDate(period.startDate()).endDate(period.endDate())
+                    .startDate(period.startDate).endDate(period.endDate)
                     .type(DatePeriodType.ABSOLUTE).build(),
             )
         }
@@ -90,7 +90,7 @@ class PeriodsFilterConnector<R : BaseRepository> internal constructor(
         for (period in periods) {
             filters.add(
                 DateFilterPeriod.builder()
-                    .startDate(period.startDate()).endDate(period.endDate())
+                    .startDate(period.startDate).endDate(period.endDate)
                     .type(DatePeriodType.ABSOLUTE).build(),
             )
         }

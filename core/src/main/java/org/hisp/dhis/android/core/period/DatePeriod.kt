@@ -28,16 +28,26 @@
 
 package org.hisp.dhis.android.core.period
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.annotations.ModelBuilder
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaEndOfDayDate
 import java.util.Date
 
 @ModelBuilder
 data class DatePeriod(
-    val startDate: Date,
-    val endDate: Date,
+    val startDate: LocalDate,
+    val endDate: LocalDate,
 ) {
-    fun startDate(): Date = startDate
-    fun endDate(): Date = endDate
+    @Deprecated("Use the startDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("startDate"))
+    fun startDate(): Date = startDate.toJavaDate()
+
+    /**
+     * The last millisecond of the end day.
+     */
+    @Deprecated("Use the endDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("endDate"))
+    fun endDate(): Date = endDate.toJavaEndOfDayDate()
 
     fun toBuilder(): Builder = DatePeriodBuilder.from(this)
 

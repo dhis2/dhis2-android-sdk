@@ -27,15 +27,15 @@
  */
 package org.hisp.dhis.android.core.period.internal
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.common.RelativePeriod
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
-import java.util.*
 
 internal interface ParentPeriodGenerator {
     fun generatePeriods(): List<Period>
     fun generatePeriods(periodType: PeriodType, endPeriods: Int): List<Period>
     fun generatePeriods(periodType: PeriodType, startPeriods: Int, endPeriods: Int): List<Period>
-    fun generatePeriod(periodType: PeriodType, date: Date, offset: Int): Period?
+    fun generatePeriod(periodType: PeriodType, date: LocalDate, offset: Int): Period?
     suspend fun generateRelativePeriods(relativePeriod: RelativePeriod): List<Period>
 }

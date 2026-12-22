@@ -30,8 +30,8 @@ package org.hisp.dhis.android.network.categoryoption
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.category.CategoryOption
+import org.hisp.dhis.android.core.util.toKtxLocalDate
 import org.hisp.dhis.android.network.common.PayloadJson
 import org.hisp.dhis.android.network.common.dto.AccessDTO
 import org.hisp.dhis.android.network.common.dto.BaseNameableObjectDTO
@@ -58,8 +58,8 @@ internal data class CategoryOptionDTO(
     fun toDomain(): CategoryOption {
         return CategoryOption.builder().apply {
             applyBaseNameableFields(this@CategoryOptionDTO)
-            startDate?.let { startDate(DateUtils.DATE_FORMAT.parse(startDate)) }
-            endDate?.let { endDate(DateUtils.DATE_FORMAT.parse(endDate)) }
+            startDate(startDate.toKtxLocalDate())
+            endDate(endDate.toKtxLocalDate())
             access?.let { access(access.toDomain()) }
         }.build()
     }

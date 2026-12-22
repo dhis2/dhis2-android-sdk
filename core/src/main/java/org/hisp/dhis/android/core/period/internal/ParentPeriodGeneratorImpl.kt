@@ -27,6 +27,7 @@
  */
 package org.hisp.dhis.android.core.period.internal
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.common.RelativePeriod
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
@@ -38,7 +39,6 @@ import org.hisp.dhis.android.core.period.generator.internal.NMonthlyPeriodGenera
 import org.hisp.dhis.android.core.period.generator.internal.PeriodGenerator
 import org.hisp.dhis.android.core.period.generator.internal.WeeklyPeriodGenerators
 import org.hisp.dhis.android.core.period.generator.internal.YearlyPeriodGenerators
-import java.util.Date
 
 internal class ParentPeriodGeneratorImpl(
     private val daily: PeriodGenerator,
@@ -64,9 +64,9 @@ internal class ParentPeriodGeneratorImpl(
         return getPeriodGenerator(periodType).generatePeriods(startPeriods, endPeriods).toPeriods()
     }
 
-    override fun generatePeriod(periodType: PeriodType, date: Date, offset: Int): Period {
+    override fun generatePeriod(periodType: PeriodType, date: LocalDate, offset: Int): Period {
         val periodGenerator = getPeriodGenerator(periodType)
-        return periodGenerator.generatePeriod(date.toLocalDate(), offset).toPeriods()
+        return periodGenerator.generatePeriod(date, offset).toPeriods()
     }
 
     override suspend fun generateRelativePeriods(relativePeriod: RelativePeriod): List<Period> {

@@ -27,22 +27,33 @@
  */
 package org.hisp.dhis.android.core.common
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.annotations.ModelBuilder
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaEndOfDayDate
 import java.util.Date
 
 @ModelBuilder
 data class DateFilterPeriod(
     val startBuffer: Int?,
     val endBuffer: Int?,
-    val startDate: Date?,
-    val endDate: Date?,
+    val startDate: LocalDate?,
+    val endDate: LocalDate?,
     val period: RelativePeriod?,
     val type: DatePeriodType?,
 ) {
     fun startBuffer(): Int? = startBuffer
     fun endBuffer(): Int? = endBuffer
-    fun startDate(): Date? = startDate
-    fun endDate(): Date? = endDate
+
+    @Deprecated("Use the startDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("startDate"))
+    fun startDate(): Date? = startDate?.toJavaDate()
+
+    /**
+     * The last millisecond of the end day.
+     */
+    @Deprecated("Use the endDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("endDate"))
+    fun endDate(): Date? = endDate?.toJavaEndOfDayDate()
     fun period(): RelativePeriod? = period
     fun type(): DatePeriodType? = type
 

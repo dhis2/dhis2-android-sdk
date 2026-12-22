@@ -143,8 +143,8 @@ internal object AnalyticExpressionParserUtils {
                 }
             }.flatten()
 
-        val start = periods.mapNotNull { it.startDate() }.minByOrNull { it.time }
-        val end = periods.mapNotNull { it.endDate() }.maxByOrNull { it.time }
+        val start = periods.mapNotNull { it.startDate }.minOrNull()
+        val end = periods.mapNotNull { it.endDate }.maxOrNull()
 
         return if (start != null && end != null) {
             return PeriodHelper.getDays(Period.builder().startDate(start).endDate(end).build())

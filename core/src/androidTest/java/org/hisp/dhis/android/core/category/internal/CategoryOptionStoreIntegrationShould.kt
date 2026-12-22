@@ -28,6 +28,7 @@
 
 package org.hisp.dhis.android.core.category.internal
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.category.CategoryOption
 import org.hisp.dhis.android.core.data.category.CategoryOptionSamples
 import org.hisp.dhis.android.core.data.database.IdentifiableObjectStoreAbstractIntegrationShould
@@ -61,8 +62,8 @@ class CategoryOptionStoreIntegrationShould : IdentifiableObjectStoreAbstractInte
             .displayName(null)
             .created(null)
             .lastUpdated(null)
-            .startDate(null)
-            .endDate(null)
+            .startDate(null as LocalDate?)
+            .endDate(null as LocalDate?)
             .build()
     }
 }

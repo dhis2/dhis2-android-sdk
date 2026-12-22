@@ -28,7 +28,11 @@
 
 package org.hisp.dhis.android.core.period
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.annotations.ModelBuilder
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaEndOfDayDate
 import org.hisp.dhis.android.core.common.CoreObject
 import java.util.Date
 
@@ -36,13 +40,20 @@ import java.util.Date
 data class Period(
     val periodId: String?,
     val periodType: PeriodType?,
-    val startDate: Date?,
-    val endDate: Date?,
+    val startDate: LocalDate?,
+    val endDate: LocalDate?,
 ) : CoreObject {
     fun periodId(): String? = periodId
     fun periodType(): PeriodType? = periodType
-    fun startDate(): Date? = startDate
-    fun endDate(): Date? = endDate
+
+    @Deprecated("Use the startDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("startDate"))
+    fun startDate(): Date? = startDate?.toJavaDate()
+
+    /**
+     * The last millisecond of the end day.
+     */
+    @Deprecated("Use the endDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("endDate"))
+    fun endDate(): Date? = endDate?.toJavaEndOfDayDate()
 
     fun toBuilder(): Builder = PeriodBuilder.from(this)
 

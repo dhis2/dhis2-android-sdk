@@ -27,6 +27,7 @@
  */
 package org.hisp.dhis.android.core.arch.repositories.filters.internal
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.repositories.collection.BaseRepository
 import org.hisp.dhis.android.core.common.DateFilterPeriod
 import org.hisp.dhis.android.core.common.DatePeriodType
@@ -68,7 +69,7 @@ class PeriodFilterConnector<R : BaseRepository> internal constructor(
      * @return the new repository
      */
     fun inDatePeriod(datePeriod: DatePeriod): R {
-        return inPeriod(datePeriod.startDate(), datePeriod.endDate())
+        return inPeriod(datePeriod.startDate, datePeriod.endDate)
     }
 
     /**
@@ -78,10 +79,10 @@ class PeriodFilterConnector<R : BaseRepository> internal constructor(
      * @return the new repository
      */
     fun inPeriod(period: Period): R {
-        return inPeriod(period.startDate()!!, period.endDate()!!)
+        return inPeriod(period.startDate!!, period.endDate!!)
     }
 
-    private fun inPeriod(startDate: Date, endDate: Date): R {
+    private fun inPeriod(startDate: LocalDate, endDate: LocalDate): R {
         val filter = DateFilterPeriod.builder()
             .startDate(startDate).endDate(endDate).type(DatePeriodType.ABSOLUTE).build()
         return repositoryFactory.updated(filter)

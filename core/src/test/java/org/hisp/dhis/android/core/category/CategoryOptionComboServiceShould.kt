@@ -28,8 +28,9 @@
 package org.hisp.dhis.android.core.category
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.AccessHelper
-import org.hisp.dhis.android.core.common.BaseIdentifiableObject
+import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -38,6 +39,7 @@ import org.mockito.Mockito
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
+import java.util.Date
 
 class CategoryOptionComboServiceShould {
 
@@ -52,9 +54,9 @@ class CategoryOptionComboServiceShould {
     private val option2: CategoryOption = mock()
 
     // Dates
-    private val firstJanuary = BaseIdentifiableObject.DATE_FORMAT.parse("2020-01-01T00:00:00.000")
-    private val secondJanuary = BaseIdentifiableObject.DATE_FORMAT.parse("2020-01-02T00:00:00.000")
-    private val thirdJanuary = BaseIdentifiableObject.DATE_FORMAT.parse("2020-01-03T00:00:00.000")
+    private val firstJanuary = LocalDate(2020, 1, 1)
+    private val secondJanuary = LocalDate(2020, 1, 2)
+    private val thirdJanuary = LocalDate(2020, 1, 3)
 
     @Before
     fun setUp() = runTest {
@@ -70,33 +72,57 @@ class CategoryOptionComboServiceShould {
 
     @Test
     fun `Should return true if has access and no date range`() {
-        assertTrue(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, null))
+        assertTrue(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid))
     }
 
     @Test
     fun `Should return false if has not access and no date range`() {
         whenever(option2.access()) doReturn AccessHelper.createForDataWrite(false)
-        assertFalse(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, null))
+        assertFalse(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid))
     }
 
     @Test
-    fun `Should return true if event date is null`() {
-        whenever(option1.startDate()) doReturn firstJanuary
-        whenever(option1.endDate()) doReturn thirdJanuary
-        assertTrue(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, null))
+    fun `Should not check the date range without a date`() {
+        whenever(option1.startDate) doReturn firstJanuary
+        whenever(option1.endDate) doReturn secondJanuary
+        assertTrue(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid))
     }
 
     @Test
     fun `Should return true if event date within option date range`() {
-        whenever(option1.startDate()) doReturn firstJanuary
-        whenever(option1.endDate()) doReturn thirdJanuary
+        whenever(option1.startDate) doReturn firstJanuary
+        whenever(option1.endDate) doReturn thirdJanuary
         assertTrue(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, secondJanuary))
     }
 
     @Test
     fun `Should return false if event date out of option date range`() {
-        whenever(option1.startDate()) doReturn firstJanuary
-        whenever(option1.endDate()) doReturn secondJanuary
+        whenever(option1.startDate) doReturn firstJanuary
+        whenever(option1.endDate) doReturn secondJanuary
         assertFalse(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, thirdJanuary))
+    }
+
+    @Test
+    fun `Should include the start day and exclude the end day`() {
+        whenever(option1.startDate) doReturn firstJanuary
+        whenever(option1.endDate) doReturn thirdJanuary
+
+        assertTrue(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, firstJanuary))
+        assertFalse(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, thirdJanuary))
+    }
+
+    @Test
+    fun `Should keep the deprecated version for a null or a Date`() {
+        whenever(option1.startDate) doReturn firstJanuary
+        whenever(option1.endDate) doReturn secondJanuary
+        val nullDate: Date? = null
+        val endDayAtMidnight = DateUtils.DATE_FORMAT.parse("2020-01-02T00:00:00.000")
+        val startDayAtNoon = DateUtils.DATE_FORMAT.parse("2020-01-01T12:00:00.000")
+
+        assertTrue(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, null))
+        assertTrue(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, null, null))
+        assertTrue(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, nullDate))
+        assertTrue(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, startDayAtNoon))
+        assertFalse(categoryOptionComboService.blockingHasAccess(categoryOptionComboUid, endDayAtMidnight))
     }
 }

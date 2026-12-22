@@ -170,6 +170,7 @@ class EventQueryOnlineAdapterShould {
                 listOf(
                     EventDataFilter.builder().dataItem("de1").eq("5").build(),
                     EventDataFilter.builder().dataItem("de2").ge("1").lt("10").build(),
+                    EventDataFilter.builder().dataItem("de3").dateFilter(eventPeriod).build(),
                 ),
             )
             .build()
@@ -180,6 +181,8 @@ class EventQueryOnlineAdapterShould {
             filterItem("de1", FilterItemOperator.EQ, "5"),
             filterItem("de2", FilterItemOperator.LT, "10"),
             filterItem("de2", FilterItemOperator.GE, "1"),
+            filterItem("de3", FilterItemOperator.GE, "2021-01-01T00:00:00.000"),
+            filterItem("de3", FilterItemOperator.LE, "2021-01-31T23:59:59.999"),
         )
     }
 

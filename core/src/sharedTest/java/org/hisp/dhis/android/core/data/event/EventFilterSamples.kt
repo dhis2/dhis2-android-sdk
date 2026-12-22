@@ -27,6 +27,7 @@
  */
 package org.hisp.dhis.android.core.data.event
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.common.AssignedUserMode
 import org.hisp.dhis.android.core.common.DateFilterPeriod
@@ -64,8 +65,8 @@ internal object EventFilterSamples {
                     .status(EventStatus.ACTIVE)
                     .eventDate(
                         DateFilterPeriod.builder()
-                            .startDate(getSimpleDate("2014-05-01"))
-                            .endDate(getSimpleDate("2014-05-01"))
+                            .startDate(LocalDate(2014, 5, 1))
+                            .endDate(LocalDate(2014, 5, 1))
                             .type(DatePeriodType.ABSOLUTE)
                             .build(),
                     )
@@ -96,15 +97,6 @@ internal object EventFilterSamples {
     private fun getDate(dateStr: String): Date? {
         return try {
             DateUtils.DATE_FORMAT.parse(dateStr)
-        } catch (e: ParseException) {
-            e.printStackTrace()
-            null
-        }
-    }
-
-    private fun getSimpleDate(dateStr: String): Date? {
-        return try {
-            DateUtils.SIMPLE_DATE_FORMAT.parse(dateStr)
         } catch (e: ParseException) {
             e.printStackTrace()
             null

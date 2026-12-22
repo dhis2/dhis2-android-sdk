@@ -28,11 +28,13 @@
 
 package org.hisp.dhis.android.core.arch.javadate.internal
 
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.number
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import org.hisp.dhis.android.core.arch.dateformat.internal.FAST_PATH_YEARS
 import org.hisp.dhis.android.core.arch.dateformat.internal.toInstantPreferringLaterOffset
@@ -49,6 +51,14 @@ import kotlin.time.Instant
 
 internal const val JAVA_DATE_DEPRECATION =
     "java.util.Date accessors are deprecated by the KMP date migration (ANDROAPP-7940)."
+
+/**
+ * `ReplaceWith` expression, with public API only, for the `LocalDate` of a `Date` parameter named `date` in the device
+ * time zone. It needs the imports `kotlin.time.Instant`, `kotlinx.datetime.TimeZone` and
+ * `kotlinx.datetime.toLocalDateTime`.
+ */
+internal const val DATE_PARAM_AS_LOCAL_DATE =
+    "Instant.fromEpochMilliseconds(date.time).toLocalDateTime(TimeZone.currentSystemDefault()).date"
 
 private const val NANOS_PER_MILLI = 1_000_000
 
@@ -86,6 +96,11 @@ internal fun Date.toKotlinLocalDateTime(): LocalDateTime {
 internal fun LocalDate.toJavaDate(): Date = atTime(0, 0).toJavaDate()
 
 internal fun Date.toKotlinLocalDate(): LocalDate = toKotlinLocalDateTime().date
+
+/**
+ * The last millisecond of the day, the end of a period before the migration.
+ */
+internal fun LocalDate.toJavaEndOfDayDate(): Date = Date(plus(1, DateTimeUnit.DAY).toJavaDate().time - 1)
 
 /**
  * The lenient Gregorian calendar of `SimpleDateFormat`, for the years where it differs from kotlinx.

@@ -28,8 +28,9 @@
 
 package org.hisp.dhis.android.core.analytics.aggregated.internal.evaluator
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
 import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext.koin
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.parser.internal.expression.ParserUtils
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
@@ -38,6 +39,8 @@ import org.hisp.dhis.android.core.period.internal.ParentPeriodGeneratorImpl
 import org.hisp.dhis.android.core.period.internal.RelativePeriodHelper
 
 object AnalyticsPeriodHelper {
+    private const val LAST_WEEK_DAY_OF_YEAR = 28
+
     private val relativePeriodHelper: RelativePeriodHelper = koin.get()
     private val periodGenerator = ParentPeriodGeneratorImpl.create(
         ClockProviderFactory.clockProvider,
@@ -45,7 +48,7 @@ object AnalyticsPeriodHelper {
     )
 
     fun shiftPeriod(period: Period, offset: Int): Period {
-        return periodGenerator.generatePeriod(period.periodType()!!, period.startDate()!!, offset)
+        return periodGenerator.generatePeriod(period.periodType()!!, period.startDate!!, offset)
     }
 
     fun shiftPeriods(periods: List<Period>, offset: Int): List<Period> {
@@ -54,7 +57,7 @@ object AnalyticsPeriodHelper {
 
     fun countWeeksOrBiWeeksInYear(periodType: PeriodType, year: Int): Int {
         // The period containing this date is the last period in the year
-        val lastDate = DateUtils.SIMPLE_DATE_FORMAT.parse("$year-12-28")
+        val lastDate = LocalDate(year, Month.DECEMBER, LAST_WEEK_DAY_OF_YEAR)
         val lastPeriod = periodGenerator.generatePeriod(periodType, lastDate, 0)
 
         return ParserUtils.getTrailingDigits(lastPeriod.periodId()!!)!!
@@ -64,7 +67,7 @@ object AnalyticsPeriodHelper {
         val periodInYear = ParserUtils.getPeriodInYear(period)
 
         val periodsExcludingEnd = (1 until periodInYear).map {
-            periodGenerator.generatePeriod(period.periodType()!!, period.startDate()!!, -it)
+            periodGenerator.generatePeriod(period.periodType()!!, period.startDate!!, -it)
         }
 
         return periodsExcludingEnd + period

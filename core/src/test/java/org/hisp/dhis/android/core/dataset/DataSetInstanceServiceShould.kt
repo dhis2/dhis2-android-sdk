@@ -49,6 +49,8 @@ import org.hisp.dhis.android.core.datavalue.DataValueObjectRepository
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnitService
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
+import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
+import org.hisp.dhis.android.core.period.clock.internal.createFixed
 import org.hisp.dhis.android.core.period.internal.ParentPeriodGenerator
 import org.hisp.dhis.android.core.period.internal.PeriodHelper
 import org.hisp.dhis.android.core.validation.ValidationRuleCollectionRepository
@@ -121,6 +123,7 @@ class DataSetInstanceServiceShould {
         categoryOptionRepository = categoryOptionRepository,
         validationEngine = validationEngine,
         validationRuleCollectionRepository = validationRuleCollectionRepository,
+        clockProvider = ClockProviderFactory.createFixed(),
     )
 
     @Before

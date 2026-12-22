@@ -28,11 +28,9 @@
 
 package org.hisp.dhis.android.core.data.period
 
-import org.hisp.dhis.android.core.common.BaseIdentifiableObject
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
-import java.text.ParseException
-import java.util.Date
 
 object PeriodSamples {
 
@@ -41,17 +39,8 @@ object PeriodSamples {
         return Period.builder()
             .periodId("20171231")
             .periodType(PeriodType.Daily)
-            .startDate(getDate("2017-12-31T00:00:00.000"))
-            .endDate(getDate("2017-12-31T23:59:59.999"))
+            .startDate(LocalDate(2017, 12, 31))
+            .endDate(LocalDate(2017, 12, 31))
             .build()
-    }
-
-    private fun getDate(dateStr: String): Date? {
-        return try {
-            BaseIdentifiableObject.DATE_FORMAT.parse(dateStr)
-        } catch (e: ParseException) {
-            e.printStackTrace()
-            null
-        }
     }
 }

@@ -27,12 +27,11 @@
  */
 package org.hisp.dhis.android.core.data.trackedentity
 
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.common.DateFilterPeriod
 import org.hisp.dhis.android.core.common.DatePeriodType
 import org.hisp.dhis.android.core.common.RelativePeriod
 import org.hisp.dhis.android.core.trackedentity.AttributeValueFilter
-import java.text.ParseException
 import java.util.*
 
 internal object AttributeValueFilterSamples {
@@ -51,8 +50,8 @@ internal object AttributeValueFilterSamples {
             .like("abc")
             .dateFilter(
                 DateFilterPeriod.builder()
-                    .startDate(getSimpleDate("2014-05-01"))
-                    .endDate(getSimpleDate("2019-03-20"))
+                    .startDate(LocalDate(2014, 5, 1))
+                    .endDate(LocalDate(2019, 3, 20))
                     .type(DatePeriodType.ABSOLUTE)
                     .build(),
             )
@@ -78,8 +77,8 @@ internal object AttributeValueFilterSamples {
             .attribute("dateAttributeUid")
             .dateFilter(
                 DateFilterPeriod.builder()
-                    .startDate(getSimpleDate("2014-05-01"))
-                    .endDate(getSimpleDate("2019-03-20"))
+                    .startDate(LocalDate(2014, 5, 1))
+                    .endDate(LocalDate(2019, 3, 20))
                     .type(DatePeriodType.ABSOLUTE)
                     .build(),
             )
@@ -113,13 +112,4 @@ internal object AttributeValueFilterSamples {
 
     val attributeValueFilters: List<AttributeValueFilter>
         get() = listOf(get1(), get2(), get3(), get4())
-
-    private fun getSimpleDate(dateStr: String): Date? {
-        return try {
-            DateUtils.SIMPLE_DATE_FORMAT.parse(dateStr)
-        } catch (e: ParseException) {
-            e.printStackTrace()
-            null
-        }
-    }
 }

@@ -28,6 +28,7 @@
 package org.hisp.dhis.android.core.arch.repositories.collection
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.period.DatePeriod
 import org.hisp.dhis.android.core.period.Period
@@ -242,9 +243,9 @@ class IdentifiableCollectionFiltersMockIntegrationShould : BaseMockIntegrationTe
 
     @Test
     fun find_objects_with_last_updated_between_date_periods() {
-        val before = DateUtils.DATE_FORMAT.parse(beforeDate)
-        val inBetween = DateUtils.DATE_FORMAT.parse(inBetweenDate)
-        val after = DateUtils.DATE_FORMAT.parse(afterDate)
+        val before = LocalDate(2007, 12, 24)
+        val inBetween = LocalDate(2016, 4, 16)
+        val after = LocalDate(2017, 12, 24)
 
         val beforeDatePeriods = listOf(DatePeriod(before, inBetween))
         val beforeCategories = d2.categoryModule().categories()

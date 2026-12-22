@@ -36,8 +36,8 @@ internal class VAnalyticsEndDate : ExpressionItem {
 
     override fun getSql(ctx: ExprContext, visitor: CommonExpressionVisitor): Any {
         val startDate = visitor.programIndicatorSQLContext!!.periods
-            ?.mapNotNull { it.endDate() }
-            ?.maxByOrNull { it.time }
+            ?.mapNotNull { it.endDate }
+            ?.maxOrNull()
 
         return startDate?.let { "'${DateUtils.SIMPLE_DATE_FORMAT.format(it)}'" } ?: "date('now')"
     }

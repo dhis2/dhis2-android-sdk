@@ -5,7 +5,8 @@ import androidx.room3.PrimaryKey
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
 import org.hisp.dhis.android.core.util.dateFormat
-import org.hisp.dhis.android.core.util.toJavaDate
+import org.hisp.dhis.android.core.util.endOfDayDateFormat
+import org.hisp.dhis.android.core.util.toKtxLocalDate
 import org.hisp.dhis.android.persistence.common.EntityDB
 
 @Entity(tableName = "Period")
@@ -21,8 +22,8 @@ internal data class PeriodDB(
         return Period.builder()
             .periodId(periodId)
             .periodType(periodType?.let { PeriodType.valueOf(it) })
-            .startDate(startDate.toJavaDate())
-            .endDate(endDate.toJavaDate())
+            .startDate(startDate.toKtxLocalDate())
+            .endDate(endDate.toKtxLocalDate())
             .build()
     }
 }
@@ -31,7 +32,7 @@ internal fun Period.toDB(): PeriodDB {
     return PeriodDB(
         periodId = periodId()!!,
         periodType = periodType()?.name,
-        startDate = startDate().dateFormat(),
-        endDate = endDate().dateFormat(),
+        startDate = startDate.dateFormat(),
+        endDate = endDate.endOfDayDateFormat(),
     )
 }

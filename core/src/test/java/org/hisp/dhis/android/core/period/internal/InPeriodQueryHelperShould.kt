@@ -28,6 +28,7 @@
 package org.hisp.dhis.android.core.period.internal
 
 import com.google.common.truth.Truth
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.period.DatePeriod
 import org.hisp.dhis.android.core.period.internal.InPeriodQueryHelper.buildInPeriodsQuery
@@ -39,47 +40,29 @@ import org.junit.runners.JUnit4
 class InPeriodQueryHelperShould {
 
     @Test
-    @Throws(Exception::class)
     fun generate_one_requested_period() {
-        val formatter = DateUtils.DATE_FORMAT
-
-        val date1 = formatter.parse("2001-12-24T12:24:25.203")
-        val date2 = formatter.parse("2002-12-24T12:24:25.203")
-        val date3 = formatter.parse("2003-12-24T12:24:25.203")
-        val date4 = formatter.parse("2004-12-24T12:24:25.203")
-        val date5 = formatter.parse("2005-12-24T12:24:25.203")
-        val date6 = formatter.parse("2006-12-24T12:24:25.203")
-
         val datePeriods: List<DatePeriod> = listOf(
-            DatePeriod(date1, date2),
-            DatePeriod(date3, date4),
-            DatePeriod(date5, date6),
+            DatePeriod(LocalDate(2001, 12, 24), LocalDate(2002, 12, 24)),
+            DatePeriod(LocalDate(2003, 12, 24), LocalDate(2004, 12, 24)),
+            DatePeriod(LocalDate(2005, 12, 24), LocalDate(2006, 12, 24)),
         )
 
-        val inPeriodQuery = buildInPeriodsQuery("COL1", datePeriods, formatter)
+        val inPeriodQuery = buildInPeriodsQuery("COL1", datePeriods, DateUtils.DATE_FORMAT)
         Truth.assertThat(inPeriodQuery).isEqualTo(
-            "(COL1 >= '2001-12-24T12:24:25.203' AND COL1 <= '2002-12-24T12:24:25.203') OR " +
-                "(COL1 >= '2003-12-24T12:24:25.203' AND COL1 <= '2004-12-24T12:24:25.203') OR " +
-                "(COL1 >= '2005-12-24T12:24:25.203' AND COL1 <= '2006-12-24T12:24:25.203')",
+            "(COL1 >= '2001-12-24T00:00:00.000' AND COL1 <= '2002-12-24T23:59:59.999') OR " +
+                "(COL1 >= '2003-12-24T00:00:00.000' AND COL1 <= '2004-12-24T23:59:59.999') OR " +
+                "(COL1 >= '2005-12-24T00:00:00.000' AND COL1 <= '2006-12-24T23:59:59.999')",
         )
     }
 
     @Test
-    @Throws(Exception::class)
     fun generate_one_requested_period_simple_date() {
-        val formatter = DateUtils.SIMPLE_DATE_FORMAT
-
-        val date1 = formatter.parse("2001-12-24T12:24:25.203")
-        val date2 = formatter.parse("2002-12-24T12:24:25.203")
-        val date3 = formatter.parse("2003-12-24T12:24:25.203")
-        val date4 = formatter.parse("2004-12-24T12:24:25.203")
-
         val datePeriods: List<DatePeriod> = listOf(
-            DatePeriod(date1, date2),
-            DatePeriod(date3, date4),
+            DatePeriod(LocalDate(2001, 12, 24), LocalDate(2002, 12, 24)),
+            DatePeriod(LocalDate(2003, 12, 24), LocalDate(2004, 12, 24)),
         )
 
-        val inPeriodQuery = buildInPeriodsQuery("date(COL1)", datePeriods, formatter)
+        val inPeriodQuery = buildInPeriodsQuery("date(COL1)", datePeriods, DateUtils.SIMPLE_DATE_FORMAT)
         Truth.assertThat(inPeriodQuery).isEqualTo(
             "(date(COL1) >= '2001-12-24' AND date(COL1) <= '2002-12-24') OR " +
                 "(date(COL1) >= '2003-12-24' AND date(COL1) <= '2004-12-24')",

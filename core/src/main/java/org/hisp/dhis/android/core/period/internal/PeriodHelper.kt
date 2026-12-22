@@ -29,13 +29,17 @@ package org.hisp.dhis.android.core.period.internal
 
 import io.reactivex.Single
 import kotlinx.coroutines.rx2.rxSingle
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 import org.hisp.dhis.android.core.arch.helpers.internal.runBlockingOnIO
+import org.hisp.dhis.android.core.arch.javadate.internal.DATE_PARAM_AS_LOCAL_DATE
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toKotlinLocalDate
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
 import org.hisp.dhis.android.core.period.PeriodType.Companion.periodTypeFromPeriodId
 import org.koin.core.annotation.Singleton
 import java.util.Date
-import kotlin.math.ceil
 
 @Singleton
 @Suppress("TooManyFunctions")
@@ -55,10 +59,13 @@ class PeriodHelper internal constructor(
      */
     @Deprecated(
         "Use {@link #getPeriodForPeriodTypeAndDate(PeriodType, Date)} instead.",
-        ReplaceWith("getPeriodForPeriodTypeAndDate(periodType, date)"),
+        ReplaceWith(
+            "blockingGetPeriodForPeriodTypeAndDate(periodType, " + DATE_PARAM_AS_LOCAL_DATE + ")",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
     )
     fun getPeriod(periodType: PeriodType, date: Date): Period {
-        return blockingGetPeriodForPeriodTypeAndDate(periodType, date, 0)
+        return blockingGetPeriodForPeriodTypeAndDate(periodType, date.toKotlinLocalDate(), 0)
     }
 
     /**
@@ -71,13 +78,27 @@ class PeriodHelper internal constructor(
      */
     @Deprecated(
         message = "Use rxGetPeriodForPeriodTypeAndDate instead",
-        ReplaceWith("rxGetPeriodForPeriodTypeAndDate(periodType, date)"),
+        ReplaceWith(
+            "rxGetPeriodForPeriodTypeAndDate(periodType, " + DATE_PARAM_AS_LOCAL_DATE + ")",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
     )
     fun getPeriodForPeriodTypeAndDate(periodType: PeriodType, date: Date): Single<Period> {
-        return rxSingle { suspendGetPeriodForPeriodTypeAndDate(periodType, date) }
+        return rxGetPeriodForPeriodTypeAndDate(periodType, date.toKotlinLocalDate())
     }
 
+    @Deprecated(
+        "Use rxGetPeriodForPeriodTypeAndDate(PeriodType, LocalDate). " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "rxGetPeriodForPeriodTypeAndDate(periodType, " + DATE_PARAM_AS_LOCAL_DATE + ")",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     fun rxGetPeriodForPeriodTypeAndDate(periodType: PeriodType, date: Date): Single<Period> {
+        return rxGetPeriodForPeriodTypeAndDate(periodType, date.toKotlinLocalDate())
+    }
+
+    fun rxGetPeriodForPeriodTypeAndDate(periodType: PeriodType, date: LocalDate): Single<Period> {
         return rxSingle { suspendGetPeriodForPeriodTypeAndDate(periodType, date) }
     }
 
@@ -92,13 +113,27 @@ class PeriodHelper internal constructor(
      */
     @Deprecated(
         message = "Use rxGetPeriodForPeriodTypeAndDate instead",
-        ReplaceWith("rxGetPeriodForPeriodTypeAndDate(periodType, date, periodOffset)"),
+        ReplaceWith(
+            "rxGetPeriodForPeriodTypeAndDate(periodType, " + DATE_PARAM_AS_LOCAL_DATE + ", periodOffset)",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
     )
     fun getPeriodForPeriodTypeAndDate(periodType: PeriodType, date: Date, periodOffset: Int): Single<Period> {
-        return rxSingle { suspendGetPeriodForPeriodTypeAndDate(periodType, date, periodOffset) }
+        return rxGetPeriodForPeriodTypeAndDate(periodType, date.toKotlinLocalDate(), periodOffset)
     }
 
+    @Deprecated(
+        "Use rxGetPeriodForPeriodTypeAndDate(PeriodType, LocalDate, Int). " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "rxGetPeriodForPeriodTypeAndDate(periodType, " + DATE_PARAM_AS_LOCAL_DATE + ", periodOffset)",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     fun rxGetPeriodForPeriodTypeAndDate(periodType: PeriodType, date: Date, periodOffset: Int): Single<Period> {
+        return rxGetPeriodForPeriodTypeAndDate(periodType, date.toKotlinLocalDate(), periodOffset)
+    }
+
+    fun rxGetPeriodForPeriodTypeAndDate(periodType: PeriodType, date: LocalDate, periodOffset: Int): Single<Period> {
         return rxSingle { suspendGetPeriodForPeriodTypeAndDate(periodType, date, periodOffset) }
     }
 
@@ -113,13 +148,41 @@ class PeriodHelper internal constructor(
      */
     @JvmOverloads
     @Throws(IllegalStateException::class)
+    @Deprecated(
+        "Use blockingGetPeriodForPeriodTypeAndDate(PeriodType, LocalDate, Int). " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "blockingGetPeriodForPeriodTypeAndDate(periodType, " + DATE_PARAM_AS_LOCAL_DATE + ", periodOffset)",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     fun blockingGetPeriodForPeriodTypeAndDate(periodType: PeriodType, date: Date, periodOffset: Int = 0): Period {
+        return blockingGetPeriodForPeriodTypeAndDate(periodType, date.toKotlinLocalDate(), periodOffset)
+    }
+
+    @JvmOverloads
+    @Throws(IllegalStateException::class)
+    fun blockingGetPeriodForPeriodTypeAndDate(periodType: PeriodType, date: LocalDate, periodOffset: Int = 0): Period {
         return runBlockingOnIO { suspendGetPeriodForPeriodTypeAndDate(periodType, date, periodOffset) }
+    }
+
+    @Deprecated(
+        "Use suspendGetPeriodForPeriodTypeAndDate(PeriodType, LocalDate, Int). " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "suspendGetPeriodForPeriodTypeAndDate(periodType, " + DATE_PARAM_AS_LOCAL_DATE + ", periodOffset)",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
+    suspend fun suspendGetPeriodForPeriodTypeAndDate(
+        periodType: PeriodType,
+        date: Date,
+        periodOffset: Int = 0,
+    ): Period {
+        return suspendGetPeriodForPeriodTypeAndDate(periodType, date.toKotlinLocalDate(), periodOffset)
     }
 
     suspend fun suspendGetPeriodForPeriodTypeAndDate(
         periodType: PeriodType,
-        date: Date,
+        date: LocalDate,
         periodOffset: Int = 0,
     ): Period {
         return parentPeriodGenerator.generatePeriod(periodType, date, periodOffset)?.also { period ->
@@ -143,9 +206,7 @@ class PeriodHelper internal constructor(
     @Throws(IllegalArgumentException::class)
     suspend fun suspendGetPeriodForPeriodId(periodId: String): Period {
         val periodType = periodTypeFromPeriodId(periodId)
-        val date = Date(periodParser.parse(periodId, periodType).toEpochMilliseconds())
-
-        return suspendGetPeriodForPeriodTypeAndDate(periodType, date)
+        return suspendGetPeriodForPeriodTypeAndDate(periodType, periodParser.parse(periodId, periodType))
     }
 
     @Deprecated(message = "Use rxGetPeriodsForDataSet instead", ReplaceWith("rxGetPeriodsForDataSet(dataSetUid)"))
@@ -166,11 +227,11 @@ class PeriodHelper internal constructor(
     }
 
     companion object {
-        private const val MILLIS_IN_A_DAY = 86400000
-
+        /**
+         * The number of days of the period, both ends included.
+         */
         fun getDays(period: Period): Int {
-            val diffInMillis = period.endDate()!!.time - period.startDate()!!.time
-            return ceil(diffInMillis / MILLIS_IN_A_DAY.toDouble()).toInt()
+            return period.startDate!!.daysUntil(period.endDate!!) + 1
         }
     }
 }

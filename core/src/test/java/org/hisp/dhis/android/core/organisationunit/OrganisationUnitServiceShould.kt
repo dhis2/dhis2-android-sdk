@@ -28,7 +28,8 @@
 package org.hisp.dhis.android.core.organisationunit
 
 import kotlinx.coroutines.test.runTest
-import org.hisp.dhis.android.core.common.BaseIdentifiableObject
+import kotlinx.datetime.LocalDate
+import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -50,9 +51,9 @@ class OrganisationUnitServiceShould {
     private val organisationUnitService = OrganisationUnitService(organisationUnitRepository)
 
     // Dates
-    private val firstJanuary = BaseIdentifiableObject.DATE_FORMAT.parse("2020-01-01T00:00:00.000")
-    private val secondJanuary = BaseIdentifiableObject.DATE_FORMAT.parse("2020-01-02T00:00:00.000")
-    private val thirdJanuary = BaseIdentifiableObject.DATE_FORMAT.parse("2020-01-03T00:00:00.000")
+    private val firstJanuary = LocalDate(2020, 1, 1)
+    private val secondJanuary = LocalDate(2020, 1, 2)
+    private val thirdJanuary = LocalDate(2020, 1, 3)
 
     @Before
     fun setUp() = runTest {
@@ -63,31 +64,52 @@ class OrganisationUnitServiceShould {
 
     @Test
     fun `Should return true if date within orgunit range`() {
-        whenever(organisationUnit.openingDate()) doReturn null
-        whenever(organisationUnit.closedDate()) doReturn null
+        whenever(organisationUnit.openingDate) doReturn null
+        whenever(organisationUnit.closedDate) doReturn null
         assertTrue(organisationUnitService.blockingIsDateInOrgunitRange(organisationUnitUid, secondJanuary))
 
-        whenever(organisationUnit.openingDate()) doReturn firstJanuary
-        whenever(organisationUnit.closedDate()) doReturn null
+        whenever(organisationUnit.openingDate) doReturn firstJanuary
+        whenever(organisationUnit.closedDate) doReturn null
         assertTrue(organisationUnitService.blockingIsDateInOrgunitRange(organisationUnitUid, secondJanuary))
 
-        whenever(organisationUnit.openingDate()) doReturn null
-        whenever(organisationUnit.closedDate()) doReturn thirdJanuary
+        whenever(organisationUnit.openingDate) doReturn null
+        whenever(organisationUnit.closedDate) doReturn thirdJanuary
         assertTrue(organisationUnitService.blockingIsDateInOrgunitRange(organisationUnitUid, secondJanuary))
 
-        whenever(organisationUnit.openingDate()) doReturn firstJanuary
-        whenever(organisationUnit.closedDate()) doReturn thirdJanuary
+        whenever(organisationUnit.openingDate) doReturn firstJanuary
+        whenever(organisationUnit.closedDate) doReturn thirdJanuary
         assertTrue(organisationUnitService.blockingIsDateInOrgunitRange(organisationUnitUid, secondJanuary))
     }
 
     @Test
     fun `Should return false if date out of orgunit range`() {
-        whenever(organisationUnit.openingDate()) doReturn thirdJanuary
-        whenever(organisationUnit.closedDate()) doReturn null
+        whenever(organisationUnit.openingDate) doReturn thirdJanuary
+        whenever(organisationUnit.closedDate) doReturn null
         assertFalse(organisationUnitService.blockingIsDateInOrgunitRange(organisationUnitUid, secondJanuary))
 
-        whenever(organisationUnit.openingDate()) doReturn null
-        whenever(organisationUnit.closedDate()) doReturn firstJanuary
+        whenever(organisationUnit.openingDate) doReturn null
+        whenever(organisationUnit.closedDate) doReturn firstJanuary
         assertFalse(organisationUnitService.blockingIsDateInOrgunitRange(organisationUnitUid, secondJanuary))
+    }
+
+    @Test
+    fun `Should include the opening and the closed days`() {
+        whenever(organisationUnit.openingDate) doReturn firstJanuary
+        whenever(organisationUnit.closedDate) doReturn thirdJanuary
+
+        assertTrue(organisationUnitService.blockingIsDateInOrgunitRange(organisationUnitUid, firstJanuary))
+        assertTrue(organisationUnitService.blockingIsDateInOrgunitRange(organisationUnitUid, thirdJanuary))
+    }
+
+    @Test
+    fun `Should check the day of the date in the deprecated version`() {
+        whenever(organisationUnit.openingDate) doReturn null
+        whenever(organisationUnit.closedDate) doReturn secondJanuary
+
+        val lastHourOfClosedDay = DateUtils.DATE_FORMAT.parse("2020-01-02T23:00:00.000")
+        val dayAfterClosedDay = DateUtils.DATE_FORMAT.parse("2020-01-03T00:00:00.000")
+
+        assertTrue(organisationUnitService.blockingIsDateInOrgunitRange(organisationUnitUid, lastHourOfClosedDay))
+        assertFalse(organisationUnitService.blockingIsDateInOrgunitRange(organisationUnitUid, dayAfterClosedDay))
     }
 }

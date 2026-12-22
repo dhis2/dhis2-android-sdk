@@ -28,8 +28,8 @@
 
 package org.hisp.dhis.android.core.data.dataset
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.common.ObjectWithUid
-import org.hisp.dhis.android.core.data.utils.FillPropertiesTestUtils.parseDate
 import org.hisp.dhis.android.core.dataset.DataInputPeriod
 
 object DataInputPeriodSamples {
@@ -39,8 +39,8 @@ object DataInputPeriodSamples {
         return DataInputPeriod.builder()
             .dataSet(ObjectWithUid.create("data_set_uid"))
             .period(ObjectWithUid.create("period_uid"))
-            .openingDate(parseDate("2012-10-20T18:20:27.132"))
-            .closingDate(parseDate("2018-11-20T18:20:27.132"))
+            .openingDate(LocalDate(2012, 10, 20))
+            .closingDate(LocalDate(2018, 11, 20))
             .build()
     }
 }

@@ -27,6 +27,7 @@
  */
 package org.hisp.dhis.android.core.organisationunit.internal
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.data.database.IdentifiableObjectStoreAbstractIntegrationShould
 import org.hisp.dhis.android.core.data.organisationunit.OrganisationUnitSamples
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnit
@@ -64,8 +65,8 @@ class OrganisationUnitStoreIntegrationShould : IdentifiableObjectStoreAbstractIn
             .description(null)
             .displayDescription(null)
             .path(null)
-            .openingDate(null)
-            .closedDate(null)
+            .openingDate(null as LocalDate?)
+            .closedDate(null as LocalDate?)
             .level(null)
             .parent(null)
             .build()

@@ -29,9 +29,9 @@ package org.hisp.dhis.android.core.period
 
 import com.google.common.truth.Truth
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext.koin
 import org.hisp.dhis.android.core.period.internal.PeriodStore
-import org.hisp.dhis.android.core.util.toJavaDateNonNull
 import org.hisp.dhis.android.core.utils.integration.mock.BaseMockIntegrationTestEmptyEnqueable
 import org.junit.After
 import org.junit.Test
@@ -49,7 +49,7 @@ class PeriodMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueable() {
     fun get_period_passing_period_type_and_a_date() {
         val period = d2.periodModule().periodHelper().blockingGetPeriodForPeriodTypeAndDate(
             PeriodType.BiWeekly,
-            "2019-07-08T12:24:25.319".toJavaDateNonNull(),
+            LocalDate(2019, 7, 8),
         )
         Truth.assertThat(period.periodId()).isEqualTo("2019BiW14")
     }
@@ -59,7 +59,7 @@ class PeriodMockIntegrationShould : BaseMockIntegrationTestEmptyEnqueable() {
     fun create_period_in_database_if_not_exist() = runTest {
         val periodStore: PeriodStore = koin.get()
 
-        val date = "2010-12-24T12:24:25.319".toJavaDateNonNull()
+        val date = LocalDate(2010, 12, 24)
 
         var periodInDb = periodStore.selectPeriodByTypeAndDate(PeriodType.Monthly, date)
         Truth.assertThat(periodInDb).isNull()

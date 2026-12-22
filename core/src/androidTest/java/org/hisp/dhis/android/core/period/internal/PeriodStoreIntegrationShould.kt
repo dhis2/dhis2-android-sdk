@@ -29,7 +29,7 @@ package org.hisp.dhis.android.core.period.internal
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.data.database.ObjectWithoutUidStoreAbstractIntegrationShould
 import org.hisp.dhis.android.core.data.period.PeriodSamples
 import org.hisp.dhis.android.core.period.Period
@@ -43,7 +43,6 @@ import org.hisp.dhis.android.persistence.period.PeriodStoreImpl
 import org.hisp.dhis.android.persistence.period.PeriodTableInfo
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.Date
 
 @RunWith(D2JunitRunner::class)
 class PeriodStoreIntegrationShould : ObjectWithoutUidStoreAbstractIntegrationShould<Period>(
@@ -59,15 +58,15 @@ class PeriodStoreIntegrationShould : ObjectWithoutUidStoreAbstractIntegrationSho
 
     override fun buildObjectToUpdate(): Period {
         return PeriodSamples.getPeriod().toBuilder()
-            .startDate(Date())
+            .startDate(LocalDate(2020, 1, 1))
             .build()
     }
 
     override fun buildObjectWithNullableFields(): Period {
         return buildObject().toBuilder()
             .periodType(null)
-            .startDate(null)
-            .endDate(null)
+            .startDate(null as LocalDate?)
+            .endDate(null as LocalDate?)
             .build()
     }
 
@@ -80,7 +79,7 @@ class PeriodStoreIntegrationShould : ObjectWithoutUidStoreAbstractIntegrationSho
         ).generateAndPersist()
         val period = periodStore.selectPeriodByTypeAndDate(
             PeriodType.SixMonthly,
-            DateUtils.DATE_FORMAT.parse("2019-03-02T12:24:25.319"),
+            LocalDate(2019, 3, 2),
         )
         assertThat(period!!.periodId()).isEqualTo("2019S1")
     }

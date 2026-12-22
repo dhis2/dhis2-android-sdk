@@ -27,7 +27,10 @@
  */
 package org.hisp.dhis.android.core.dataset
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.annotations.ModelBuilder
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
 import org.hisp.dhis.android.core.common.CoreObject
 import org.hisp.dhis.android.core.common.ObjectWithUid
 import java.util.Date
@@ -36,13 +39,16 @@ import java.util.Date
 data class DataInputPeriod(
     val dataSet: ObjectWithUid?,
     val period: ObjectWithUid,
-    val openingDate: Date?,
-    val closingDate: Date?,
+    val openingDate: LocalDate?,
+    val closingDate: LocalDate?,
 ) : CoreObject {
     fun dataSet(): ObjectWithUid? = dataSet
     fun period(): ObjectWithUid = period
-    fun openingDate(): Date? = openingDate
-    fun closingDate(): Date? = closingDate
+    @Deprecated("Use the openingDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("openingDate"))
+    fun openingDate(): Date? = openingDate?.toJavaDate()
+
+    @Deprecated("Use the closingDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("closingDate"))
+    fun closingDate(): Date? = closingDate?.toJavaDate()
 
     fun toBuilder(): Builder = DataInputPeriodBuilder.from(this)
 

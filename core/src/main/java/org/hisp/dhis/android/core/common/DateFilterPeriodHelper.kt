@@ -28,6 +28,7 @@
 package org.hisp.dhis.android.core.common
 
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
@@ -59,8 +60,8 @@ internal class DateFilterPeriodHelper(
                     val builder = baseFilter.toBuilder()
 
                     builder.period(null)
-                    builder.startDate(null)
-                    builder.endDate(null)
+                    builder.startDate(null as LocalDate?)
+                    builder.endDate(null as LocalDate?)
                     builder.type(DatePeriodType.RELATIVE)
 
                     newFilter.startBuffer()?.let { builder.startBuffer(it) }
@@ -68,7 +69,7 @@ internal class DateFilterPeriodHelper(
 
                     builder.build()
                 }
-                newFilter.startDate() != null || newFilter.endDate() != null -> {
+                newFilter.startDate != null || newFilter.endDate != null -> {
                     val builder = baseFilter.toBuilder()
 
                     builder.period(null)
@@ -76,8 +77,8 @@ internal class DateFilterPeriodHelper(
                     builder.endBuffer(null)
                     builder.type(DatePeriodType.ABSOLUTE)
 
-                    newFilter.startDate()?.let { builder.startDate(it) }
-                    newFilter.endDate()?.let { builder.endDate(it) }
+                    newFilter.startDate?.let { builder.startDate(it) }
+                    newFilter.endDate?.let { builder.endDate(it) }
 
                     builder.build()
                 }
@@ -126,8 +127,8 @@ internal class DateFilterPeriodHelper(
 
         return if (periods.isNotEmpty()) {
             Period.builder()
-                .startDate(periods.first().startDate())
-                .endDate(periods.last().endDate())
+                .startDate(periods.first().startDate)
+                .endDate(periods.last().endDate)
                 .build()
         } else {
             null

@@ -4,7 +4,7 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 import org.hisp.dhis.android.core.category.CategoryOption
 import org.hisp.dhis.android.core.util.dateFormat
-import org.hisp.dhis.android.core.util.toJavaDate
+import org.hisp.dhis.android.core.util.toKtxLocalDate
 import org.hisp.dhis.android.persistence.common.AccessDB
 import org.hisp.dhis.android.persistence.common.BaseNameableObjectDB
 import org.hisp.dhis.android.persistence.common.EntityDB
@@ -32,8 +32,8 @@ internal data class CategoryOptionDB(
     override fun toDomain(): CategoryOption {
         return CategoryOption.builder().apply {
             applyBaseNameableFields(this@CategoryOptionDB)
-            startDate(startDate.toJavaDate())
-            endDate(endDate.toJavaDate())
+            startDate(startDate.toKtxLocalDate())
+            endDate(endDate.toKtxLocalDate())
             accessDataWrite?.let { access(it.toDomain()) }
         }.build()
     }
@@ -51,8 +51,8 @@ internal fun CategoryOption.toDB(): CategoryOptionDB {
         displayShortName = displayShortName(),
         description = description(),
         displayDescription = displayDescription(),
-        startDate = startDate().dateFormat(),
-        endDate = endDate().dateFormat(),
+        startDate = startDate.dateFormat(),
+        endDate = endDate.dateFormat(),
         accessDataWrite = access().toDB(),
     )
 }

@@ -47,6 +47,7 @@ import org.hisp.dhis.android.core.dataset.DataSetValidationRulesConfiguration
 import org.hisp.dhis.android.core.datavalue.DataValueCollectionRepository
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnitService
 import org.hisp.dhis.android.core.period.Period
+import org.hisp.dhis.android.core.period.clock.internal.ClockProvider
 import org.hisp.dhis.android.core.period.internal.ParentPeriodGenerator
 import org.hisp.dhis.android.core.period.internal.PeriodHelper
 import org.hisp.dhis.android.core.validation.ValidationRuleCollectionRepository
@@ -70,6 +71,7 @@ internal class DataSetInstanceServiceImpl(
     private val periodGenerator: ParentPeriodGenerator,
     private val validationEngine: ValidationEngine,
     private val validationRuleCollectionRepository: ValidationRuleCollectionRepository,
+    private val clockProvider: ClockProvider,
 ) : DataSetInstanceService {
 
     @Suppress("ComplexMethod")
@@ -311,7 +313,7 @@ internal class DataSetInstanceServiceImpl(
         val openFuturePeriods = dataSet.openFuturePeriods() ?: 0
         val latestFuturePeriod = periodGenerator.generatePeriod(
             periodType = periodType,
-            date = Date(),
+            date = clockProvider.today(),
             offset = openFuturePeriods - 1,
         )
         return period.endDate()?.after(latestFuturePeriod?.endDate()) ?: false

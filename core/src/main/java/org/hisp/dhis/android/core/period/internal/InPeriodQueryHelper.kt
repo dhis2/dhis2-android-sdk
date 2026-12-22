@@ -28,6 +28,7 @@
 package org.hisp.dhis.android.core.period.internal
 
 import org.hisp.dhis.android.core.arch.dateformat.internal.SafeDateFormat
+import org.hisp.dhis.android.core.arch.helpers.DateUtils.atEndOfDay
 import org.hisp.dhis.android.core.period.DatePeriod
 import org.hisp.dhis.android.persistence.common.querybuilders.WhereClauseBuilder
 
@@ -47,8 +48,8 @@ internal object InPeriodQueryHelper {
 
     private fun buildWhereClause(key: String, datePeriod: DatePeriod, formatter: SafeDateFormat): String {
         return WhereClauseBuilder()
-            .appendKeyGreaterOrEqStringValue(key, formatter.format(datePeriod.startDate()))
-            .appendKeyLessThanOrEqStringValue(key, formatter.format(datePeriod.endDate()))
+            .appendKeyGreaterOrEqStringValue(key, formatter.format(datePeriod.startDate))
+            .appendKeyLessThanOrEqStringValue(key, formatter.format(datePeriod.endDate.atEndOfDay()))
             .build()
     }
 }

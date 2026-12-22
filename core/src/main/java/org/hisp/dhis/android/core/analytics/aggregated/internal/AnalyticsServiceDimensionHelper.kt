@@ -128,7 +128,7 @@ internal class AnalyticsServiceDimensionHelper(
 
                 if (aPeriod.periodType()!!.sortOrder != bPeriod.periodType()!!.sortOrder) {
                     aPeriod.periodType()!!.sortOrder - bPeriod.periodType()!!.sortOrder
-                } else if (aPeriod.startDate()!!.time > bPeriod.startDate()!!.time) {
+                } else if (aPeriod.startDate!! > bPeriod.startDate!!) {
                     1
                 } else {
                     -1

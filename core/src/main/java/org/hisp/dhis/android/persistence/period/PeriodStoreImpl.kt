@@ -28,9 +28,10 @@
 
 package org.hisp.dhis.android.persistence.period
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.db.access.DatabaseAdapter
 import org.hisp.dhis.android.core.arch.db.sqlorder.internal.SQLOrderType
-import org.hisp.dhis.android.core.common.BaseIdentifiableObject
+import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
 import org.hisp.dhis.android.core.period.internal.PeriodStore
@@ -38,7 +39,6 @@ import org.hisp.dhis.android.persistence.common.querybuilders.SQLStatementBuilde
 import org.hisp.dhis.android.persistence.common.querybuilders.WhereClauseBuilder
 import org.hisp.dhis.android.persistence.common.stores.ObjectWithoutUidStoreImpl
 import org.koin.core.annotation.Singleton
-import java.util.Date
 
 @Singleton
 internal class PeriodStoreImpl(
@@ -57,23 +57,17 @@ internal class PeriodStoreImpl(
         }
     }
 
-    override suspend fun selectPeriodByTypeAndDate(periodType: PeriodType, date: Date): Period? {
+    override suspend fun selectPeriodByTypeAndDate(periodType: PeriodType, date: LocalDate): Period? {
         val whereClause = WhereClauseBuilder()
             .appendKeyStringValue(PeriodTableInfo.Columns.PERIOD_TYPE, periodType)
-            .appendKeyLessThanOrEqStringValue(
-                PeriodTableInfo.Columns.START_DATE,
-                BaseIdentifiableObject.DATE_FORMAT.format(date),
-            )
-            .appendKeyGreaterOrEqStringValue(
-                PeriodTableInfo.Columns.END_DATE,
-                BaseIdentifiableObject.DATE_FORMAT.format(date),
-            )
+            .appendKeyLessThanOrEqStringValue(PeriodTableInfo.Columns.START_DATE, DateUtils.DATE_FORMAT.format(date))
+            .appendKeyGreaterOrEqStringValue(PeriodTableInfo.Columns.END_DATE, DateUtils.DATE_FORMAT.format(date))
             .build()
         return selectOneWhere(whereClause)
     }
 
-    override suspend fun oldestPeriodStartDate(): Date? {
+    override suspend fun oldestPeriodStartDate(): LocalDate? {
         val period = selectOneOrderedBy(PeriodTableInfo.Columns.START_DATE, SQLOrderType.ASC)
-        return period?.startDate()
+        return period?.startDate
     }
 }

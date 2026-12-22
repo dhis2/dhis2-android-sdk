@@ -28,6 +28,8 @@
 
 package org.hisp.dhis.android.core.analytics.aggregated.internal.evaluator
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
 import org.hisp.dhis.android.core.analytics.AnalyticsException
 import org.hisp.dhis.android.core.analytics.aggregated.Dimension
 import org.hisp.dhis.android.core.analytics.aggregated.DimensionItem
@@ -35,6 +37,7 @@ import org.hisp.dhis.android.core.analytics.aggregated.MetadataItem
 import org.hisp.dhis.android.core.analytics.aggregated.internal.AnalyticsServiceEvaluationItem
 import org.hisp.dhis.android.core.analytics.aggregated.internal.evaluator.AnalyticsEvaluatorHelper.getCategoryOptionClause
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
+import org.hisp.dhis.android.core.arch.helpers.DateUtils.atEndOfDay
 import org.hisp.dhis.android.core.category.CategoryDataDimensionType
 import org.hisp.dhis.android.core.common.AggregationType
 import org.hisp.dhis.android.core.common.AnalyticsType
@@ -57,7 +60,6 @@ import org.hisp.dhis.android.persistence.event.EventTableInfo
 import org.hisp.dhis.android.persistence.program.ProgramStageTableInfo
 import org.hisp.dhis.android.persistence.trackedentity.TrackedEntityAttributeValueTableInfo
 import org.hisp.dhis.android.persistence.trackedentity.TrackedEntityDataValueTableInfo
-import java.util.Date
 
 @Suppress("TooManyFunctions")
 internal object ProgramIndicatorEvaluatorHelper {
@@ -373,8 +375,8 @@ internal object ProgramIndicatorEvaluatorHelper {
         dimensions: List<DimensionItem>,
         metadata: Map<String, MetadataItem>,
     ): List<String> {
-        val startDate: Date? = AnalyticsEvaluatorHelper.getStartDate(dimensions, metadata)
-        val endDate: Date? = AnalyticsEvaluatorHelper.getEndDate(dimensions, metadata)
+        val startDate: LocalDate? = AnalyticsEvaluatorHelper.getStartDate(dimensions, metadata)
+        val endDate: LocalDate? = AnalyticsEvaluatorHelper.getEndDate(dimensions, metadata)
 
         return if (startDate != null && endDate != null) {
             val boundariesByTarget = programIndicator.analyticsPeriodBoundaries()?.groupBy {
@@ -396,8 +398,8 @@ internal object ProgramIndicatorEvaluatorHelper {
         target: AnalyticsBoundaryTarget,
         boundaries: List<AnalyticsPeriodBoundary>,
         programIndicator: ProgramIndicator,
-        startDate: Date,
-        endDate: Date,
+        startDate: LocalDate,
+        endDate: LocalDate,
     ): List<String> {
         val analyticsType = programIndicator.analyticsType() ?: AnalyticsType.ENROLLMENT
 
@@ -479,8 +481,8 @@ internal object ProgramIndicatorEvaluatorHelper {
     private fun getBoundaryCondition(
         column: String,
         boundary: AnalyticsPeriodBoundary,
-        startDate: Date,
-        endDate: Date,
+        startDate: LocalDate,
+        endDate: LocalDate,
     ): String {
         val operator = when (boundary.analyticsPeriodBoundaryType()) {
             AnalyticsPeriodBoundaryType.AFTER_START_OF_REPORTING_PERIOD,
@@ -490,21 +492,23 @@ internal object ProgramIndicatorEvaluatorHelper {
             else -> "<="
         }
 
-        val date = when (boundary.analyticsPeriodBoundaryType()) {
+        val isStartBoundary = when (boundary.analyticsPeriodBoundaryType()) {
             AnalyticsPeriodBoundaryType.AFTER_START_OF_REPORTING_PERIOD,
             AnalyticsPeriodBoundaryType.BEFORE_START_OF_REPORTING_PERIOD,
-            -> startDate
+            -> true
 
-            else -> endDate
+            else -> false
         }
+        val date = if (isStartBoundary) startDate else endDate
 
         val dateWithOffset = if (boundary.offsetPeriods() != null && boundary.offsetPeriodType() != null) {
             DateUtils.dateWithOffset(date, boundary.offsetPeriods()!!, boundary.offsetPeriodType()!!)
         } else {
             date
         }
+        val boundaryDateTime = if (isStartBoundary) dateWithOffset.atTime(0, 0) else dateWithOffset.atEndOfDay()
 
-        return "julianday($column) $operator julianday('${DateUtils.DATE_FORMAT.format(dateWithOffset)}')"
+        return "julianday($column) $operator julianday('${DateUtils.DATE_FORMAT.format(boundaryDateTime)}')"
     }
 
     fun getAggregator(

@@ -28,16 +28,17 @@
 
 package org.hisp.dhis.android.core.analytics.trackerlinelist.internal.evaluator
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.analytics.trackerlinelist.DateFilter
 import org.hisp.dhis.android.core.analytics.trackerlinelist.DateItem
 import org.hisp.dhis.android.core.arch.d2.internal.DhisAndroidSdkKoinContext.koin
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
+import org.hisp.dhis.android.core.arch.helpers.DateUtils.atEndOfDay
 import org.hisp.dhis.android.core.period.PeriodType
 import org.hisp.dhis.android.core.period.clock.internal.ClockProviderFactory
 import org.hisp.dhis.android.core.period.internal.ParentPeriodGeneratorImpl
 import org.hisp.dhis.android.core.period.internal.PeriodParser
 import org.hisp.dhis.android.core.period.internal.RelativePeriodHelper
-import java.util.Date
 
 internal abstract class BaseDateEvaluator(
     private val item: DateItem,
@@ -66,16 +67,15 @@ internal abstract class BaseDateEvaluator(
         return when (filter) {
             is DateFilter.Absolute -> {
                 val periodType = PeriodType.periodTypeFromPeriodId(filter.uid)
-                val date = Date(periodParser.parse(filter.uid).toEpochMilliseconds())
-                val period = parentPeriodGenerator.generatePeriod(periodType, date, 0)
+                val period = parentPeriodGenerator.generatePeriod(periodType, periodParser.parse(filter.uid), 0)
 
-                betweenDates(period.startDate()!!, period.endDate()!!)
+                betweenDates(period.startDate!!, period.endDate!!)
             }
 
             is DateFilter.Relative -> {
                 val periods = parentPeriodGenerator.generateRelativePeriods(filter.relative)
 
-                betweenDates(periods.first().startDate()!!, periods.last().endDate()!!)
+                betweenDates(periods.first().startDate!!, periods.last().endDate!!)
             }
 
             is DateFilter.Range -> {
@@ -89,10 +89,10 @@ internal abstract class BaseDateEvaluator(
         }
     }
 
-    private fun betweenDates(startDate: Date, endDate: Date): String {
+    private fun betweenDates(startDate: LocalDate, endDate: LocalDate): String {
         return betweenDates(
             startDate = DateUtils.DATE_FORMAT.format(startDate),
-            endDate = DateUtils.DATE_FORMAT.format(endDate),
+            endDate = DateUtils.DATE_FORMAT.format(endDate.atEndOfDay()),
         )
     }
 

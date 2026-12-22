@@ -6,29 +6,26 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
-import org.hisp.dhis.android.core.arch.helpers.DateUtils.atStartOfDayInSystem
 import org.hisp.dhis.android.core.period.PeriodType
 import org.hisp.dhis.android.core.period.PeriodType.Companion.firstDayOfTheWeek
 import org.hisp.dhis.android.core.period.PeriodType.Companion.periodTypeFromPeriodId
 import org.hisp.dhis.android.core.period.generator.internal.WeeklyPeriodGeneratorHelper
 import org.koin.core.annotation.Singleton
-import kotlin.time.Instant
 
 @Singleton
 internal class PeriodParser {
     @Throws(IllegalArgumentException::class)
-    fun parse(periodId: String): Instant {
+    fun parse(periodId: String): LocalDate {
         val periodType = periodTypeFromPeriodId(periodId)
         return parse(periodId, periodType)
     }
 
     @Throws(IllegalArgumentException::class)
-    fun parse(periodId: String, periodType: PeriodType): Instant {
+    fun parse(periodId: String, periodType: PeriodType): LocalDate {
         val regex = Regex(periodType.pattern)
         val matchResult = regex.matchEntire(periodId)
         requireNotNull(matchResult) { "It has not been possible to generate a match for the period pattern." }
-        val date = getDateFromPeriodId(matchResult, periodType)
-        return date.atStartOfDayInSystem()
+        return getDateFromPeriodId(matchResult, periodType)
     }
 
     private fun getDateFromPeriodId(matchResult: MatchResult, periodType: PeriodType): LocalDate {

@@ -169,10 +169,8 @@ internal object ParserUtils {
 
     @Suppress("MagicNumber")
     fun getPeriodInYear(period: Period): Int {
-        val periodIsoDate = DateUtils.SIMPLE_DATE_FORMAT.format(period.startDate()!!)
-
         return when (period.periodType()!!) {
-            PeriodType.Daily -> LocalDate.parse(periodIsoDate).dayOfYear
+            PeriodType.Daily -> period.startDate!!.dayOfYear
             PeriodType.Monthly,
             PeriodType.BiMonthly,
             -> period.periodId()!!.substring(4, 6).toInt()

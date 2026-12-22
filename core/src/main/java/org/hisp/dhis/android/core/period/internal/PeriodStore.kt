@@ -27,13 +27,13 @@
  */
 package org.hisp.dhis.android.core.period.internal
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.db.stores.internal.ObjectWithoutUidStore
 import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
-import java.util.Date
 
 internal interface PeriodStore : ObjectWithoutUidStore<Period> {
     suspend fun selectByPeriodId(periodId: String?): Period?
-    suspend fun selectPeriodByTypeAndDate(periodType: PeriodType, date: Date): Period?
-    suspend fun oldestPeriodStartDate(): Date?
+    suspend fun selectPeriodByTypeAndDate(periodType: PeriodType, date: LocalDate): Period?
+    suspend fun oldestPeriodStartDate(): LocalDate?
 }

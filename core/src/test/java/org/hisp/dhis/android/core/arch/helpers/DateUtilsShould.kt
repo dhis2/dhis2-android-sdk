@@ -28,6 +28,8 @@
 package org.hisp.dhis.android.core.arch.helpers
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.datetime.LocalDate
+import org.hisp.dhis.android.core.period.Period
 import org.hisp.dhis.android.core.period.PeriodType
 import org.junit.Test
 
@@ -58,6 +60,44 @@ class DateUtilsShould {
             val result = DateUtils.dateWithOffset(refDate, it.periods, it.type)
             assertThat(DateUtils.DATE_FORMAT.format(result)).isEqualTo(it.expected)
         }
+    }
+
+    @Test
+    fun dateWithOffset_should_add_offset_to_a_local_date() {
+        val refDate = LocalDate(2022, 3, 8)
+
+        listOf(
+            OffsetCase(30, PeriodType.Daily, "2022-04-07"),
+            OffsetCase(-5, PeriodType.Daily, "2022-03-03"),
+            OffsetCase(-1, PeriodType.Weekly, "2022-03-01"),
+            OffsetCase(2, PeriodType.BiWeekly, "2022-04-05"),
+            OffsetCase(-4, PeriodType.Monthly, "2021-11-08"),
+            OffsetCase(1, PeriodType.BiMonthly, "2022-05-08"),
+            OffsetCase(-2, PeriodType.Quarterly, "2021-09-08"),
+            OffsetCase(1, PeriodType.SixMonthly, "2022-09-08"),
+            OffsetCase(-1, PeriodType.Yearly, "2021-03-08"),
+        ).forEach {
+            val result = DateUtils.dateWithOffset(refDate, it.periods, it.type)
+            assertThat(DateUtils.SIMPLE_DATE_FORMAT.format(result)).isEqualTo(it.expected)
+        }
+    }
+
+    @Test
+    fun addMonths_should_keep_the_last_day_of_a_shorter_month() {
+        assertThat(DateUtils.addMonths(LocalDate(2024, 3, 31), -1)).isEqualTo(LocalDate(2024, 2, 29))
+    }
+
+    @Test
+    fun getStartDate_and_getEndDate_should_return_the_first_and_the_last_millisecond_of_the_periods() {
+        val periods = listOf(
+            Period.builder().startDate(LocalDate(2022, 2, 1)).endDate(LocalDate(2022, 2, 28)).build(),
+            Period.builder().startDate(LocalDate(2022, 1, 1)).endDate(LocalDate(2022, 1, 31)).build(),
+        )
+
+        assertThat(DateUtils.DATE_FORMAT.format(DateUtils.getStartDate(periods)!!))
+            .isEqualTo("2022-01-01T00:00:00.000")
+        assertThat(DateUtils.DATE_FORMAT.format(DateUtils.getEndDate(periods)!!))
+            .isEqualTo("2022-02-28T23:59:59.999")
     }
 
     data class OffsetCase(val periods: Int, val type: PeriodType, val expected: String)

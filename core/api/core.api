@@ -1984,8 +1984,10 @@ public final class org/hisp/dhis/android/core/arch/helpers/DateUtils {
 	public static final field SPACE_DATE_FORMAT Lorg/hisp/dhis/android/core/arch/dateformat/internal/SafeDateFormat;
 	public static final fun addMonths (Ljava/util/Date;I)Ljava/util/Date;
 	public final fun addMonths (Lkotlin/time/Instant;I)Lkotlin/time/Instant;
+	public static final fun addMonths (Lkotlinx/datetime/LocalDate;I)Lkotlinx/datetime/LocalDate;
 	public static final fun dateWithOffset (Ljava/util/Date;ILorg/hisp/dhis/android/core/period/PeriodType;)Ljava/util/Date;
 	public final fun dateWithOffset (Lkotlin/time/Instant;ILorg/hisp/dhis/android/core/period/PeriodType;)Lkotlin/time/Instant;
+	public static final fun dateWithOffset (Lkotlinx/datetime/LocalDate;ILorg/hisp/dhis/android/core/period/PeriodType;)Lkotlinx/datetime/LocalDate;
 	public static final fun getEndDate (Ljava/util/List;)Ljava/util/Date;
 	public static final fun getStartDate (Ljava/util/List;)Ljava/util/Date;
 }
@@ -3927,16 +3929,16 @@ public abstract interface class org/hisp/dhis/android/core/category/CategoryModu
 
 public final class org/hisp/dhis/android/core/category/CategoryOption : org/hisp/dhis/android/core/common/BaseNameableObject, org/hisp/dhis/android/core/common/CoreObject {
 	public static final field Companion Lorg/hisp/dhis/android/core/category/CategoryOption$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Ljava/util/Date;Ljava/util/Date;Lorg/hisp/dhis/android/core/common/Access;Ljava/util/List;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Ljava/util/Date;Ljava/util/Date;Lorg/hisp/dhis/android/core/common/Access;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Lorg/hisp/dhis/android/core/common/Access;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Lorg/hisp/dhis/android/core/common/Access;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun access ()Lorg/hisp/dhis/android/core/common/Access;
 	public static final fun builder ()Lorg/hisp/dhis/android/core/category/CategoryOption$Builder;
 	public fun code ()Ljava/lang/String;
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Ljava/util/Date;
 	public final fun component11 ()Ljava/lang/Boolean;
-	public final fun component12 ()Ljava/util/Date;
-	public final fun component13 ()Ljava/util/Date;
+	public final fun component12 ()Lkotlinx/datetime/LocalDate;
+	public final fun component13 ()Lkotlinx/datetime/LocalDate;
 	public final fun component14 ()Lorg/hisp/dhis/android/core/common/Access;
 	public final fun component15 ()Ljava/util/List;
 	public final fun component2 ()Ljava/lang/String;
@@ -3947,8 +3949,8 @@ public final class org/hisp/dhis/android/core/category/CategoryOption : org/hisp
 	public final fun component7 ()Ljava/lang/String;
 	public final fun component8 ()Ljava/lang/String;
 	public final fun component9 ()Ljava/util/Date;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Ljava/util/Date;Ljava/util/Date;Lorg/hisp/dhis/android/core/common/Access;Ljava/util/List;)Lorg/hisp/dhis/android/core/category/CategoryOption;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/category/CategoryOption;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Ljava/util/Date;Ljava/util/Date;Lorg/hisp/dhis/android/core/common/Access;Ljava/util/List;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/category/CategoryOption;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Lorg/hisp/dhis/android/core/common/Access;Ljava/util/List;)Lorg/hisp/dhis/android/core/category/CategoryOption;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/category/CategoryOption;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Lorg/hisp/dhis/android/core/common/Access;Ljava/util/List;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/category/CategoryOption;
 	public fun created ()Ljava/util/Date;
 	public fun deleted ()Ljava/lang/Boolean;
 	public fun description ()Ljava/lang/String;
@@ -3965,12 +3967,12 @@ public final class org/hisp/dhis/android/core/category/CategoryOption : org/hisp
 	public fun getDisplayDescription ()Ljava/lang/String;
 	public fun getDisplayName ()Ljava/lang/String;
 	public fun getDisplayShortName ()Ljava/lang/String;
-	public final fun getEndDate ()Ljava/util/Date;
+	public final fun getEndDate ()Lkotlinx/datetime/LocalDate;
 	public fun getLastUpdated ()Ljava/util/Date;
 	public fun getName ()Ljava/lang/String;
 	public final fun getOrganisationUnits ()Ljava/util/List;
 	public fun getShortName ()Ljava/lang/String;
-	public final fun getStartDate ()Ljava/util/Date;
+	public final fun getStartDate ()Lkotlinx/datetime/LocalDate;
 	public fun getUid ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun lastUpdated ()Ljava/util/Date;
@@ -4015,6 +4017,7 @@ public class org/hisp/dhis/android/core/category/CategoryOptionBuilder : org/his
 	public fun displayShortName (Ljava/lang/String;)Lorg/hisp/dhis/android/core/category/CategoryOption$Builder;
 	public synthetic fun displayShortName (Ljava/lang/String;)Lorg/hisp/dhis/android/core/common/BaseNameableObject$Builder;
 	public final fun endDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/category/CategoryOption$Builder;
+	public final fun endDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/category/CategoryOption$Builder;
 	protected final fun getAccess ()Lorg/hisp/dhis/android/core/common/Access;
 	protected final fun getCode ()Ljava/lang/String;
 	protected final fun getCreated ()Ljava/util/Date;
@@ -4023,12 +4026,12 @@ public class org/hisp/dhis/android/core/category/CategoryOptionBuilder : org/his
 	protected final fun getDisplayDescription ()Ljava/lang/String;
 	protected final fun getDisplayName ()Ljava/lang/String;
 	protected final fun getDisplayShortName ()Ljava/lang/String;
-	protected final fun getEndDate ()Ljava/util/Date;
+	protected final fun getEndDate ()Lkotlinx/datetime/LocalDate;
 	protected final fun getLastUpdated ()Ljava/util/Date;
 	protected final fun getName ()Ljava/lang/String;
 	protected final fun getOrganisationUnits ()Ljava/util/List;
 	protected final fun getShortName ()Ljava/lang/String;
-	protected final fun getStartDate ()Ljava/util/Date;
+	protected final fun getStartDate ()Lkotlinx/datetime/LocalDate;
 	protected final fun getUid ()Ljava/lang/String;
 	public fun lastUpdated (Ljava/lang/String;)Lorg/hisp/dhis/android/core/category/CategoryOption$Builder;
 	public synthetic fun lastUpdated (Ljava/lang/String;)Lorg/hisp/dhis/android/core/common/BaseIdentifiableObject$Builder;
@@ -4045,16 +4048,17 @@ public class org/hisp/dhis/android/core/category/CategoryOptionBuilder : org/his
 	protected final fun setDisplayDescription (Ljava/lang/String;)V
 	protected final fun setDisplayName (Ljava/lang/String;)V
 	protected final fun setDisplayShortName (Ljava/lang/String;)V
-	protected final fun setEndDate (Ljava/util/Date;)V
+	protected final fun setEndDate (Lkotlinx/datetime/LocalDate;)V
 	protected final fun setLastUpdated (Ljava/util/Date;)V
 	protected final fun setName (Ljava/lang/String;)V
 	protected final fun setOrganisationUnits (Ljava/util/List;)V
 	protected final fun setShortName (Ljava/lang/String;)V
-	protected final fun setStartDate (Ljava/util/Date;)V
+	protected final fun setStartDate (Lkotlinx/datetime/LocalDate;)V
 	protected final fun setUid (Ljava/lang/String;)V
 	public fun shortName (Ljava/lang/String;)Lorg/hisp/dhis/android/core/category/CategoryOption$Builder;
 	public synthetic fun shortName (Ljava/lang/String;)Lorg/hisp/dhis/android/core/common/BaseNameableObject$Builder;
 	public final fun startDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/category/CategoryOption$Builder;
+	public final fun startDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/category/CategoryOption$Builder;
 	public fun uid (Ljava/lang/String;)Lorg/hisp/dhis/android/core/category/CategoryOption$Builder;
 	public synthetic fun uid (Ljava/lang/String;)Lorg/hisp/dhis/android/core/common/BaseIdentifiableObject$Builder;
 }
@@ -4220,16 +4224,27 @@ public final class org/hisp/dhis/android/core/category/CategoryOptionComboCollec
 
 public final class org/hisp/dhis/android/core/category/CategoryOptionComboService {
 	public fun <init> (Lorg/hisp/dhis/android/core/category/CategoryOptionCollectionRepository;)V
+	public final fun blockingHasAccess (Ljava/lang/String;)Z
+	public final fun blockingHasAccess (Ljava/lang/String;Ljava/lang/String;)Z
 	public final fun blockingHasAccess (Ljava/lang/String;Ljava/util/Date;Ljava/lang/String;)Z
+	public final fun blockingHasAccess (Ljava/lang/String;Lkotlinx/datetime/LocalDate;Ljava/lang/String;)Z
 	public static synthetic fun blockingHasAccess$default (Lorg/hisp/dhis/android/core/category/CategoryOptionComboService;Ljava/lang/String;Ljava/util/Date;Ljava/lang/String;ILjava/lang/Object;)Z
+	public static synthetic fun blockingHasAccess$default (Lorg/hisp/dhis/android/core/category/CategoryOptionComboService;Ljava/lang/String;Lkotlinx/datetime/LocalDate;Ljava/lang/String;ILjava/lang/Object;)Z
 	public final fun blockingHasWriteAccess (Ljava/util/List;)Z
 	public final fun blockingIsAssignedToOrgUnit (Ljava/lang/String;Ljava/lang/String;)Z
 	public final fun hasAccess (Ljava/lang/String;Ljava/util/Date;)Lio/reactivex/Single;
 	public final fun hasWriteAccess (Ljava/util/List;)Z
 	public final fun isInOptionRange (Ljava/util/List;Ljava/util/Date;)Z
+	public final fun isInOptionRange (Ljava/util/List;Lkotlinx/datetime/LocalDate;)Z
+	public final fun rxHasAccess (Ljava/lang/String;)Lio/reactivex/Single;
 	public final fun rxHasAccess (Ljava/lang/String;Ljava/util/Date;)Lio/reactivex/Single;
+	public final fun rxHasAccess (Ljava/lang/String;Lkotlinx/datetime/LocalDate;)Lio/reactivex/Single;
+	public final fun suspendHasAccess (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun suspendHasAccess (Ljava/lang/String;Ljava/util/Date;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun suspendHasAccess (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun suspendHasAccess (Ljava/lang/String;Lkotlinx/datetime/LocalDate;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun suspendHasAccess$default (Lorg/hisp/dhis/android/core/category/CategoryOptionComboService;Ljava/lang/String;Ljava/util/Date;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun suspendHasAccess$default (Lorg/hisp/dhis/android/core/category/CategoryOptionComboService;Ljava/lang/String;Lkotlinx/datetime/LocalDate;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun suspendIsAssignedToOrgUnit (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -4607,24 +4622,24 @@ public final class org/hisp/dhis/android/core/common/DataObjectKt$DefaultImpls {
 
 public final class org/hisp/dhis/android/core/common/DateFilterPeriod {
 	public static final field Companion Lorg/hisp/dhis/android/core/common/DateFilterPeriod$Companion;
-	public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Lorg/hisp/dhis/android/core/common/RelativePeriod;Lorg/hisp/dhis/android/core/common/DatePeriodType;)V
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Lorg/hisp/dhis/android/core/common/RelativePeriod;Lorg/hisp/dhis/android/core/common/DatePeriodType;)V
 	public static final fun builder ()Lorg/hisp/dhis/android/core/common/DateFilterPeriod$Builder;
 	public final fun component1 ()Ljava/lang/Integer;
 	public final fun component2 ()Ljava/lang/Integer;
-	public final fun component3 ()Ljava/util/Date;
-	public final fun component4 ()Ljava/util/Date;
+	public final fun component3 ()Lkotlinx/datetime/LocalDate;
+	public final fun component4 ()Lkotlinx/datetime/LocalDate;
 	public final fun component5 ()Lorg/hisp/dhis/android/core/common/RelativePeriod;
 	public final fun component6 ()Lorg/hisp/dhis/android/core/common/DatePeriodType;
-	public final fun copy (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Lorg/hisp/dhis/android/core/common/RelativePeriod;Lorg/hisp/dhis/android/core/common/DatePeriodType;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/common/DateFilterPeriod;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Lorg/hisp/dhis/android/core/common/RelativePeriod;Lorg/hisp/dhis/android/core/common/DatePeriodType;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod;
+	public final fun copy (Ljava/lang/Integer;Ljava/lang/Integer;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Lorg/hisp/dhis/android/core/common/RelativePeriod;Lorg/hisp/dhis/android/core/common/DatePeriodType;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/common/DateFilterPeriod;Ljava/lang/Integer;Ljava/lang/Integer;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Lorg/hisp/dhis/android/core/common/RelativePeriod;Lorg/hisp/dhis/android/core/common/DatePeriodType;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod;
 	public final fun endBuffer ()Ljava/lang/Integer;
 	public final fun endDate ()Ljava/util/Date;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEndBuffer ()Ljava/lang/Integer;
-	public final fun getEndDate ()Ljava/util/Date;
+	public final fun getEndDate ()Lkotlinx/datetime/LocalDate;
 	public final fun getPeriod ()Lorg/hisp/dhis/android/core/common/RelativePeriod;
 	public final fun getStartBuffer ()Ljava/lang/Integer;
-	public final fun getStartDate ()Ljava/util/Date;
+	public final fun getStartDate ()Lkotlinx/datetime/LocalDate;
 	public final fun getType ()Lorg/hisp/dhis/android/core/common/DatePeriodType;
 	public fun hashCode ()I
 	public final fun period ()Lorg/hisp/dhis/android/core/common/RelativePeriod;
@@ -4649,21 +4664,23 @@ public class org/hisp/dhis/android/core/common/DateFilterPeriodBuilder {
 	public fun build ()Lorg/hisp/dhis/android/core/common/DateFilterPeriod;
 	public final fun endBuffer (Ljava/lang/Integer;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod$Builder;
 	public final fun endDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod$Builder;
+	public final fun endDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod$Builder;
 	protected final fun getEndBuffer ()Ljava/lang/Integer;
-	protected final fun getEndDate ()Ljava/util/Date;
+	protected final fun getEndDate ()Lkotlinx/datetime/LocalDate;
 	protected final fun getPeriod ()Lorg/hisp/dhis/android/core/common/RelativePeriod;
 	protected final fun getStartBuffer ()Ljava/lang/Integer;
-	protected final fun getStartDate ()Ljava/util/Date;
+	protected final fun getStartDate ()Lkotlinx/datetime/LocalDate;
 	protected final fun getType ()Lorg/hisp/dhis/android/core/common/DatePeriodType;
 	public final fun period (Lorg/hisp/dhis/android/core/common/RelativePeriod;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod$Builder;
 	protected final fun setEndBuffer (Ljava/lang/Integer;)V
-	protected final fun setEndDate (Ljava/util/Date;)V
+	protected final fun setEndDate (Lkotlinx/datetime/LocalDate;)V
 	protected final fun setPeriod (Lorg/hisp/dhis/android/core/common/RelativePeriod;)V
 	protected final fun setStartBuffer (Ljava/lang/Integer;)V
-	protected final fun setStartDate (Ljava/util/Date;)V
+	protected final fun setStartDate (Lkotlinx/datetime/LocalDate;)V
 	protected final fun setType (Lorg/hisp/dhis/android/core/common/DatePeriodType;)V
 	public final fun startBuffer (Ljava/lang/Integer;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod$Builder;
 	public final fun startDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod$Builder;
+	public final fun startDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod$Builder;
 	public final fun type (Lorg/hisp/dhis/android/core/common/DatePeriodType;)Lorg/hisp/dhis/android/core/common/DateFilterPeriod$Builder;
 }
 
@@ -6632,20 +6649,20 @@ public final class org/hisp/dhis/android/core/dataset/CustomTextBuilder$Companio
 
 public final class org/hisp/dhis/android/core/dataset/DataInputPeriod : org/hisp/dhis/android/core/common/CoreObject {
 	public static final field Companion Lorg/hisp/dhis/android/core/dataset/DataInputPeriod$Companion;
-	public fun <init> (Lorg/hisp/dhis/android/core/common/ObjectWithUid;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Ljava/util/Date;Ljava/util/Date;)V
+	public fun <init> (Lorg/hisp/dhis/android/core/common/ObjectWithUid;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)V
 	public static final fun builder ()Lorg/hisp/dhis/android/core/dataset/DataInputPeriod$Builder;
 	public final fun closingDate ()Ljava/util/Date;
 	public final fun component1 ()Lorg/hisp/dhis/android/core/common/ObjectWithUid;
 	public final fun component2 ()Lorg/hisp/dhis/android/core/common/ObjectWithUid;
-	public final fun component3 ()Ljava/util/Date;
-	public final fun component4 ()Ljava/util/Date;
-	public final fun copy (Lorg/hisp/dhis/android/core/common/ObjectWithUid;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Ljava/util/Date;Ljava/util/Date;)Lorg/hisp/dhis/android/core/dataset/DataInputPeriod;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/dataset/DataInputPeriod;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Ljava/util/Date;Ljava/util/Date;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/dataset/DataInputPeriod;
+	public final fun component3 ()Lkotlinx/datetime/LocalDate;
+	public final fun component4 ()Lkotlinx/datetime/LocalDate;
+	public final fun copy (Lorg/hisp/dhis/android/core/common/ObjectWithUid;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/dataset/DataInputPeriod;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/dataset/DataInputPeriod;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/dataset/DataInputPeriod;
 	public final fun dataSet ()Lorg/hisp/dhis/android/core/common/ObjectWithUid;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getClosingDate ()Ljava/util/Date;
+	public final fun getClosingDate ()Lkotlinx/datetime/LocalDate;
 	public final fun getDataSet ()Lorg/hisp/dhis/android/core/common/ObjectWithUid;
-	public final fun getOpeningDate ()Ljava/util/Date;
+	public final fun getOpeningDate ()Lkotlinx/datetime/LocalDate;
 	public final fun getPeriod ()Lorg/hisp/dhis/android/core/common/ObjectWithUid;
 	public fun hashCode ()I
 	public final fun openingDate ()Ljava/util/Date;
@@ -6668,16 +6685,18 @@ public class org/hisp/dhis/android/core/dataset/DataInputPeriodBuilder {
 	public fun <init> ()V
 	public fun build ()Lorg/hisp/dhis/android/core/dataset/DataInputPeriod;
 	public final fun closingDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/dataset/DataInputPeriod$Builder;
+	public final fun closingDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/dataset/DataInputPeriod$Builder;
 	public final fun dataSet (Lorg/hisp/dhis/android/core/common/ObjectWithUid;)Lorg/hisp/dhis/android/core/dataset/DataInputPeriod$Builder;
-	protected final fun getClosingDate ()Ljava/util/Date;
+	protected final fun getClosingDate ()Lkotlinx/datetime/LocalDate;
 	protected final fun getDataSet ()Lorg/hisp/dhis/android/core/common/ObjectWithUid;
-	protected final fun getOpeningDate ()Ljava/util/Date;
+	protected final fun getOpeningDate ()Lkotlinx/datetime/LocalDate;
 	protected final fun getPeriod ()Lorg/hisp/dhis/android/core/common/ObjectWithUid;
 	public final fun openingDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/dataset/DataInputPeriod$Builder;
+	public final fun openingDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/dataset/DataInputPeriod$Builder;
 	public final fun period (Lorg/hisp/dhis/android/core/common/ObjectWithUid;)Lorg/hisp/dhis/android/core/dataset/DataInputPeriod$Builder;
-	protected final fun setClosingDate (Ljava/util/Date;)V
+	protected final fun setClosingDate (Lkotlinx/datetime/LocalDate;)V
 	protected final fun setDataSet (Lorg/hisp/dhis/android/core/common/ObjectWithUid;)V
-	protected final fun setOpeningDate (Ljava/util/Date;)V
+	protected final fun setOpeningDate (Lkotlinx/datetime/LocalDate;)V
 	protected final fun setPeriod (Lorg/hisp/dhis/android/core/common/ObjectWithUid;)V
 }
 
@@ -12769,7 +12788,7 @@ public final class org/hisp/dhis/android/core/organisationunit/OrgHispDhisAndroi
 
 public final class org/hisp/dhis/android/core/organisationunit/OrganisationUnit : org/hisp/dhis/android/core/common/BaseNameableObject, org/hisp/dhis/android/core/common/CoreObject {
 	public static final field Companion Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Integer;Lorg/hisp/dhis/android/core/common/Geometry;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Ljava/lang/String;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Ljava/lang/Integer;Lorg/hisp/dhis/android/core/common/Geometry;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
 	public static final fun builder ()Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
 	public final fun closedDate ()Ljava/util/Date;
 	public fun code ()Ljava/lang/String;
@@ -12778,8 +12797,8 @@ public final class org/hisp/dhis/android/core/organisationunit/OrganisationUnit 
 	public final fun component11 ()Ljava/lang/String;
 	public final fun component12 ()Lorg/hisp/dhis/android/core/common/ObjectWithUid;
 	public final fun component13 ()Ljava/lang/String;
-	public final fun component14 ()Ljava/util/Date;
-	public final fun component15 ()Ljava/util/Date;
+	public final fun component14 ()Lkotlinx/datetime/LocalDate;
+	public final fun component15 ()Lkotlinx/datetime/LocalDate;
 	public final fun component16 ()Ljava/lang/Integer;
 	public final fun component17 ()Lorg/hisp/dhis/android/core/common/Geometry;
 	public final fun component18 ()Ljava/util/List;
@@ -12794,8 +12813,8 @@ public final class org/hisp/dhis/android/core/organisationunit/OrganisationUnit 
 	public final fun component7 ()Ljava/lang/Boolean;
 	public final fun component8 ()Ljava/lang/String;
 	public final fun component9 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Integer;Lorg/hisp/dhis/android/core/common/Geometry;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Integer;Lorg/hisp/dhis/android/core/common/Geometry;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Ljava/lang/String;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Ljava/lang/Integer;Lorg/hisp/dhis/android/core/common/Geometry;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Date;Ljava/util/Date;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/android/core/common/ObjectWithUid;Ljava/lang/String;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Ljava/lang/Integer;Lorg/hisp/dhis/android/core/common/Geometry;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit;
 	public fun created ()Ljava/util/Date;
 	public final fun dataSets ()Ljava/util/List;
 	public fun deleted ()Ljava/lang/Boolean;
@@ -12806,7 +12825,7 @@ public final class org/hisp/dhis/android/core/organisationunit/OrganisationUnit 
 	public fun displayShortName ()Ljava/lang/String;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun geometry ()Lorg/hisp/dhis/android/core/common/Geometry;
-	public final fun getClosedDate ()Ljava/util/Date;
+	public final fun getClosedDate ()Lkotlinx/datetime/LocalDate;
 	public fun getCode ()Ljava/lang/String;
 	public fun getCreated ()Ljava/util/Date;
 	public final fun getDataSets ()Ljava/util/List;
@@ -12820,7 +12839,7 @@ public final class org/hisp/dhis/android/core/organisationunit/OrganisationUnit 
 	public fun getLastUpdated ()Ljava/util/Date;
 	public final fun getLevel ()Ljava/lang/Integer;
 	public fun getName ()Ljava/lang/String;
-	public final fun getOpeningDate ()Ljava/util/Date;
+	public final fun getOpeningDate ()Lkotlinx/datetime/LocalDate;
 	public final fun getOrganisationUnitGroups ()Ljava/util/List;
 	public final fun getParent ()Lorg/hisp/dhis/android/core/common/ObjectWithUid;
 	public final fun getPath ()Ljava/lang/String;
@@ -12867,6 +12886,7 @@ public class org/hisp/dhis/android/core/organisationunit/OrganisationUnitBuilder
 	public fun <init> ()V
 	public fun build ()Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit;
 	public final fun closedDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
+	public final fun closedDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
 	public synthetic fun code (Ljava/lang/String;)Lorg/hisp/dhis/android/core/common/BaseIdentifiableObject$Builder;
 	public fun code (Ljava/lang/String;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
 	public synthetic fun created (Ljava/lang/String;)Lorg/hisp/dhis/android/core/common/BaseIdentifiableObject$Builder;
@@ -12886,7 +12906,7 @@ public class org/hisp/dhis/android/core/organisationunit/OrganisationUnitBuilder
 	public synthetic fun displayShortName (Ljava/lang/String;)Lorg/hisp/dhis/android/core/common/BaseNameableObject$Builder;
 	public fun displayShortName (Ljava/lang/String;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
 	public final fun geometry (Lorg/hisp/dhis/android/core/common/Geometry;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
-	protected final fun getClosedDate ()Ljava/util/Date;
+	protected final fun getClosedDate ()Lkotlinx/datetime/LocalDate;
 	protected final fun getCode ()Ljava/lang/String;
 	protected final fun getCreated ()Ljava/util/Date;
 	protected final fun getDataSets ()Ljava/util/List;
@@ -12900,7 +12920,7 @@ public class org/hisp/dhis/android/core/organisationunit/OrganisationUnitBuilder
 	protected final fun getLastUpdated ()Ljava/util/Date;
 	protected final fun getLevel ()Ljava/lang/Integer;
 	protected final fun getName ()Ljava/lang/String;
-	protected final fun getOpeningDate ()Ljava/util/Date;
+	protected final fun getOpeningDate ()Lkotlinx/datetime/LocalDate;
 	protected final fun getOrganisationUnitGroups ()Ljava/util/List;
 	protected final fun getParent ()Lorg/hisp/dhis/android/core/common/ObjectWithUid;
 	protected final fun getPath ()Ljava/lang/String;
@@ -12915,11 +12935,12 @@ public class org/hisp/dhis/android/core/organisationunit/OrganisationUnitBuilder
 	public synthetic fun name (Ljava/lang/String;)Lorg/hisp/dhis/android/core/common/BaseIdentifiableObject$Builder;
 	public fun name (Ljava/lang/String;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
 	public final fun openingDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
+	public final fun openingDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
 	public final fun organisationUnitGroups (Ljava/util/List;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
 	public final fun parent (Lorg/hisp/dhis/android/core/common/ObjectWithUid;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
 	public final fun path (Ljava/lang/String;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
 	public final fun programs (Ljava/util/List;)Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnit$Builder;
-	protected final fun setClosedDate (Ljava/util/Date;)V
+	protected final fun setClosedDate (Lkotlinx/datetime/LocalDate;)V
 	protected final fun setCode (Ljava/lang/String;)V
 	protected final fun setCreated (Ljava/util/Date;)V
 	protected final fun setDataSets (Ljava/util/List;)V
@@ -12933,7 +12954,7 @@ public class org/hisp/dhis/android/core/organisationunit/OrganisationUnitBuilder
 	protected final fun setLastUpdated (Ljava/util/Date;)V
 	protected final fun setLevel (Ljava/lang/Integer;)V
 	protected final fun setName (Ljava/lang/String;)V
-	protected final fun setOpeningDate (Ljava/util/Date;)V
+	protected final fun setOpeningDate (Lkotlinx/datetime/LocalDate;)V
 	protected final fun setOrganisationUnitGroups (Ljava/util/List;)V
 	protected final fun setParent (Lorg/hisp/dhis/android/core/common/ObjectWithUid;)V
 	protected final fun setPath (Ljava/lang/String;)V
@@ -13272,12 +13293,15 @@ public final class org/hisp/dhis/android/core/organisationunit/OrganisationUnitP
 public final class org/hisp/dhis/android/core/organisationunit/OrganisationUnitService {
 	public fun <init> (Lorg/hisp/dhis/android/core/organisationunit/OrganisationUnitCollectionRepository;)V
 	public final fun blockingIsDateInOrgunitRange (Ljava/lang/String;Ljava/util/Date;)Z
+	public final fun blockingIsDateInOrgunitRange (Ljava/lang/String;Lkotlinx/datetime/LocalDate;)Z
 	public final fun blockingIsInCaptureScope (Ljava/lang/String;)Z
 	public final fun isDateInOrgunitRange (Ljava/lang/String;Ljava/util/Date;)Lio/reactivex/Single;
 	public final fun isInCaptureScope (Ljava/lang/String;)Lio/reactivex/Single;
 	public final fun rxIsDateInOrgunitRange (Ljava/lang/String;Ljava/util/Date;)Lio/reactivex/Single;
+	public final fun rxIsDateInOrgunitRange (Ljava/lang/String;Lkotlinx/datetime/LocalDate;)Lio/reactivex/Single;
 	public final fun rxIsInCaptureScope (Ljava/lang/String;)Lio/reactivex/Single;
 	public final fun suspendIsDateInOrgunitRange (Ljava/lang/String;Ljava/util/Date;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun suspendIsDateInOrgunitRange (Ljava/lang/String;Lkotlinx/datetime/LocalDate;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun suspendIsInCaptureScope (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -13295,16 +13319,16 @@ public final class org/hisp/dhis/android/core/parser/internal/OrgHispDhisAndroid
 
 public final class org/hisp/dhis/android/core/period/DatePeriod {
 	public static final field Companion Lorg/hisp/dhis/android/core/period/DatePeriod$Companion;
-	public fun <init> (Ljava/util/Date;Ljava/util/Date;)V
+	public fun <init> (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)V
 	public static final fun builder ()Lorg/hisp/dhis/android/core/period/DatePeriod$Builder;
-	public final fun component1 ()Ljava/util/Date;
-	public final fun component2 ()Ljava/util/Date;
-	public final fun copy (Ljava/util/Date;Ljava/util/Date;)Lorg/hisp/dhis/android/core/period/DatePeriod;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/period/DatePeriod;Ljava/util/Date;Ljava/util/Date;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/period/DatePeriod;
+	public final fun component1 ()Lkotlinx/datetime/LocalDate;
+	public final fun component2 ()Lkotlinx/datetime/LocalDate;
+	public final fun copy (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/period/DatePeriod;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/period/DatePeriod;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/period/DatePeriod;
 	public final fun endDate ()Ljava/util/Date;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getEndDate ()Ljava/util/Date;
-	public final fun getStartDate ()Ljava/util/Date;
+	public final fun getEndDate ()Lkotlinx/datetime/LocalDate;
+	public final fun getStartDate ()Lkotlinx/datetime/LocalDate;
 	public fun hashCode ()I
 	public final fun startDate ()Ljava/util/Date;
 	public final fun toBuilder ()Lorg/hisp/dhis/android/core/period/DatePeriod$Builder;
@@ -13321,16 +13345,18 @@ public final class org/hisp/dhis/android/core/period/DatePeriod$Companion {
 
 public class org/hisp/dhis/android/core/period/DatePeriodBuilder {
 	public static final field Companion Lorg/hisp/dhis/android/core/period/DatePeriodBuilder$Companion;
-	protected field endDate Ljava/util/Date;
-	protected field startDate Ljava/util/Date;
+	protected field endDate Lkotlinx/datetime/LocalDate;
+	protected field startDate Lkotlinx/datetime/LocalDate;
 	public fun <init> ()V
 	public fun build ()Lorg/hisp/dhis/android/core/period/DatePeriod;
 	public final fun endDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/period/DatePeriod$Builder;
-	protected final fun getEndDate ()Ljava/util/Date;
-	protected final fun getStartDate ()Ljava/util/Date;
-	protected final fun setEndDate (Ljava/util/Date;)V
-	protected final fun setStartDate (Ljava/util/Date;)V
+	public final fun endDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/period/DatePeriod$Builder;
+	protected final fun getEndDate ()Lkotlinx/datetime/LocalDate;
+	protected final fun getStartDate ()Lkotlinx/datetime/LocalDate;
+	protected final fun setEndDate (Lkotlinx/datetime/LocalDate;)V
+	protected final fun setStartDate (Lkotlinx/datetime/LocalDate;)V
 	public final fun startDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/period/DatePeriod$Builder;
+	public final fun startDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/period/DatePeriod$Builder;
 }
 
 public final class org/hisp/dhis/android/core/period/DatePeriodBuilder$Companion {
@@ -13343,20 +13369,20 @@ public final class org/hisp/dhis/android/core/period/OrgHispDhisAndroidCorePerio
 
 public final class org/hisp/dhis/android/core/period/Period : org/hisp/dhis/android/core/common/CoreObject {
 	public static final field Companion Lorg/hisp/dhis/android/core/period/Period$Companion;
-	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;Ljava/util/Date;)V
+	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/android/core/period/PeriodType;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)V
 	public static final fun builder ()Lorg/hisp/dhis/android/core/period/Period$Builder;
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lorg/hisp/dhis/android/core/period/PeriodType;
-	public final fun component3 ()Ljava/util/Date;
-	public final fun component4 ()Ljava/util/Date;
-	public final fun copy (Ljava/lang/String;Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;Ljava/util/Date;)Lorg/hisp/dhis/android/core/period/Period;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/period/Period;Ljava/lang/String;Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;Ljava/util/Date;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/period/Period;
+	public final fun component3 ()Lkotlinx/datetime/LocalDate;
+	public final fun component4 ()Lkotlinx/datetime/LocalDate;
+	public final fun copy (Ljava/lang/String;Lorg/hisp/dhis/android/core/period/PeriodType;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/period/Period;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/android/core/period/Period;Ljava/lang/String;Lorg/hisp/dhis/android/core/period/PeriodType;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;ILjava/lang/Object;)Lorg/hisp/dhis/android/core/period/Period;
 	public final fun endDate ()Ljava/util/Date;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getEndDate ()Ljava/util/Date;
+	public final fun getEndDate ()Lkotlinx/datetime/LocalDate;
 	public final fun getPeriodId ()Ljava/lang/String;
 	public final fun getPeriodType ()Lorg/hisp/dhis/android/core/period/PeriodType;
-	public final fun getStartDate ()Ljava/util/Date;
+	public final fun getStartDate ()Lkotlinx/datetime/LocalDate;
 	public fun hashCode ()I
 	public final fun periodId ()Ljava/lang/String;
 	public final fun periodType ()Lorg/hisp/dhis/android/core/period/PeriodType;
@@ -13378,17 +13404,19 @@ public class org/hisp/dhis/android/core/period/PeriodBuilder {
 	public fun <init> ()V
 	public fun build ()Lorg/hisp/dhis/android/core/period/Period;
 	public final fun endDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/period/Period$Builder;
-	protected final fun getEndDate ()Ljava/util/Date;
+	public final fun endDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/period/Period$Builder;
+	protected final fun getEndDate ()Lkotlinx/datetime/LocalDate;
 	protected final fun getPeriodId ()Ljava/lang/String;
 	protected final fun getPeriodType ()Lorg/hisp/dhis/android/core/period/PeriodType;
-	protected final fun getStartDate ()Ljava/util/Date;
+	protected final fun getStartDate ()Lkotlinx/datetime/LocalDate;
 	public final fun periodId (Ljava/lang/String;)Lorg/hisp/dhis/android/core/period/Period$Builder;
 	public final fun periodType (Lorg/hisp/dhis/android/core/period/PeriodType;)Lorg/hisp/dhis/android/core/period/Period$Builder;
-	protected final fun setEndDate (Ljava/util/Date;)V
+	protected final fun setEndDate (Lkotlinx/datetime/LocalDate;)V
 	protected final fun setPeriodId (Ljava/lang/String;)V
 	protected final fun setPeriodType (Lorg/hisp/dhis/android/core/period/PeriodType;)V
-	protected final fun setStartDate (Ljava/util/Date;)V
+	protected final fun setStartDate (Lkotlinx/datetime/LocalDate;)V
 	public final fun startDate (Ljava/util/Date;)Lorg/hisp/dhis/android/core/period/Period$Builder;
+	public final fun startDate (Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/period/Period$Builder;
 }
 
 public final class org/hisp/dhis/android/core/period/PeriodBuilder$Companion {
@@ -13452,7 +13480,10 @@ public final class org/hisp/dhis/android/core/period/internal/PeriodHelper {
 	public final fun blockingGetPeriodForPeriodId (Ljava/lang/String;)Lorg/hisp/dhis/android/core/period/Period;
 	public final fun blockingGetPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;)Lorg/hisp/dhis/android/core/period/Period;
 	public final fun blockingGetPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;I)Lorg/hisp/dhis/android/core/period/Period;
+	public final fun blockingGetPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Lkotlinx/datetime/LocalDate;)Lorg/hisp/dhis/android/core/period/Period;
+	public final fun blockingGetPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Lkotlinx/datetime/LocalDate;I)Lorg/hisp/dhis/android/core/period/Period;
 	public static synthetic fun blockingGetPeriodForPeriodTypeAndDate$default (Lorg/hisp/dhis/android/core/period/internal/PeriodHelper;Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;IILjava/lang/Object;)Lorg/hisp/dhis/android/core/period/Period;
+	public static synthetic fun blockingGetPeriodForPeriodTypeAndDate$default (Lorg/hisp/dhis/android/core/period/internal/PeriodHelper;Lorg/hisp/dhis/android/core/period/PeriodType;Lkotlinx/datetime/LocalDate;IILjava/lang/Object;)Lorg/hisp/dhis/android/core/period/Period;
 	public final fun blockingGetPeriodsForDataSet (Ljava/lang/String;)Ljava/util/List;
 	public final fun getPeriod (Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;)Lorg/hisp/dhis/android/core/period/Period;
 	public final fun getPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;)Lio/reactivex/Single;
@@ -13460,10 +13491,14 @@ public final class org/hisp/dhis/android/core/period/internal/PeriodHelper {
 	public final fun getPeriodsForDataSet (Ljava/lang/String;)Lio/reactivex/Single;
 	public final fun rxGetPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;)Lio/reactivex/Single;
 	public final fun rxGetPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;I)Lio/reactivex/Single;
+	public final fun rxGetPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Lkotlinx/datetime/LocalDate;)Lio/reactivex/Single;
+	public final fun rxGetPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Lkotlinx/datetime/LocalDate;I)Lio/reactivex/Single;
 	public final fun rxGetPeriodsForDataSet (Ljava/lang/String;)Lio/reactivex/Single;
 	public final fun suspendGetPeriodForPeriodId (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun suspendGetPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun suspendGetPeriodForPeriodTypeAndDate (Lorg/hisp/dhis/android/core/period/PeriodType;Lkotlinx/datetime/LocalDate;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun suspendGetPeriodForPeriodTypeAndDate$default (Lorg/hisp/dhis/android/core/period/internal/PeriodHelper;Lorg/hisp/dhis/android/core/period/PeriodType;Ljava/util/Date;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun suspendGetPeriodForPeriodTypeAndDate$default (Lorg/hisp/dhis/android/core/period/internal/PeriodHelper;Lorg/hisp/dhis/android/core/period/PeriodType;Lkotlinx/datetime/LocalDate;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun suspendGetPeriodsForDataSet (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

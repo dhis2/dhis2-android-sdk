@@ -33,6 +33,7 @@ import kotlinx.datetime.plus
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.arch.helpers.DateUtils.toJavaDate
 import org.hisp.dhis.android.core.arch.helpers.DateUtils.toKtxInstant
+import org.hisp.dhis.android.core.arch.javadate.internal.toKotlinLocalDate
 import org.hisp.dhis.android.core.common.AssignedUserMode
 import org.hisp.dhis.android.core.common.DateFilterPeriodHelper
 import org.hisp.dhis.android.core.event.EventCollectionRepository
@@ -125,9 +126,9 @@ internal class EventCollectionRepositoryAdapter(
                     filterRepo = filterRepo.byDataValue(deId).gt(DateUtils.DATE_FORMAT.format(date))
                 }
                 datePeriodHelper.getEndDate(period)?.let {
-                    // This is to ensure that comparison with date without time works as expected
-                    val date = addMillis(it.toKtxInstant(), 1).toJavaDate()
-                    filterRepo = filterRepo.byDataValue(deId).lt(DateUtils.DATE_FORMAT.format(date))
+                    // The next day without time excludes the date values of that day in the text comparison
+                    val nextDay = it.toKotlinLocalDate().plus(1, DateTimeUnit.DAY)
+                    filterRepo = filterRepo.byDataValue(deId).lt(DateUtils.SIMPLE_DATE_FORMAT.format(nextDay))
                 }
             }
             filter.isEmpty?.let { empty ->

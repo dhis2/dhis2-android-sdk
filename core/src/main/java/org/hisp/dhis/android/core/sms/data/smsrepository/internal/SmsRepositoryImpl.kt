@@ -190,7 +190,7 @@ internal class SmsRepositoryImpl(private val context: Context) : SmsRepository {
             val sentPI = PendingIntent.getBroadcast(
                 context,
                 uniqueIntentId,
-                Intent(sendSmsAction).putExtra(SMS_KEY, smsKey),
+                buildIntent(smsKey),
                 PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE,
             )
             sentMessagePIs.add(sentPI)
@@ -198,6 +198,14 @@ internal class SmsRepositoryImpl(private val context: Context) : SmsRepository {
         }
 
         sms.sendMultipartTextMessage(number, null, ArrayList(parts), sentMessagePIs, null)
+    }
+
+    // The package makes the broadcast explicit, so that only this app receives it. SendingStateReceiver is
+    // registered in code rather than in the manifest, so it can't be targeted with setComponent.
+    private fun buildIntent(smsKey: String): Intent {
+        return Intent(sendSmsAction)
+            .setPackage(context.packageName)
+            .putExtra(SMS_KEY, smsKey)
     }
 
     companion object {

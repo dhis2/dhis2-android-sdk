@@ -28,8 +28,11 @@
 
 package org.hisp.dhis.android.core.organisationunit
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.annotations.ModelBuilder
-import org.hisp.dhis.android.core.common.BaseIdentifiableObject
+import org.hisp.dhis.android.core.arch.helpers.DateUtils
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
 import org.hisp.dhis.android.core.common.BaseNameableObject
 import org.hisp.dhis.android.core.common.CoreObject
 import org.hisp.dhis.android.core.common.Geometry
@@ -53,8 +56,8 @@ data class OrganisationUnit(
     override val displayDescription: String?,
     val parent: ObjectWithUid?,
     val path: String?,
-    val openingDate: Date?,
-    val closedDate: Date?,
+    val openingDate: LocalDate?,
+    val closedDate: LocalDate?,
     val level: Int?,
     val geometry: Geometry?,
     val programs: List<ObjectWithUid>?,
@@ -70,8 +73,12 @@ data class OrganisationUnit(
 
     fun parent(): ObjectWithUid? = parent
     fun path(): String? = path
-    fun openingDate(): Date? = openingDate
-    fun closedDate(): Date? = closedDate
+    @Deprecated("Use the openingDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("openingDate"))
+    fun openingDate(): Date? = openingDate?.toJavaDate()
+
+    @Deprecated("Use the closedDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("closedDate"))
+    fun closedDate(): Date? = closedDate?.toJavaDate()
+
     fun level(): Int? = level
     fun geometry(): Geometry? = geometry
     fun programs(): List<ObjectWithUid>? = programs
@@ -84,19 +91,19 @@ data class OrganisationUnit(
     class Builder : OrganisationUnitBuilder() {
         @Throws(ParseException::class)
         @Deprecated(
-            message = "Use openingDate(Date) instead",
-            ReplaceWith("openingDate(BaseIdentifiableObject.DATE_FORMAT.parse(openingDateStr))"),
+            message = "Use openingDate(LocalDate) instead",
+            ReplaceWith("openingDate(LocalDateTime.parse(openingDateStr).date)", "kotlinx.datetime.LocalDateTime"),
         )
         fun openingDate(openingDateStr: String): Builder =
-            openingDate(BaseIdentifiableObject.DATE_FORMAT.parse(openingDateStr))
+            openingDate(DateUtils.DATE_FORMAT.parseLocalDate(openingDateStr))
 
         @Throws(ParseException::class)
         @Deprecated(
-            message = "Use closedDate(Date) instead",
-            ReplaceWith("closedDate(BaseIdentifiableObject.DATE_FORMAT.parse(closedDateStr))"),
+            message = "Use closedDate(LocalDate) instead",
+            ReplaceWith("closedDate(LocalDateTime.parse(closedDateStr).date)", "kotlinx.datetime.LocalDateTime"),
         )
         fun closedDate(closedDateStr: String): Builder =
-            closedDate(BaseIdentifiableObject.DATE_FORMAT.parse(closedDateStr))
+            closedDate(DateUtils.DATE_FORMAT.parseLocalDate(closedDateStr))
     }
 
     companion object {

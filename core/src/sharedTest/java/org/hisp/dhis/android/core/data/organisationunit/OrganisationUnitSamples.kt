@@ -28,11 +28,11 @@
 
 package org.hisp.dhis.android.core.data.organisationunit
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.UidGeneratorImpl
 import org.hisp.dhis.android.core.common.FeatureType
 import org.hisp.dhis.android.core.common.Geometry
 import org.hisp.dhis.android.core.common.ObjectWithUid
-import org.hisp.dhis.android.core.data.utils.FillPropertiesTestUtils
 import org.hisp.dhis.android.core.data.utils.FillPropertiesTestUtils.fillNameableProperties
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnit
 
@@ -48,8 +48,8 @@ object OrganisationUnitSamples {
         return builder
             .uid(uid)
             .path("test_path")
-            .openingDate(FillPropertiesTestUtils.CREATED)
-            .closedDate(FillPropertiesTestUtils.LAST_UPDATED)
+            .openingDate(LocalDate(2012, 10, 20))
+            .closedDate(LocalDate(2017, 12, 20))
             .level(100)
             .geometry(
                 Geometry.builder()
@@ -81,7 +81,7 @@ object OrganisationUnitSamples {
             .description(null)
             .displayDescription(null)
             .path("/ImspTQPwCqd/at6UHUQatSo/qtr8GGlm4gg/cDw53Ej8rju")
-            .openingDate("2008-01-01T00:00:00.000")
+            .openingDate(LocalDate(2008, 1, 1))
             .level(4)
             .parent(ObjectWithUid.create("qtr8GGlm4gg"))
             .displayNamePath(listOf("Afro Arab Clinic"))
@@ -102,7 +102,7 @@ object OrganisationUnitSamples {
             .description(null)
             .displayDescription(null)
             .path("/ImspTQPwCqd/at6UHUQatSo/qtr8GGlm4gg/Rp268JB6Ne4")
-            .openingDate("2010-01-01T00:00:00.000")
+            .openingDate(LocalDate(2010, 1, 1))
             .level(4)
             .parent(ObjectWithUid.create("qtr8GGlm4gg"))
             .displayNamePath(listOf("Adonkia CHP"))
@@ -125,7 +125,7 @@ object OrganisationUnitSamples {
             .description(null)
             .displayDescription(null)
             .path("$parentPath/$uid")
-            .openingDate("2010-01-01T00:00:00.000")
+            .openingDate(LocalDate(2010, 1, 1))
             .level(level)
             .parent(if (parent == null) null else ObjectWithUid.create(parent.uid()))
             .displayNamePath(listOf(name))

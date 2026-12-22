@@ -71,7 +71,7 @@ class OrganisationUnitCollectionRepositoryMockIntegrationShould : BaseMockIntegr
     @Test
     fun filter_by_closed_date() {
         val organisationUnits = d2.organisationUnitModule().organisationUnits()
-            .byClosedDate().eq("2025-05-22T15:21:48.516".toJavaDate())
+            .byClosedDate().eq("2025-05-22T00:00:00.000".toJavaDate())
             .blockingGet()
 
         assertThat(organisationUnits.size).isEqualTo(1)

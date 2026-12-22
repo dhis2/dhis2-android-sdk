@@ -29,36 +29,80 @@ package org.hisp.dhis.android.core.organisationunit
 
 import io.reactivex.Single
 import kotlinx.coroutines.rx2.rxSingle
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.internal.runBlockingOnIO
+import org.hisp.dhis.android.core.arch.javadate.internal.DATE_PARAM_AS_LOCAL_DATE
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toKotlinLocalDate
 import org.koin.core.annotation.Singleton
-import java.util.*
+import java.util.Date
 
 @Singleton
+@Suppress("TooManyFunctions")
 class OrganisationUnitService(
     private val organisationUnitRepository: OrganisationUnitCollectionRepository,
 ) {
 
+    @Deprecated(
+        "Use blockingIsDateInOrgunitRange(String, LocalDate). " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "blockingIsDateInOrgunitRange(organisationUnitUid, " + DATE_PARAM_AS_LOCAL_DATE + ")",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     fun blockingIsDateInOrgunitRange(organisationUnitUid: String, date: Date): Boolean {
+        return blockingIsDateInOrgunitRange(organisationUnitUid, date.toKotlinLocalDate())
+    }
+
+    fun blockingIsDateInOrgunitRange(organisationUnitUid: String, date: LocalDate): Boolean {
         return runBlockingOnIO { suspendIsDateInOrgunitRange(organisationUnitUid, date) }
     }
 
     @Deprecated(
         message = "Use rxIsDateInOrgunitRange instead",
-        ReplaceWith("rxIsDateInOrgunitRange(organisationUnitUid, date)"),
+        ReplaceWith(
+            "rxIsDateInOrgunitRange(organisationUnitUid, " + DATE_PARAM_AS_LOCAL_DATE + ")",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
     )
     fun isDateInOrgunitRange(organisationUnitUid: String, date: Date): Single<Boolean> {
-        return rxSingle { suspendIsDateInOrgunitRange(organisationUnitUid, date) }
+        return rxIsDateInOrgunitRange(organisationUnitUid, date.toKotlinLocalDate())
     }
 
+    @Deprecated(
+        "Use rxIsDateInOrgunitRange(String, LocalDate). " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "rxIsDateInOrgunitRange(organisationUnitUid, " + DATE_PARAM_AS_LOCAL_DATE + ")",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     fun rxIsDateInOrgunitRange(organisationUnitUid: String, date: Date): Single<Boolean> {
+        return rxIsDateInOrgunitRange(organisationUnitUid, date.toKotlinLocalDate())
+    }
+
+    fun rxIsDateInOrgunitRange(organisationUnitUid: String, date: LocalDate): Single<Boolean> {
         return rxSingle { suspendIsDateInOrgunitRange(organisationUnitUid, date) }
     }
 
+    @Deprecated(
+        "Use suspendIsDateInOrgunitRange(String, LocalDate). " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "suspendIsDateInOrgunitRange(organisationUnitUid, " + DATE_PARAM_AS_LOCAL_DATE + ")",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     suspend fun suspendIsDateInOrgunitRange(organisationUnitUid: String, date: Date): Boolean {
+        return suspendIsDateInOrgunitRange(organisationUnitUid, date.toKotlinLocalDate())
+    }
+
+    /**
+     * Whether the date is between the opening and the closed date of the organisation unit, both days included.
+     */
+    suspend fun suspendIsDateInOrgunitRange(organisationUnitUid: String, date: LocalDate): Boolean {
         val organisationUnit = organisationUnitRepository.uid(organisationUnitUid).suspendGet() ?: return true
 
-        return organisationUnit.openingDate()?.before(date) ?: true &&
-            organisationUnit.closedDate()?.after(date) ?: true
+        return organisationUnit.openingDate?.let { it <= date } ?: true &&
+            organisationUnit.closedDate?.let { date <= it } ?: true
     }
 
     fun blockingIsInCaptureScope(organisationUnitUid: String): Boolean = runBlockingOnIO {

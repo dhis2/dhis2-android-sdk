@@ -32,6 +32,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.hisp.dhis.android.core.common.ObjectWithUid
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnit
+import org.hisp.dhis.android.core.util.toKtxLocalDate
 import org.hisp.dhis.android.network.common.PayloadJson
 import org.hisp.dhis.android.network.common.dto.BaseNameableObjectDTO
 import org.hisp.dhis.android.network.common.dto.ObjectWithUidDTO
@@ -66,10 +67,8 @@ internal data class OrganisationUnitDTO(
             .applyBaseNameableFields(this)
             .parent(parent?.id?.let { ObjectWithUid.create(it) })
             .path(path)
-            .apply {
-                openingDate?.let { openingDate(it) }
-                closedDate?.let { closedDate(it) }
-            }
+            .openingDate(openingDate.toKtxLocalDate())
+            .closedDate(closedDate.toKtxLocalDate())
             .level(level)
             .programs(programs?.map { ObjectWithUid.create(it.id) })
             .programs(programs?.map { ObjectWithUid.create(it.id) })

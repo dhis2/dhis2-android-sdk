@@ -4,7 +4,7 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnit
 import org.hisp.dhis.android.core.util.dateFormat
-import org.hisp.dhis.android.core.util.toJavaDate
+import org.hisp.dhis.android.core.util.toKtxLocalDate
 import org.hisp.dhis.android.persistence.common.BaseNameableObjectDB
 import org.hisp.dhis.android.persistence.common.EntityDB
 import org.hisp.dhis.android.persistence.common.GeometryDB
@@ -40,8 +40,8 @@ internal data class OrganisationUnitDB(
         return OrganisationUnit.builder()
             .applyBaseNameableFields(this)
             .path(path)
-            .openingDate(openingDate.toJavaDate())
-            .closedDate(closedDate.toJavaDate())
+            .openingDate(openingDate.toKtxLocalDate())
+            .closedDate(closedDate.toKtxLocalDate())
             .level(level)
             .parent(parent?.let { ObjectWithUidDB(it).toDomain() })
             .displayNamePath(displayNamePath?.toDomain() ?: emptyList())
@@ -65,8 +65,8 @@ internal fun OrganisationUnit.toDB(): OrganisationUnitDB {
         description = description(),
         displayDescription = displayDescription(),
         path = path(),
-        openingDate = openingDate().dateFormat(),
-        closedDate = closedDate().dateFormat(),
+        openingDate = openingDate.dateFormat(),
+        closedDate = closedDate.dateFormat(),
         level = level(),
         parent = parent()?.uid(),
         displayNamePath = displayNamePath().toDB(),

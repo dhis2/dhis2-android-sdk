@@ -27,6 +27,7 @@
  */
 package org.hisp.dhis.android.core.data.trackedentity
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.common.AssignedUserMode
 import org.hisp.dhis.android.core.common.BaseIdentifiableObject
 import org.hisp.dhis.android.core.common.DateFilterPeriod
@@ -64,21 +65,21 @@ object TrackedEntityInstanceFilterSamples {
                     .enrollmentCreatedDate(
                         DateFilterPeriod.builder()
                             .period(RelativePeriod.TODAY)
-                            .startDate(getDate("2014-05-01T00:00:00.000"))
+                            .startDate(LocalDate(2014, 5, 1))
                             .startBuffer(-5)
                             .endBuffer(5)
                             .type(DatePeriodType.RELATIVE)
-                            .endDate(getDate("2019-03-20T00:00:00.000"))
+                            .endDate(LocalDate(2019, 3, 20))
                             .build(),
                     )
                     .enrollmentIncidentDate(
                         DateFilterPeriod.builder()
                             .period(RelativePeriod.TODAY)
-                            .startDate(getDate("2014-05-01T00:00:00.000"))
+                            .startDate(LocalDate(2014, 5, 1))
                             .startBuffer(-5)
                             .endBuffer(5)
                             .type(DatePeriodType.RELATIVE)
-                            .endDate(getDate("2019-03-20T00:00:00.000"))
+                            .endDate(LocalDate(2019, 3, 20))
                             .build(),
                     )
                     .ouMode(OrganisationUnitMode.SELECTED)

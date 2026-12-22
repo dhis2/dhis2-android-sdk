@@ -30,6 +30,7 @@ package org.hisp.dhis.android.core.event.search
 
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.api.payload.internal.Payload
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.arch.repositories.`object`.ReadOnlyOneObjectRepositoryFinalImpl
@@ -105,8 +106,8 @@ class EventQueryCollectionRepositoryShould {
             .byEventDate().beforeOrEqual(endDate)
             .scope
 
-        assertThat(scope.eventDate()?.startDate()).isEqualTo(startDate)
-        assertThat(scope.eventDate()?.endDate()).isEqualTo(endDate)
+        assertThat(scope.eventDate()?.startDate).isEqualTo(LocalDate(2021, 1, 20))
+        assertThat(scope.eventDate()?.endDate).isEqualTo(LocalDate(2021, 1, 29))
     }
 
     @Test
@@ -134,8 +135,8 @@ class EventQueryCollectionRepositoryShould {
             .scope
 
         listOf(scope.lastUpdatedDate(), scope.completedDate(), scope.dueDate()).forEach { period ->
-            assertThat(period?.startDate()).isEqualTo(startDate)
-            assertThat(period?.endDate()).isEqualTo(endDate)
+            assertThat(period?.startDate).isEqualTo(LocalDate(2021, 1, 20))
+            assertThat(period?.endDate).isEqualTo(LocalDate(2021, 1, 29))
         }
     }
 

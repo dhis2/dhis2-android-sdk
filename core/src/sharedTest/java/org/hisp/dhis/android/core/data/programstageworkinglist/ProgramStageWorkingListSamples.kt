@@ -28,13 +28,13 @@
 
 package org.hisp.dhis.android.core.data.programstageworkinglist
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.common.AssignedUserMode
 import org.hisp.dhis.android.core.common.DateFilterPeriod
 import org.hisp.dhis.android.core.common.DatePeriodType
 import org.hisp.dhis.android.core.common.ObjectWithUid
 import org.hisp.dhis.android.core.common.RelativePeriod
 import org.hisp.dhis.android.core.data.utils.FillPropertiesTestUtils.fillIdentifiableProperties
-import org.hisp.dhis.android.core.data.utils.FillPropertiesTestUtils.parseDate
 import org.hisp.dhis.android.core.enrollment.EnrollmentStatus
 import org.hisp.dhis.android.core.event.EventStatus
 import org.hisp.dhis.android.core.organisationunit.OrganisationUnitMode
@@ -55,8 +55,8 @@ object ProgramStageWorkingListSamples {
                     .eventStatus(EventStatus.COMPLETED)
                     .eventCreatedAt(
                         DateFilterPeriod.builder()
-                            .startDate(parseDate("2014-05-01T00:00:00.000"))
-                            .endDate(parseDate("2014-05-01T00:00:00.000"))
+                            .startDate(LocalDate(2014, 5, 1))
+                            .endDate(LocalDate(2014, 5, 1))
                             .type(DatePeriodType.ABSOLUTE)
                             .build(),
                     )

@@ -28,6 +28,7 @@
 package org.hisp.dhis.android.core.event
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.common.AssignedUserMode
 import org.hisp.dhis.android.core.common.CoreObjectShould
@@ -64,12 +65,8 @@ internal class EventFilterShould : CoreObjectShould<EventFilterDTO>(
         assertThat(eventFilter.eventQueryCriteria()!!.followUp()).isFalse()
         assertThat(eventFilter.eventQueryCriteria()!!.ouMode()).isEqualTo(OrganisationUnitMode.ACCESSIBLE)
 
-        assertThat(
-            eventFilter.eventQueryCriteria()!!.eventDate()!!.startDate(),
-        ).isEqualTo(DateUtils.SIMPLE_DATE_FORMAT.parse("2014-05-01"))
-        assertThat(
-            eventFilter.eventQueryCriteria()!!.eventDate()!!.endDate(),
-        ).isEqualTo(DateUtils.SIMPLE_DATE_FORMAT.parse("2014-05-01"))
+        assertThat(eventFilter.eventQueryCriteria()!!.eventDate()!!.startDate).isEqualTo(LocalDate(2014, 5, 1))
+        assertThat(eventFilter.eventQueryCriteria()!!.eventDate()!!.endDate).isEqualTo(LocalDate(2014, 5, 1))
         assertThat(eventFilter.eventQueryCriteria()!!.eventDate()!!.type()).isEqualTo(DatePeriodType.ABSOLUTE)
 
         assertThat(eventFilter.eventQueryCriteria()!!.dueDate()!!.period()).isEqualTo(RelativePeriod.LAST_2_SIXMONTHS)
@@ -104,8 +101,8 @@ internal class EventFilterShould : CoreObjectShould<EventFilterDTO>(
 
         val dateFilter2 = eventFilter.eventQueryCriteria()!!.dataFilters()!![1]
         assertThat(dateFilter2.dataItem()).isEqualTo("dateDataElementUid")
-        assertThat(dateFilter2.dateFilter()!!.startDate()).isEqualTo(DateUtils.SIMPLE_DATE_FORMAT.parse("2014-05-01"))
-        assertThat(dateFilter2.dateFilter()!!.endDate()).isEqualTo(DateUtils.SIMPLE_DATE_FORMAT.parse("2019-03-20"))
+        assertThat(dateFilter2.dateFilter()!!.startDate).isEqualTo(LocalDate(2014, 5, 1))
+        assertThat(dateFilter2.dateFilter()!!.endDate).isEqualTo(LocalDate(2019, 3, 20))
         assertThat(dateFilter2.dateFilter()!!.type()).isEqualTo(DatePeriodType.ABSOLUTE)
 
         val dateFilter3 = eventFilter.eventQueryCriteria()!!.dataFilters()!![2]

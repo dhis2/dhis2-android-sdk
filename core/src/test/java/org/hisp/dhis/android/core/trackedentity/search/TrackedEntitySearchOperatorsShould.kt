@@ -28,6 +28,7 @@
 package org.hisp.dhis.android.core.trackedentity.search
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.DateUtils
 import org.hisp.dhis.android.core.arch.repositories.`object`.ReadOnlyOneObjectRepositoryFinalImpl
 import org.hisp.dhis.android.core.arch.repositories.scope.RepositoryScope
@@ -206,8 +207,8 @@ class TrackedEntitySearchOperatorsShould {
             .scope
 
         listOf(scope.programDate(), scope.incidentDate(), scope.eventDate(), scope.lastUpdatedDate()).forEach {
-            assertThat(it?.startDate()).isEqualTo(startDate)
-            assertThat(it?.endDate()).isEqualTo(endDate)
+            assertThat(it?.startDate).isEqualTo(LocalDate(2021, 1, 10))
+            assertThat(it?.endDate).isEqualTo(LocalDate(2021, 1, 20))
         }
     }
 

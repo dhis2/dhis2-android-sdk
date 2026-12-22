@@ -27,9 +27,9 @@
  */
 package org.hisp.dhis.android.core.data.programstageworkinglist
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.common.DateFilterPeriod
 import org.hisp.dhis.android.core.common.DatePeriodType
-import org.hisp.dhis.android.core.data.utils.FillPropertiesTestUtils.parseDate
 import org.hisp.dhis.android.core.programstageworkinglist.ProgramStageWorkingListAttributeValueFilter
 
 internal object ProgramStageWorkingListAttributeValueFilterSamples {
@@ -48,8 +48,8 @@ internal object ProgramStageWorkingListAttributeValueFilterSamples {
             .like("abc")
             .dateFilter(
                 DateFilterPeriod.builder()
-                    .startDate(parseDate("2014-05-01T00:00:00.000"))
-                    .endDate(parseDate("2019-03-20T00:00:00.000"))
+                    .startDate(LocalDate(2014, 5, 1))
+                    .endDate(LocalDate(2019, 3, 20))
                     .type(DatePeriodType.ABSOLUTE)
                     .build(),
             )

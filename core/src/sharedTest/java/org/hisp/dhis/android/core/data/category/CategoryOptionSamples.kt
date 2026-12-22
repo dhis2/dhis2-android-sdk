@@ -28,10 +28,9 @@
 
 package org.hisp.dhis.android.core.data.category
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.AccessHelper
 import org.hisp.dhis.android.core.category.CategoryOption
-import org.hisp.dhis.android.core.data.utils.FillPropertiesTestUtils.CREATED
-import org.hisp.dhis.android.core.data.utils.FillPropertiesTestUtils.LAST_UPDATED
 import org.hisp.dhis.android.core.data.utils.FillPropertiesTestUtils.fillNameableProperties
 
 object CategoryOptionSamples {
@@ -42,8 +41,8 @@ object CategoryOptionSamples {
 
         fillNameableProperties(builder)
         return builder
-            .startDate(CREATED)
-            .endDate(LAST_UPDATED)
+            .startDate(LocalDate(2012, 10, 20))
+            .endDate(LocalDate(2017, 12, 20))
             .access(AccessHelper.createForDataWrite(false))
             .build()
     }

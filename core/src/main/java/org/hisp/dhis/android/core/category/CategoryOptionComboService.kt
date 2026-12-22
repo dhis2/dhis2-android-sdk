@@ -29,36 +29,121 @@ package org.hisp.dhis.android.core.category
 
 import io.reactivex.Single
 import kotlinx.coroutines.rx2.rxSingle
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.internal.runBlockingOnIO
+import org.hisp.dhis.android.core.arch.javadate.internal.DATE_PARAM_AS_LOCAL_DATE
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toKotlinLocalDate
 import org.koin.core.annotation.Singleton
 import java.util.Date
 
 @Singleton
+@Suppress("TooManyFunctions")
 class CategoryOptionComboService(
     private val categoryOptionRepository: CategoryOptionCollectionRepository,
 ) {
 
+    @Deprecated(
+        "Use blockingHasAccess(String, LocalDate, String?), or blockingHasAccess(String) and " +
+            "blockingHasAccess(String, String) without a date. " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "blockingHasAccess(categoryOptionComboUid, " + DATE_PARAM_AS_LOCAL_DATE + ", orgUnitUid)",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     fun blockingHasAccess(categoryOptionComboUid: String, date: Date?, orgUnitUid: String? = null): Boolean {
+        return runBlockingOnIO { checkAccess(categoryOptionComboUid, date?.toKotlinLocalDate(), orgUnitUid) }
+    }
+
+    fun blockingHasAccess(categoryOptionComboUid: String, date: LocalDate, orgUnitUid: String? = null): Boolean {
         return runBlockingOnIO { suspendHasAccess(categoryOptionComboUid, date, orgUnitUid) }
     }
 
-    @Deprecated(message = "Use rxHasAccess instead", ReplaceWith("rxHasAccess(categoryOptionComboUid, date)"))
+    /**
+     * Access without checking the date range of the category options.
+     */
+    fun blockingHasAccess(categoryOptionComboUid: String): Boolean {
+        return runBlockingOnIO { suspendHasAccess(categoryOptionComboUid) }
+    }
+
+    /**
+     * Access without checking the date range of the category options.
+     */
+    fun blockingHasAccess(categoryOptionComboUid: String, orgUnitUid: String): Boolean {
+        return runBlockingOnIO { suspendHasAccess(categoryOptionComboUid, orgUnitUid) }
+    }
+
+    @Deprecated(
+        message = "Use rxHasAccess instead",
+        ReplaceWith(
+            "rxHasAccess(categoryOptionComboUid, " + DATE_PARAM_AS_LOCAL_DATE + ")",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     fun hasAccess(categoryOptionComboUid: String, date: Date?): Single<Boolean> {
-        return rxSingle { suspendHasAccess(categoryOptionComboUid, date) }
+        return rxSingle { checkAccess(categoryOptionComboUid, date?.toKotlinLocalDate(), null) }
     }
 
+    @Deprecated(
+        "Use rxHasAccess(String, LocalDate), or rxHasAccess(String) without a date. " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "rxHasAccess(categoryOptionComboUid, " + DATE_PARAM_AS_LOCAL_DATE + ")",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     fun rxHasAccess(categoryOptionComboUid: String, date: Date?): Single<Boolean> {
+        return rxSingle { checkAccess(categoryOptionComboUid, date?.toKotlinLocalDate(), null) }
+    }
+
+    fun rxHasAccess(categoryOptionComboUid: String, date: LocalDate): Single<Boolean> {
         return rxSingle { suspendHasAccess(categoryOptionComboUid, date) }
     }
 
+    /**
+     * Access without checking the date range of the category options.
+     */
+    fun rxHasAccess(categoryOptionComboUid: String): Single<Boolean> {
+        return rxSingle { suspendHasAccess(categoryOptionComboUid) }
+    }
+
+    @Deprecated(
+        "Use suspendHasAccess(String, LocalDate, String?), or suspendHasAccess(String) and " +
+            "suspendHasAccess(String, String) without a date. " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "suspendHasAccess(categoryOptionComboUid, " + DATE_PARAM_AS_LOCAL_DATE + ", orgUnitUid)",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     suspend fun suspendHasAccess(categoryOptionComboUid: String, date: Date?, orgUnitUid: String? = null): Boolean {
+        return checkAccess(categoryOptionComboUid, date?.toKotlinLocalDate(), orgUnitUid)
+    }
+
+    suspend fun suspendHasAccess(categoryOptionComboUid: String, date: LocalDate, orgUnitUid: String? = null): Boolean {
+        return checkAccess(categoryOptionComboUid, date, orgUnitUid)
+    }
+
+    /**
+     * Access without checking the date range of the category options.
+     */
+    suspend fun suspendHasAccess(categoryOptionComboUid: String): Boolean {
+        return checkAccess(categoryOptionComboUid, null, null)
+    }
+
+    /**
+     * Access without checking the date range of the category options.
+     */
+    suspend fun suspendHasAccess(categoryOptionComboUid: String, orgUnitUid: String): Boolean {
+        return checkAccess(categoryOptionComboUid, null, orgUnitUid)
+    }
+
+    private suspend fun checkAccess(categoryOptionComboUid: String, date: LocalDate?, orgUnitUid: String?): Boolean {
         val categoryOptions = categoryOptionRepository
             .byCategoryOptionComboUid(categoryOptionComboUid)
             .suspendGet()
 
         return suspendIsAssignedToOrgUnit(categoryOptionComboUid, orgUnitUid) &&
             hasWriteAccess(categoryOptions) &&
-            isInOptionRange(categoryOptions, date)
+            (date == null || isInOptionRange(categoryOptions, date))
     }
 
     fun blockingHasWriteAccess(
@@ -98,11 +183,25 @@ class CategoryOptionComboService(
         } ?: true
     }
 
+    @Deprecated(
+        "Use isInOptionRange(List<CategoryOption>, LocalDate). " + JAVA_DATE_DEPRECATION,
+        ReplaceWith(
+            "isInOptionRange(options, " + DATE_PARAM_AS_LOCAL_DATE + ")",
+            "kotlin.time.Instant", "kotlinx.datetime.TimeZone", "kotlinx.datetime.toLocalDateTime",
+        ),
+    )
     fun isInOptionRange(options: List<CategoryOption>, date: Date?): Boolean {
-        return date?.let {
-            options.all { option ->
-                option.startDate()?.before(date) ?: true && option.endDate()?.after(date) ?: true
-            }
-        } ?: true
+        return date?.let { isInOptionRange(options, it.toKotlinLocalDate()) } ?: true
+    }
+
+    /**
+     * Whether the date is in the range of every option. The start day is included and the end day is not. This is
+     * stricter than the server, which accepts an event at 00:00 of the end day and the days allowed by
+     * `openDaysAfterCoEndDate`.
+     */
+    fun isInOptionRange(options: List<CategoryOption>, date: LocalDate): Boolean {
+        return options.all { option ->
+            option.startDate?.let { it <= date } ?: true && option.endDate?.let { date < it } ?: true
+        }
     }
 }

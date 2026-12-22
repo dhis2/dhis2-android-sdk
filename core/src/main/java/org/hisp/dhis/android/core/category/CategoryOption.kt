@@ -27,8 +27,11 @@
  */
 package org.hisp.dhis.android.core.category
 
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.annotations.ModelBuilder
 import org.hisp.dhis.android.core.arch.helpers.AccessHelper.defaultAccess
+import org.hisp.dhis.android.core.arch.javadate.internal.JAVA_DATE_DEPRECATION
+import org.hisp.dhis.android.core.arch.javadate.internal.toJavaDate
 import org.hisp.dhis.android.core.common.Access
 import org.hisp.dhis.android.core.common.BaseNameableObject
 import org.hisp.dhis.android.core.common.CoreObject
@@ -48,14 +51,16 @@ data class CategoryOption(
     override val created: Date?,
     override val lastUpdated: Date?,
     override val deleted: Boolean?,
-    val startDate: Date?,
-    val endDate: Date?,
+    val startDate: LocalDate?,
+    val endDate: LocalDate?,
     val access: Access = defaultAccess(),
     val organisationUnits: List<ObjectWithUid>?,
 ) : BaseNameableObject, CoreObject {
-    fun startDate(): Date? = startDate
+    @Deprecated("Use the startDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("startDate"))
+    fun startDate(): Date? = startDate?.toJavaDate()
 
-    fun endDate(): Date? = endDate
+    @Deprecated("Use the endDate property (LocalDate). " + JAVA_DATE_DEPRECATION, ReplaceWith("endDate"))
+    fun endDate(): Date? = endDate?.toJavaDate()
 
     fun access(): Access = access
 

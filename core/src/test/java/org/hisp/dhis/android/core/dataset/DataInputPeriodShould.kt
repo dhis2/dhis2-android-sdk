@@ -28,7 +28,7 @@
 package org.hisp.dhis.android.core.dataset
 
 import com.google.common.truth.Truth.assertThat
-import org.hisp.dhis.android.core.arch.helpers.DateUtils
+import kotlinx.datetime.LocalDate
 import org.hisp.dhis.android.core.arch.helpers.UidsHelper.getUidOrNull
 import org.hisp.dhis.android.core.common.CoreObjectShould
 import org.hisp.dhis.android.network.dataset.DataInputPeriodDTO
@@ -45,9 +45,7 @@ internal class DataInputPeriodShould : CoreObjectShould<DataInputPeriodDTO>(
         val dataInputPeriod = dataInputPeriodDTO.toDomain(null)
 
         assertThat(getUidOrNull(dataInputPeriod.period())).isEqualTo("201801")
-        assertThat(dataInputPeriod.openingDate())
-            .isEqualTo(DateUtils.DATE_FORMAT.parse("2017-12-31T23:00:00.000"))
-        assertThat(dataInputPeriod.closingDate())
-            .isEqualTo(DateUtils.DATE_FORMAT.parse("2018-01-09T23:00:00.000"))
+        assertThat(dataInputPeriod.openingDate).isEqualTo(LocalDate(2017, 12, 31))
+        assertThat(dataInputPeriod.closingDate).isEqualTo(LocalDate(2018, 1, 9))
     }
 }

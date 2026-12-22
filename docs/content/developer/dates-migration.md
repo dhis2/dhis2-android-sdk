@@ -15,7 +15,7 @@ What does not change:
 
 - The accessor methods, such as `created()`, keep returning `Date`. They are deprecated.
 - The builders keep their `Date` setters, deprecated, next to the new typed setters.
-- The strings stored in the database and sent to the server are the same.
+- The strings stored in the database and sent to the server are the same, except where a section says otherwise.
 
 Every deprecation names its replacement and carries a `ReplaceWith` hint that Android Studio can apply.
 
@@ -48,3 +48,41 @@ val error = D2Error.builder().created(Instant.parse("2024-03-12T13:35:27.123Z"))
 // Still available, deprecated
 val legacyCreated: Date? = d2Error.created()
 ```
+
+## Periods, validity ranges and calendar services { #android_sdk_dates_migration_periods_ranges }
+
+| Member | Before | After |
+|---|---|---|
+| `Period.startDate`, `endDate` | `Date?` | `LocalDate?` |
+| `DatePeriod.startDate`, `endDate` | `Date` | `LocalDate` |
+| `DateFilterPeriod.startDate`, `endDate` | `Date?` | `LocalDate?` |
+| `OrganisationUnit.openingDate`, `closedDate` | `Date?` | `LocalDate?` |
+| `CategoryOption.startDate`, `endDate` | `Date?` | `LocalDate?` |
+| `DataInputPeriod.openingDate`, `closingDate` | `Date?` | `LocalDate?` |
+
+These methods get a `LocalDate` version, and their `Date` version is deprecated:
+
+- `PeriodHelper`: `rxGetPeriodForPeriodTypeAndDate`, `blockingGetPeriodForPeriodTypeAndDate` and `suspendGetPeriodForPeriodTypeAndDate`. The deprecated `getPeriod` and `getPeriodForPeriodTypeAndDate` now point to them.
+- `OrganisationUnitService`: `blockingIsDateInOrgunitRange`, `rxIsDateInOrgunitRange` and `suspendIsDateInOrgunitRange`.
+- `CategoryOptionComboService`: `blockingHasAccess`, `rxHasAccess`, `suspendHasAccess` and `isInOptionRange`. To check the access without a date, use `blockingHasAccess(uid)`, `blockingHasAccess(uid, orgUnitUid)`, `rxHasAccess(uid)`, `suspendHasAccess(uid)` or `suspendHasAccess(uid, orgUnitUid)`. In Kotlin, a call with a `null` date still uses the deprecated version. From Java, `blockingHasAccess(uid, null)` resolves to the organisation unit version, which does not accept `null`: use `blockingHasAccess(uid)`.
+- `DateUtils`: `dateWithOffset` and `addMonths`. Their `Instant` versions are deprecated too, because they are calendar arithmetic. `getStartDate` and `getEndDate` are deprecated: use `periods.mapNotNull { it.startDate }.minOrNull()` and `periods.mapNotNull { it.endDate }.maxOrNull()`.
+
+```kotlin
+// Before
+val period = periodHelper.blockingGetPeriodForPeriodTypeAndDate(PeriodType.Monthly, Date())
+val start: Date? = period.startDate()
+
+// After
+val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+val period = periodHelper.blockingGetPeriodForPeriodTypeAndDate(PeriodType.Monthly, today)
+val start: LocalDate? = period.startDate
+```
+
+What changes in the results:
+
+- Ranges are checked by days. The opening and the closed days of an organisation unit are included. A category option includes its start day and excludes its end day. This is stricter than the server, which accepts an event at 00:00 of the end day and the days allowed by `openDaysAfterCoEndDate`. The `Date` versions check the day of the date in the device time zone.
+- `PeriodHelper.getDays` counts calendar days, so a period that crosses a daylight saving change no longer counts one day more.
+- `DatePeriod` and the absolute `DateFilterPeriod` filters include their end day. A `Date` passed to their deprecated setters keeps only its day.
+- Absolute date filters on data values and attributes are sent with the end of the day (`T23:59:59.999`) instead of its start.
+- `DataInputPeriod` dates keep only the day. A time sent by the server is no longer stored.
+- The deprecated `endDate()` of `Period`, `DatePeriod` and `DateFilterPeriod` returns the last millisecond of the end day, as `Period.endDate()` did.

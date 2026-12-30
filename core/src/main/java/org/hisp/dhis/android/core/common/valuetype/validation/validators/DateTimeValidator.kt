@@ -47,7 +47,12 @@ object DateTimeValidator : ValueTypeValidator<DateTimeFailure> {
 
         return try {
             val formattedValue = LocalDateTime.parse(value, formatter)
-            Result.Success(formattedValue.toString())
+            // SMART parsing turns 2021-02-29 into 2021-02-28 and 24:00 into next day 00:00
+            if (formattedValue.format(formatter) == value) {
+                Result.Success(value)
+            } else {
+                Result.Failure(DateTimeFailure.ParseException)
+            }
         } catch (e: DateTimeParseException) {
             Result.Failure(DateTimeFailure.ParseException)
         }

@@ -58,5 +58,7 @@ class DateTimeValidatorShould : ValidatorShouldHelper<DateTimeFailure>(DateTimeV
         valueShouldFail("0000-04-15T23:59", DateTimeFailure.ParseException)
         valueShouldFail("1995-1-1T1:01", DateTimeFailure.ParseException)
         valueShouldFail("0004-1-1T1:01", DateTimeFailure.ParseException)
+        valueShouldFail("2021-02-29T10:00", DateTimeFailure.ParseException)
+        valueShouldFail("2021-04-15T24:00", DateTimeFailure.ParseException)
     }
 }

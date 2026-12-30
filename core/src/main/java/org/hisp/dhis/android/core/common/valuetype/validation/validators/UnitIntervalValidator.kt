@@ -40,6 +40,10 @@ object UnitIntervalValidator : ValueTypeValidator<UnitIntervalFailure> {
                 value.matches(NumberValidator.SCIENTIFIC_NOTATION_PATTERN) -> {
                     Result.Failure(UnitIntervalFailure.ScientificNotationException)
                 }
+                // toDouble also accepts NaN, +0.5, .5, 0.5d and hex, server does not
+                !value.matches(NumberValidator.NUMBER_PATTERN) -> {
+                    Result.Failure(UnitIntervalFailure.NumberFormatException)
+                }
                 convertedValue > 1 -> {
                     Result.Failure(UnitIntervalFailure.GreaterThanOneException)
                 }

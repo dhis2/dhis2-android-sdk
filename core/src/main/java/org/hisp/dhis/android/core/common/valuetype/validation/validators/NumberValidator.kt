@@ -33,7 +33,7 @@ import org.hisp.dhis.android.core.common.valuetype.validation.failures.NumberFai
 
 object NumberValidator : NumberValidatorBase<NumberFailure>() {
 
-    private val NUMBER_PATTERN = "^-?(0|[1-9]\\d*)(\\.\\d+)?$".toRegex()
+    internal val NUMBER_PATTERN = "^-?(0|[1-9]\\d*)(\\.\\d+)?$".toRegex()
     internal val SCIENTIFIC_NOTATION_PATTERN = "[+\\-]?(?:0|[1-9]\\d*)(?:\\.\\d*)?(?:[eE][+\\-]?\\d+)".toRegex()
 
     override val formatFailure: NumberFailure = NumberFailure.NumberFormatException

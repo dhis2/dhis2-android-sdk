@@ -64,5 +64,11 @@ class UnitIntervalValidatorShould : ValidatorShouldHelper<UnitIntervalFailure>(U
         valueShouldFail("sdf", UnitIntervalFailure.NumberFormatException)
         valueShouldFail("254,3", UnitIntervalFailure.NumberFormatException)
         valueShouldFail("25.035,21", UnitIntervalFailure.NumberFormatException)
+        valueShouldFail("NaN", UnitIntervalFailure.NumberFormatException)
+        valueShouldFail("+0.5", UnitIntervalFailure.NumberFormatException)
+        valueShouldFail(".5", UnitIntervalFailure.NumberFormatException)
+        valueShouldFail("0.5d", UnitIntervalFailure.NumberFormatException)
+        valueShouldFail("00.5", UnitIntervalFailure.NumberFormatException)
+        valueShouldFail(" 0.5", UnitIntervalFailure.NumberFormatException)
     }
 }

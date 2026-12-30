@@ -53,5 +53,7 @@ class DateValidatorShould : ValidatorShouldHelper<DateFailure>(DateValidator) {
         valueShouldFail("2021-02-00", DateFailure.ParseException)
         valueShouldFail("0001-01-1", DateFailure.ParseException)
         valueShouldFail("0001-1-1", DateFailure.ParseException)
+        valueShouldFail("2021-02-29", DateFailure.ParseException)
+        valueShouldFail("2021-04-31", DateFailure.ParseException)
     }
 }

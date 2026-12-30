@@ -41,7 +41,12 @@ object DateValidator : ValueTypeValidator<DateFailure> {
     override fun validate(value: String): Result<String, DateFailure> {
         return try {
             val formattedValue = LocalDate.parse(value, formatter)
-            Result.Success(formattedValue.toString())
+            // SMART parsing turns 2021-02-29 into 2021-02-28, that date does not exist
+            if (formattedValue.toString() == value) {
+                Result.Success(value)
+            } else {
+                Result.Failure(DateFailure.ParseException)
+            }
         } catch (e: DateTimeParseException) {
             Result.Failure(DateFailure.ParseException)
         }
